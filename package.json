@@ -1,0 +1,14 @@
+{
+  "name": "romania-history",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Romania, before Romania: today's border over 40,000 years of history, with a draggable time ruler.",
+  "engines": { "node": ">=22.13" },
+  "scripts": {
+    "build": "node --no-warnings scripts/build.mjs",
+    "dump": "node --no-warnings scripts/dump.mjs",
+    "restore": "node --no-warnings scripts/restore.mjs"
+  },
+  "dependencies": { "d3-geo": "3.1.1" }
+}

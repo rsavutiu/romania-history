@@ -1,0 +1,39 @@
+# Romania, before Romania
+
+An interactive history map: Romania's modern border drawn over ancient territories, with a draggable time ruler running from c. 38,000 BC to AD 602. Built as one static HTML page (`dist/index.html`), generated from a SQLite database.
+
+## Layout
+
+- `data/history.db`: **source of truth** (SQLite). Tables: `eras`, `events`, `regions`, `towns`. See `data/schema.sql`.
+- `data/history.sql`: plain-text dump of the database, rewritten on every build. It is the git-friendly backup; `npm run restore` rebuilds the .db from it.
+- `data/geo/`: Natural Earth countries and rivers, already clipped to the region (no downloads needed).
+- `src/template.html`: the page (HTML, CSS, JS in one file). The build replaces `/*DATA*/` with the projected data.
+- `scripts/build.mjs`: reads the db, projects coordinates (d3-geo, conic conformal), writes `dist/index.html`, refreshes `data/history.sql`.
+- `scripts/db.mjs`: open/dump/restore helpers. `dump.mjs`, `restore.mjs` are CLI wrappers.
+
+## Commands
+
+Requires Node 22.13+ (uses the built-in `node:sqlite`, no native modules).
+
+```
+npm install
+npm run build     # db -> dist/index.html (+ refresh data/history.sql)
+npm run dump      # db -> data/history.sql only
+npm run restore   # data/history.sql -> data/history.db (old db kept as .bak)
+```
+
+## Editing content
+
+- Add or change events, eras, regions with SQL (`sqlite3 data/history.db`, a DB browser, or a small node script using `scripts/db.mjs`), then `npm run build`.
+- Years are integers: negative = BC, positive = AD, never 0. `start_year` places the event on the ruler; `date_label` is what readers see, so keep it honest ("c.", ranges).
+- `events.era_id` must match the era whose range contains `start_year` (era ranges come from `eras.start_year` in `sort` order), otherwise the marker won't show on the map in that era.
+- `regions.ring_json` is a JSON array of `[lon, lat]` points; regions are drawn while `start_year <= year <= end_year`. They are approximate reconstructions; say so, don't imply precision.
+- `events.region_id` shows an extra region while that event is current.
+- If you add events outside 38,000 BC – AD 650, extend `STOPS` (the piecewise time scale) in `src/template.html`.
+
+## Conventions
+
+- Always commit `data/history.db` and `data/history.sql` together after content changes (the build keeps them in sync).
+- Facts must be checkable; when dates or interpretations are disputed, say so in the body text.
+- The page must stay one self-contained file: no external requests except Google Fonts.
+- The published copy lives at https://claude.ai/artifact/3KhRehAvh6s64k2aYV96uC (republish `dist/index.html` there after changes).

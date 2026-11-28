@@ -1,0 +1,46 @@
+-- Romania before Romania: timeline database.
+-- Years are astronomical-ish integers: negative = BC, positive = AD (no year 0 is ever stored).
+
+CREATE TABLE IF NOT EXISTS eras (
+  id          TEXT PRIMARY KEY,
+  label       TEXT NOT NULL,
+  span        TEXT NOT NULL,          -- display text, e.g. "AD 106 – c. 275"
+  intro       TEXT NOT NULL,
+  start_year  INTEGER NOT NULL,       -- era begins here on the ruler
+  sort        INTEGER NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS regions (
+  id          TEXT PRIMARY KEY,
+  name        TEXT NOT NULL,          -- full name, shown in tooltips
+  short       TEXT NOT NULL,          -- label drawn on the map
+  kind        TEXT NOT NULL CHECK (kind IN ('dacian','roman','culture','other')),
+  start_year  INTEGER NOT NULL,       -- visible on the map from...
+  end_year    INTEGER NOT NULL,       -- ...until (inclusive)
+  label_lon   REAL NOT NULL,
+  label_lat   REAL NOT NULL,
+  ring_json   TEXT NOT NULL           -- JSON array of [lon, lat]; approximate reconstruction
+);
+
+CREATE TABLE IF NOT EXISTS events (
+  id          INTEGER PRIMARY KEY AUTOINCREMENT,
+  era_id      TEXT NOT NULL REFERENCES eras(id),
+  start_year  INTEGER NOT NULL,       -- where it sits on the ruler
+  end_year    INTEGER,                -- optional, for spans
+  date_label  TEXT NOT NULL,          -- what the reader sees, e.g. "c. 5300 BC"
+  title       TEXT NOT NULL,
+  place       TEXT NOT NULL,
+  lon         REAL NOT NULL,
+  lat         REAL NOT NULL,
+  body        TEXT NOT NULL,
+  region_id   TEXT REFERENCES regions(id),  -- extra region to show while this event is current
+  sort        INTEGER NOT NULL DEFAULT 0     -- tie-breaker for equal start_year
+);
+
+CREATE TABLE IF NOT EXISTS towns (
+  name        TEXT PRIMARY KEY,
+  lon         REAL NOT NULL,
+  lat         REAL NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS events_year ON events(start_year, sort);
