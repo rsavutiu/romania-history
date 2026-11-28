@@ -9,6 +9,8 @@ const W = 1000, H = 700;
 const read = f => JSON.parse(fs.readFileSync(path.join(root, f), "utf8"));
 const countries = read("data/geo/countries.geojson").features;
 const rivers = read("data/geo/rivers.geojson").features;
+const lakes = read("data/geo/lakes.geojson").features;
+const roads = read("data/geo/roman_roads.geojson").features;
 
 const proj = geoConicConformal().parallels([43, 48]).rotate([-25, 0]);
 proj.fitExtent([[0, 0], [W, H]], { type: "Feature", geometry: { type: "MultiPoint",
@@ -28,13 +30,32 @@ const picsFor = id => images.filter(i => i.event_id === id).map(i => ({ src: inl
 for (const v of events) if (!images.some(i => i.event_id === v.id)) console.warn(`warning: no image for event ${v.id} "${v.title}"`);
 
 const ro = countries.find(f => f.id === "642");
+
+// Roads north of the Danube are shown only while Rome holds Dacia; the rest for as long as it holds the river.
+// The ring follows the Danube roughly (from the Hungarian bend to the delta) and closes far to the north.
+const NORTH = [[19.1, 47.8], [19.07, 47.5], [18.97, 46.5], [19.05, 45.55], [19.9, 45.17], [20.47, 44.85], [21.0, 44.76], [21.4, 44.79], [21.8, 44.66],
+  [22.17, 44.52], [22.48, 44.73], [22.72, 44.62], [22.55, 44.35], [22.75, 44.22], [22.95, 43.99], [23.4, 43.86], [23.95, 43.77], [24.5, 43.75], [24.9, 43.72],
+  [25.37, 43.63], [25.97, 43.87], [26.6, 44.07], [27.3, 44.15], [27.9, 44.35], [28.0, 44.7], [27.97, 45.22], [28.1, 45.42], [28.25, 45.43], [28.5, 45.31],
+  [28.8, 45.23], [29.3, 45.44], [29.8, 45.45], [32, 46.5], [32, 49.8], [19.5, 49.8]];
+const inRing = ([x, y], ring) => ring.reduce((c, [x1, y1], i) => { const [x2, y2] = ring.at(i - 1); return (y1 > y) !== (y2 > y) && x < (x2 - x1) * (y - y1) / (y2 - y1) + x1 ? !c : c; }, false);
+const roadPaths = {};
+for (const f of roads) {
+  const pts = f.geometry.coordinates.flat(), group = inRing(pts[pts.length >> 1], NORTH) ? "dacia" : "empire";
+  const cert = f.properties.certainty.toLowerCase(), main = f.properties.type === "Main Road" ? "main" : "minor";
+  const key = `${group} ${cert} ${main}`;
+  roadPaths[key] = (roadPaths[key] || "") + gp(f);
+}
+const places = db.prepare("SELECT * FROM places ORDER BY major, name").all();
 const data = {
   W, H,
   land: countries.filter(f => f.id !== "642").map(gp).join(""),
   ro: gp(ro),
   rivers: rivers.filter(f => !/Danube|Bratul/.test(f.properties.name || "")).map(gp).join(""),
   big: rivers.filter(f => /Danube|Bratul/.test(f.properties.name || "")).map(gp).join(""),
-  labels: { sea: xy(30.2, 43.25), ro: xy(26.9, 46.3) },
+  lakes: lakes.map(gp).join(""),
+  roads: Object.entries(roadPaths).map(([cls, d]) => ({ cls, d })),
+  places: places.map(p => ({ n: p.name, from: p.start_year, to: p.end_year, major: !!p.major, xy: xy(p.lon, p.lat) })),
+  labels: { sea: xy(30.2, 43.25), ro: xy(26.9, 46.3), rome: xy(12.4843, 41.8958) },
   roArea: 238397,
   eras: eras.map(e => ({ id: e.id, label: e.label, span: e.span, intro: e.intro, start: e.start_year })),
   regions: regions.map(r => {

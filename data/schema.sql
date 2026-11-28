@@ -59,4 +59,14 @@ CREATE TABLE IF NOT EXISTS images (
   PRIMARY KEY (event_id, sort)
 );
 
+-- Roman towns and forts, labelled on the map under their ancient names. Positions are approximate.
+CREATE TABLE IF NOT EXISTS places (
+  name        TEXT PRIMARY KEY,
+  lon         REAL NOT NULL,
+  lat         REAL NOT NULL,
+  start_year  INTEGER NOT NULL,
+  end_year    INTEGER NOT NULL,
+  major       INTEGER NOT NULL DEFAULT 0     -- 1: labelled even when zoomed out
+);
+
 CREATE INDEX IF NOT EXISTS events_year ON events(start_year, sort);
