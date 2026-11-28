@@ -25,6 +25,7 @@ npm run restore   # data/history.sql -> data/history.db (old db kept as .bak)
 ## Editing content
 
 - Add or change events, eras, regions with SQL (`sqlite3 data/history.db`, a DB browser, or a small node script using `scripts/db.mjs`), then `npm run build`.
+- `events.body` is the short summary. `events.details` is the longer text (paragraphs separated by a blank line) and `events.sources` its links, one URL per line. List only pages that actually say what the text says.
 - Years are integers: negative = BC, positive = AD, never 0. `start_year` places the event on the ruler; `date_label` is what readers see, so keep it honest ("c.", ranges).
 - `events.era_id` must match the era whose range contains `start_year` (era ranges come from `eras.start_year` in `sort` order), otherwise the marker won't show on the map in that era.
 - `regions.ring_json` is a JSON array of `[lon, lat]` points; regions are drawn while `start_year <= year <= end_year`. They are approximate reconstructions; say so, don't imply precision.

@@ -23,7 +23,12 @@ h1{font:700 clamp(32px,5vw,52px)/1.05 Cinzel,Georgia,serif;margin:0 0 10px;text-
 .lede b{color:var(--ink);font-weight:600}
 .stage{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:22px;align-items:start}
 .mapbox{position:relative;border-radius:10px;overflow:hidden;background:var(--sea);aspect-ratio:1000/700;box-shadow:0 18px 40px #00000040}
-.mapbox svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.mapbox svg{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+.mapbox svg.panning,.mapbox svg.panning .mk{cursor:grabbing}
+.mapbox svg:focus-visible{outline:3px solid var(--gold);outline-offset:-3px}
+.zbtns{position:absolute;right:8px;top:8px;display:flex;flex-direction:column;gap:6px}
+.zbtns button{width:44px;height:44px;border-radius:8px;border:1px solid var(--line);background:#0e3039e0;color:var(--ink);font:600 22px/1 "Source Sans 3",sans-serif;cursor:pointer}
+@media(max-width:600px){.zbtns button{width:36px;height:36px;font-size:19px}}
 .nbr{fill:var(--land);stroke:#9aa59f;stroke-width:calc(.7px*var(--k))}
 .ro{fill:var(--land2)}
 .roline{fill:none;stroke:#0e3039;stroke-width:calc(2.2px*var(--k));stroke-dasharray:calc(7px*var(--k)) calc(4px*var(--k));stroke-linejoin:round}
@@ -91,7 +96,7 @@ h1{font:700 clamp(32px,5vw,52px)/1.05 Cinzel,Georgia,serif;margin:0 0 10px;text-
 @media(min-width:901px){.legend.switches label{min-height:26px}}
 .legend input{width:18px;height:18px;accent-color:var(--gold)}
 .now .era{font:600 15px Cinzel,Georgia,serif;color:var(--gold)}
-.now .eraintro{color:var(--mute);font-size:15px;margin:8px 0 0}
+.eintro{color:var(--mute);max-width:80ch;margin:0 0 10px}
 .now .era{margin-bottom:8px}
 .card{background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:12px 16px}
 .card .d{color:var(--gold);font-weight:700;white-space:nowrap}
@@ -108,6 +113,10 @@ h1{font:700 clamp(32px,5vw,52px)/1.05 Cinzel,Georgia,serif;margin:0 0 10px;text-
 .tag{display:inline-block;margin-right:6px;padding:0 6px;border:1px solid var(--line);border-radius:4px;font-size:11px;color:var(--gold)}
 .credits summary{cursor:pointer;min-height:44px;display:flex;align-items:center}
 .credits li{margin-bottom:4px;overflow-wrap:anywhere}
+.srcs{margin-top:14px;padding-top:8px;border-top:1px solid var(--line);font-size:13px;color:var(--mute);overflow-wrap:anywhere}
+.srcs a{color:inherit;display:inline-block;margin-right:12px;padding:4px 0}
+@media(min-width:901px){.now .card{overflow-y:auto}}
+.card:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .count{font-size:13px;color:var(--mute);margin-top:10px}
 .rulerbox{margin-top:20px;background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:12px 14px 6px;position:sticky;bottom:8px;z-index:5;box-shadow:0 -10px 30px #0e303999}
 .ctl{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
@@ -164,7 +173,9 @@ button:focus-visible,.ev:focus-visible{outline:3px solid var(--gold);outline-off
         <label><input type="checkbox" id="zoom" checked> Zoom to event</label>
         <label><input type="checkbox" id="towns" checked> Modern cities</label>
       </div>
-      <div class="mapbox"><svg id="map" viewBox="0 0 1000 700" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Map of Romania's modern border with ancient territories and events for the selected year"></svg></div>
+      <div class="mapbox"><svg id="map" viewBox="0 0 1000 700" preserveAspectRatio="xMidYMid meet" role="img" tabindex="0" aria-label="Map of Romania's modern border with ancient territories and events for the selected year. Arrow keys move it, plus and minus zoom, 0 returns to the event."></svg>
+        <div class="zbtns"><button id="zin" aria-label="Zoom in" title="Zoom in">+</button><button id="zout" aria-label="Zoom out" title="Zoom out">−</button><button id="zhome" aria-label="Back to the event" title="Back to the event">⌖</button></div>
+      </div>
       <div class="legend">
         <span><i class="sw b"></i>Romania today</span>
         <span><i class="sw" style="background:#e0a62e33;border-color:#b37a0c"></i>Dacian realm</span>
@@ -179,16 +190,17 @@ button:focus-visible,.ev:focus-visible{outline:3px solid var(--gold);outline-off
         <span class="ck"><i class="sw" style="background:#e8601c2b;border-color:#b4460f;border-style:dashed"></i>Carpi lands and raided places</span>
       </div>
     </div>
-    <aside class="now" aria-live="polite">
+    <aside class="now">
       <div class="era" id="era"></div>
-      <div class="card">
+      <div class="card" id="card" tabindex="0" role="region" aria-label="About this event">
         <div class="pics" id="pics"></div>
         <div><span class="d" id="cdate"></span> <span class="p" id="cplace"></span></div>
-        <h2 id="ctitle"></h2>
+        <h2 id="ctitle" aria-live="polite"></h2>
         <p id="cbody"></p>
+        <div id="cmore"></div>
+        <div class="srcs" id="csrc"></div>
       </div>
       <div class="count" id="count"></div>
-      <div class="eraintro" id="eraintro"></div>
     </aside>
   </div>
 
@@ -211,8 +223,10 @@ button:focus-visible,.ev:focus-visible{outline:3px solid var(--gold);outline-off
 
 <footer class="band foot"><div class="wrap">
   <p>Ancient frontiers were rarely lines. The shaded areas are approximate reconstructions from historians' maps, and several dates (Tărtăria, Helis, the early Greek foundations) are still debated. The ruler is stretched where events are dense: the Palaeolithic is compressed, antiquity is spread out. Modern border, rivers, lakes and coastline: Natural Earth.</p>
+  <p>Each event’s longer text was written for this page, mainly from the sources linked under it, many of them Wikipedia articles. Follow the links to check a detail; some pages were only partly read, and the text has not been checked against specialist literature.</p>
   <p>Roman roads: <a href="https://zenodo.org/records/17122148" target="_blank" rel="noopener">Itiner-e</a> (de Soto et al. 2025), <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, clipped and simplified. For most roads the exact course is conjectured, and the data does not show how the network changed over time, so which roads appear in which years is a simplification. Forts and most city positions: <a href="https://www.wikidata.org/" target="_blank" rel="noopener">Wikidata</a> (CC0), with a few placed by hand. They are the sites Wikidata lists with coordinates between 19° and 30° E, not every known site. Their years are generalised: north of the Danube, the time of Roman Dacia. Frontier walls are rough lines through a few named places, and their dates are debated.</p>
   <details class="credits"><summary>Picture credits</summary><ol id="credits"></ol></details>
+  <p>Map: drag to move it; use the mouse wheel, a pinch, a double click or the buttons to zoom. The ⌖ button returns to the current event.</p>
   <p>Keyboard: focus the ruler, then ← → step between events, Page Up / Page Down jump between eras, Shift + ← → move freely.</p>
 </div></footer>
 
@@ -257,7 +271,7 @@ const FULL = { x: 0, y: 0, w: 1000 }, POINT_W = 360;
 let view = { ...FULL }, goal = { ...FULL }, zoomAnim = null;
 const baseK = () => Math.min(2.1, Math.max(1, 1000 / (svg.clientWidth || 1000)));
 const fitMap = () => svg.style.setProperty("--k", (baseK() * view.w / 1000).toFixed(3));
-const applyView = () => { svg.setAttribute("viewBox", `${view.x} ${view.y} ${view.w} ${view.w * .7}`); svg.classList.toggle("closeup", view.w < 450 && svg.clientWidth >= 600); svg.classList.toggle("closest", view.w < 200 && svg.clientWidth >= 600); fitMap(); };
+const applyView = () => { svg.setAttribute("viewBox", `${view.x} ${view.y} ${view.w} ${view.w * .7}`); const wide = svg.clientWidth >= 600; svg.classList.toggle("closeup", view.w < (wide ? 450 : 180)); svg.classList.toggle("closest", view.w < (wide ? 200 : 90)); fitMap(); };
 const frame = (cx, cy, w) => { w = Math.min(1000, w); return { w, x: Math.min(1000 - w, Math.max(0, cx - w / 2)), y: Math.min(700 - w * .7, Math.max(0, cy - w * .35)) }; };
 /* Off-map places (Rome) are framed without the home-map limits, whatever the zoom checkbox says: it is the only way to see them. */
 const OFF_W = 560;
@@ -282,6 +296,61 @@ function zoomTo(to) {
   zoomAnim = requestAnimationFrame(step);
 }
 
+/* The map moves to each event; from there the reader can zoom and pan. Any manual move cancels the flight. */
+const MIN_W = 50, MAX_W = 2400, clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+let redraw = 0;
+function userView(w, cx, cy) {
+  cancelAnimationFrame(zoomAnim); stop();
+  cx = clamp(cx, -900, 1700); cy = clamp(cy, -500, 1300);
+  view = { w, x: cx - w / 2, y: cy - w * .35 }; goal = { ...view };
+  applyView();
+  clearTimeout(redraw); redraw = setTimeout(render, 120); /* marker spacing depends on the zoom */
+}
+/* Zoom by `f` (>1 is closer), keeping the point under (px, py) still; px and py run 0..1 across the map. */
+function zoomBy(f, px = .5, py = .5) {
+  const w = clamp(view.w / f, MIN_W, MAX_W), ax = view.x + px * view.w, ay = view.y + py * view.w * .7;
+  userView(w, ax + (.5 - px) * w, ay + (.5 - py) * w * .7);
+}
+const panBy = (dx, dy) => userView(view.w, view.x + view.w / 2 + dx, view.y + view.w * .35 + dy);
+const at = (x, y) => { const r = svg.getBoundingClientRect(); return [(x - r.left) / r.width, (y - r.top) / r.height]; };
+const ptrs = new Map();
+let moved = false;
+svg.addEventListener("wheel", ev => {
+  ev.preventDefault();
+  const d = ev.deltaY * (ev.deltaMode === 1 ? 33 : ev.deltaMode === 2 ? 300 : 1);
+  zoomBy(Math.exp(-clamp(d, -300, 300) * .0022), ...at(ev.clientX, ev.clientY));
+}, { passive: false });
+svg.addEventListener("pointerdown", ev => {
+  if (ev.pointerType === "mouse" && ev.button !== 0) return;
+  if (!ptrs.size) moved = false;
+  ptrs.set(ev.pointerId, { x: ev.clientX, y: ev.clientY, x0: ev.clientX, y0: ev.clientY });
+});
+svg.addEventListener("pointermove", ev => {
+  const p = ptrs.get(ev.pointerId); if (!p) return;
+  if (!moved && ptrs.size === 1 && Math.hypot(ev.clientX - p.x0, ev.clientY - p.y0) < 5) return;
+  if (!moved) { moved = true; svg.classList.add("panning"); }
+  try { svg.setPointerCapture(ev.pointerId); } catch {}
+  const other = [...ptrs].find(([id]) => id !== ev.pointerId)?.[1], unit = view.w / svg.getBoundingClientRect().width;
+  if (!other) panBy((p.x - ev.clientX) * unit, (p.y - ev.clientY) * unit);
+  else { /* pinch: follow the midpoint, scale by the change in finger distance */
+    const d0 = Math.hypot(p.x - other.x, p.y - other.y), d1 = Math.hypot(ev.clientX - other.x, ev.clientY - other.y);
+    panBy((p.x - ev.clientX) / 2 * unit, (p.y - ev.clientY) / 2 * unit);
+    if (d0 > 0 && d1 > 0) zoomBy(d1 / d0, ...at((ev.clientX + other.x) / 2, (ev.clientY + other.y) / 2));
+  }
+  p.x = ev.clientX; p.y = ev.clientY;
+});
+const lift = ev => { ptrs.delete(ev.pointerId); if (!ptrs.size) svg.classList.remove("panning"); };
+addEventListener("pointerup", lift); addEventListener("pointercancel", lift);
+/* A drag that ends on a marker must not jump to that event. */
+svg.addEventListener("click", ev => { if (moved) { ev.stopPropagation(); moved = false; } }, true);
+svg.addEventListener("dblclick", ev => { if (!ev.target.closest(".mk")) zoomBy(2, ...at(ev.clientX, ev.clientY)); });
+const backToEvent = () => { stop(); zoomTo(viewFor(EV[cur])); render(); };
+svg.addEventListener("keydown", ev => {
+  const s = view.w * .12, act = { ArrowLeft: () => panBy(-s, 0), ArrowRight: () => panBy(s, 0), ArrowUp: () => panBy(0, -s), ArrowDown: () => panBy(0, s), "+": () => zoomBy(1.5), "=": () => zoomBy(1.5), "-": () => zoomBy(1 / 1.5), "0": backToEvent }[ev.key];
+  if (act && !ev.ctrlKey && !ev.metaKey) { ev.preventDefault(); act(); }
+});
+$("zin").onclick = () => zoomBy(1.6); $("zout").onclick = () => zoomBy(1 / 1.6); $("zhome").onclick = backToEvent;
+
 /* Pictures: every caption says what is shown; "related" and "stand-in" ones are tagged. */
 const TAGS = { related: "Related picture", "stand-in": "Not the subject itself" };
 const link = (url, text) => /^https?:/.test(url || "") ? `<a href="${esc(url)}" target="_blank" rel="noopener">${esc(text)}</a>` : esc(text);
@@ -289,8 +358,16 @@ const credit = p => `${esc(p.author)} · ${link(p.licenseUrl, p.license)} · ${l
 const figure = p => `<figure><img src="${p.src}" alt="${esc(p.caption)}"><figcaption>${TAGS[p.match] ? `<span class="tag">${TAGS[p.match]}</span>` : ""}${esc(p.caption)}<small>${credit(p)}</small></figcaption></figure>`;
 $("credits").innerHTML = EV.flatMap(v => v.pics.map(p => `<li>${esc(v.title)}: ${esc(p.caption)}. ${credit(p)}</li>`)).join("");
 
+function sourceName(u) {
+  try {
+    const x = new URL(u), w = /^(\w\w)\.wikipedia\.org$/.exec(x.hostname);
+    if (!w) return x.hostname.replace(/^www\./, "");
+    return decodeURIComponent(x.pathname.split("/").pop()).replace(/_/g, " ") + " (Wikipedia" + (w[1] === "ro" ? ", in Romanian" : "") + ")";
+  } catch { return u; }
+}
+
 /* Chronicle list, grouped by era. */
-$("chron").innerHTML = ERAS.map(e => `<div class="eh">${esc(e.label)} <span>${esc(e.span)}</span></div><div class="evs">` +
+$("chron").innerHTML = ERAS.map(e => `<div class="eh">${esc(e.label)} <span>${esc(e.span)}</span></div><p class="eintro">${esc(e.intro)}</p><div class="evs">` +
   EV.map((v, i) => v.era === e.id ? `<button class="ev" data-i="${i}">${v.pics[0] ? `<img src="${v.pics[0].src}" alt="" loading="lazy">` : "<i></i>"}<span class="d">${esc(v.date)}</span><span><b>${esc(v.title)}</b><small>${esc(v.place)}</small></span></button>` : "").join("") + "</div>").join("");
 const evBtns = [...document.querySelectorAll(".ev")];
 
@@ -341,7 +418,7 @@ function render() {
   placeHandle();
   $("yr").textContent = fmt(Y);
   ruler.setAttribute("aria-valuenow", Math.round(Y)); ruler.setAttribute("aria-valuetext", fmt(Y) + ", " + e.title);
-  if (era !== lastEra) { lastEra = era; drawRuler(); $("era").textContent = era.label + " · " + era.span; $("eraintro").textContent = era.intro; }
+  if (era !== lastEra) { lastEra = era; drawRuler(); $("era").textContent = era.label + " · " + era.span; }
   const on = new Set(DATA.regions.filter(r => r.from <= Y && Y <= r.to).map(r => r.id));
   if (e.view && Math.abs(Y - e.y) < 1e-6) on.add(e.view);
   if (e.region && Math.abs(Y - e.y) < 1e-6 || (e.region && e.y <= Y && Y <= (e.y2 ?? e.y))) on.add(e.region);
@@ -373,6 +450,9 @@ function render() {
   if (keyCur !== cur) {
     markDots(); keyCur = cur;
     $("cdate").textContent = e.date; $("cplace").textContent = "· " + e.place; $("ctitle").textContent = e.title; $("cbody").textContent = e.body;
+    $("cmore").innerHTML = e.details.split(/\n\s*\n/).filter(Boolean).map(t => `<p>${esc(t)}</p>`).join("");
+    $("csrc").innerHTML = e.sources.length ? "Read more: " + e.sources.map(u => link(u, sourceName(u))).join(" ") : "";
+    $("card").scrollTop = 0;
     $("pics").innerHTML = e.pics.map(figure).join("");
     $("count").textContent = `Event ${cur + 1} of ${EV.length}`;
     evBtns.forEach(b => { const i = +b.dataset.i; b.classList.toggle("act", i === cur); b.classList.toggle("fut", i > cur); });
@@ -446,6 +526,19 @@ $("towns").onchange = ev => svg.classList.toggle("hidetowns", !ev.target.checked
 $("roads").onchange = $("forts").onchange = () => render();
 $("zoom").onchange = () => { zoomTo(viewFor(EV[cur])); render(); };
 
+/* Wide screens: the event card scrolls by itself and ends just above the ruler, which is stuck to the bottom. */
+let fitting = 0;
+function fitCard() {
+  fitting = 0;
+  const c = $("card");
+  if (!matchMedia("(min-width: 901px)").matches) { c.style.maxHeight = ""; return; }
+  const top = Math.max(0, c.getBoundingClientRect().top), floor = document.querySelector(".rulerbox").getBoundingClientRect().top;
+  c.style.maxHeight = Math.max(240, floor - top - 12) + "px";
+}
+const askFit = () => { fitting ||= requestAnimationFrame(fitCard); };
+addEventListener("scroll", askFit, { passive: true }); addEventListener("resize", askFit);
+new ResizeObserver(askFit).observe(document.body);
+fitCard();
 const roMap = new ResizeObserver(fitMap); roMap.observe(svg);
 const roRuler = new ResizeObserver(() => drawRuler()); roRuler.observe(ruler);
 const fromHash = () => { const m = /^#ev-(\d+)$/.exec(location.hash); const i = m ? EV.findIndex(v => v.id === +m[1]) : -1; goTo(i < 0 ? 0 : i, true); };
