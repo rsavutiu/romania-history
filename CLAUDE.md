@@ -4,9 +4,9 @@ An interactive history map: Romania's modern border drawn over ancient territori
 
 ## Layout
 
-- `data/history.db`: **source of truth** (SQLite). Tables: `eras`, `events`, `regions`, `images`, `towns`, `places`. See `data/schema.sql`.
+- `data/history.db`: **source of truth** (SQLite). Tables: `eras`, `events`, `regions`, `images`, `towns`, `places`, `works`, `raids`. See `data/schema.sql`.
 - `data/history.sql`: plain-text dump of the database, rewritten on every build. It is the git-friendly backup; `npm run restore` rebuilds the .db from it.
-- `data/geo/`: Natural Earth countries, rivers and lakes plus Itiner-e Roman roads (CC BY 4.0), already clipped and simplified. `scripts/prepare-geo.mjs` regenerates them from the raw downloads (not committed). The `places` table holds the Roman place names.
+- `data/geo/`: Natural Earth countries, rivers and lakes plus Itiner-e Roman roads (CC BY 4.0), already clipped and simplified. `scripts/prepare-geo.mjs` regenerates them from the raw downloads (not committed). The `places` table holds Roman cities and forts (mostly Wikidata), `works` the hand-drawn frontier walls, `raids` the raided places.
 - `src/template.html`: the page (HTML, CSS, JS in one file). The build replaces `/*DATA*/` with the projected data.
 - `scripts/build.mjs`: reads the db, projects coordinates (d3-geo, conic conformal), writes `dist/index.html`, refreshes `data/history.sql`.
 - `scripts/db.mjs`: open/dump/restore helpers. `dump.mjs`, `restore.mjs` are CLI wrappers.

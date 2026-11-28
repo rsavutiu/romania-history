@@ -66,7 +66,29 @@ CREATE TABLE IF NOT EXISTS places (
   lat         REAL NOT NULL,
   start_year  INTEGER NOT NULL,
   end_year    INTEGER NOT NULL,
-  major       INTEGER NOT NULL DEFAULT 0     -- 1: labelled even when zoomed out
+  major       INTEGER NOT NULL DEFAULT 0,    -- 1: labelled even when zoomed out
+  kind        TEXT NOT NULL DEFAULT 'town',  -- fortress (legionary), city, fort
+  source      TEXT NOT NULL DEFAULT 'approximate position entered by hand',
+  source_id   TEXT                           -- Wikidata item, when source is Wikidata
+);
+
+-- Frontier walls and earthworks, drawn by hand through a few anchor points: approximate.
+CREATE TABLE IF NOT EXISTS works (
+  name        TEXT PRIMARY KEY,
+  note        TEXT NOT NULL,                 -- tooltip: date dispute and how rough the line is
+  start_year  INTEGER NOT NULL,
+  end_year    INTEGER NOT NULL,
+  line_json   TEXT NOT NULL                  -- JSON array of [lon, lat]
+);
+
+-- Places hit by raids, shown from the raid year until `end_year`. No routes: sources rarely give them.
+CREATE TABLE IF NOT EXISTS raids (
+  year        INTEGER PRIMARY KEY,
+  end_year    INTEGER NOT NULL,
+  label       TEXT NOT NULL,
+  note        TEXT NOT NULL,
+  lon         REAL NOT NULL,
+  lat         REAL NOT NULL
 );
 
 CREATE INDEX IF NOT EXISTS events_year ON events(start_year, sort);

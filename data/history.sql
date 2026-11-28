@@ -69,7 +69,29 @@ CREATE TABLE IF NOT EXISTS places (
   lat         REAL NOT NULL,
   start_year  INTEGER NOT NULL,
   end_year    INTEGER NOT NULL,
-  major       INTEGER NOT NULL DEFAULT 0     -- 1: labelled even when zoomed out
+  major       INTEGER NOT NULL DEFAULT 0,    -- 1: labelled even when zoomed out
+  kind        TEXT NOT NULL DEFAULT 'town',  -- fortress (legionary), city, fort
+  source      TEXT NOT NULL DEFAULT 'approximate position entered by hand',
+  source_id   TEXT                           -- Wikidata item, when source is Wikidata
+);
+
+-- Frontier walls and earthworks, drawn by hand through a few anchor points: approximate.
+CREATE TABLE IF NOT EXISTS works (
+  name        TEXT PRIMARY KEY,
+  note        TEXT NOT NULL,                 -- tooltip: date dispute and how rough the line is
+  start_year  INTEGER NOT NULL,
+  end_year    INTEGER NOT NULL,
+  line_json   TEXT NOT NULL                  -- JSON array of [lon, lat]
+);
+
+-- Places hit by raids, shown from the raid year until `end_year`. No routes: sources rarely give them.
+CREATE TABLE IF NOT EXISTS raids (
+  year        INTEGER PRIMARY KEY,
+  end_year    INTEGER NOT NULL,
+  label       TEXT NOT NULL,
+  note        TEXT NOT NULL,
+  lon         REAL NOT NULL,
+  lat         REAL NOT NULL
 );
 
 CREATE INDEX IF NOT EXISTS events_year ON events(start_year, sort);
@@ -81,7 +103,7 @@ INSERT INTO eras (id, label, span, intro, start_year, sort) VALUES ('dacia', 'Ki
 INSERT INTO eras (id, label, span, intro, start_year, sort) VALUES ('roman', 'Roman Dacia', 'AD 106 – c. 275', 'For about 165 years, Banat, Oltenia and Transylvania are a Roman province, a salient north of the Danube defended by legions, forts and walls.', 107, 3);
 INSERT INTO eras (id, label, span, intro, start_year, sort) VALUES ('late', 'Late Antiquity', 'c. 275 – 602', 'Rome keeps Dobruja and a few bridgeheads north of the Danube. Beyond them come Goths, Huns, Gepids, Avars and Slavs.', 290, 4);
 
--- regions (7)
+-- regions (8)
 INSERT INTO regions (id, name, short, kind, start_year, end_year, label_lon, label_lat, ring_json) VALUES ('cucuteni', 'Cucuteni–Ariușd–Trypillia culture', 'Cucuteni–Ariușd–Trypillia', 'culture', -5500, -2750, 28.5, 48.2, '[[25.4,47.9],[25.9,48.6],[27.5,49.3],[29.3,50.2],[30.6,50.4],[31.4,49.6],[31,48.6],[30.3,47.7],[29.4,46.9],[28.4,46.3],[27.5,45.9],[26.6,45.9],[26.1,45.65],[25.5,45.62],[25.3,45.85],[25.4,46.35],[25.65,46.9]]');
 INSERT INTO regions (id, name, short, kind, start_year, end_year, label_lon, label_lat, ring_json) VALUES ('gumelnita', 'Gumelnița culture', 'Gumelnița', 'culture', -4700, -3900, 24.9, 43.95, '[[23.6,44.4],[24.8,44.7],[26,45],[27.2,45.3],[28,45.4],[28.7,45.1],[28.8,44.4],[28.4,43.6],[27.6,43.1],[26.3,43.2],[25,43.5],[24,43.7]]');
 INSERT INTO regions (id, name, short, kind, start_year, end_year, label_lon, label_lat, ring_json) VALUES ('burebista', 'Dacian state of Burebista (c. 60–44 BC)', 'Burebista''s Dacia', 'dacian', -70, -44, 20.3, 47.3, '[[17.6,48.2],[19.2,48.9],[21.5,49.2],[23.8,49],[25.8,48.7],[27.8,48.2],[29.6,47.6],[30.9,47],[31.3,46.6],[30.5,46.1],[29.7,45.3],[29,44.8],[28.7,44.2],[28.5,43.6],[28,42.9],[26.6,42.8],[25,42.9],[23.5,43.1],[22.3,43.6],[21.2,44.3],[20.3,44.8],[19.3,45.3],[18.6,46],[18,46.9],[17.6,47.6]]');
@@ -89,8 +111,9 @@ INSERT INTO regions (id, name, short, kind, start_year, end_year, label_lon, lab
 INSERT INTO regions (id, name, short, kind, start_year, end_year, label_lon, label_lat, ring_json) VALUES ('dacia', 'Roman province of Dacia (106–c. 271)', 'DACIA', 'roman', 107, 271, 22.35, 46, '[[21.25,44.78],[21.15,45.3],[21.35,45.8],[21.8,46.25],[22.35,46.7],[22.75,47],[23.15,47.25],[23.7,47.25],[24.3,47.2],[24.9,46.95],[25.35,46.55],[25.65,46.1],[25.55,45.7],[25,45.55],[24.35,45.5],[24.3,45.1],[24.4,44.6],[24.6,44.1],[24.3,43.82],[23.5,43.85],[22.9,43.95],[22.6,44.25],[22.45,44.6],[21.95,44.65]]');
 INSERT INTO regions (id, name, short, kind, start_year, end_year, label_lon, label_lat, ring_json) VALUES ('moesia', 'Roman province of Moesia Inferior', 'MOESIA INFERIOR', 'roman', 46, 290, 26, 43.25, '[[23.3,43.85],[24.3,43.75],[25.3,43.63],[26.1,43.88],[27,44.08],[27.3,44.12],[27.9,44.6],[27.98,45.15],[28.15,45.45],[28.8,45.25],[29.7,45.18],[29.1,44.75],[28.75,44.25],[28.6,43.8],[28,43.2],[27.9,42.7],[26.6,42.75],[25,42.75],[23.7,42.95]]');
 INSERT INTO regions (id, name, short, kind, start_year, end_year, label_lon, label_lat, ring_json) VALUES ('scythia', 'Scythia Minor, late Roman province (c. 290–7th c.)', 'SCYTHIA MINOR', 'roman', 290, 602, 30.55, 44.7, '[[27.3,44.12],[27.9,44.6],[27.98,45.15],[28.15,45.45],[28.8,45.25],[29.7,45.18],[29.1,44.75],[28.75,44.25],[28.6,43.8],[28.3,43.45],[27.6,43.65],[27,43.95]]');
+INSERT INTO regions (id, name, short, kind, start_year, end_year, label_lon, label_lat, ring_json) VALUES ('carpi', 'Lands usually linked to the Carpi (approximate; the link to the Poienești–Vârteșcoiu culture is debated)', 'Carpi lands', 'other', 200, 318, 27.15, 46.95, '[[25.95,47.95],[26.7,48.2],[27.35,47.75],[27.85,47.2],[28.15,46.5],[28.05,45.8],[27.35,45.75],[26.9,46.05],[26.5,46.55],[26.15,47.2]]');
 
--- events (98)
+-- events (101)
 INSERT INTO events (id, era_id, start_year, end_year, date_label, title, place, lon, lat, body, region_id, sort, view_region, off_map) VALUES (1, 'prehistory', -38000, NULL, 'c. 40,000 BP', 'Peștera cu Oase', 'Caraș-Severin', 21.84, 45.02, 'A jawbone found in this cave in 2002 is among the oldest remains of modern humans in Europe. Its DNA shows a Neanderthal ancestor only four to six generations back.', NULL, 0, NULL, 0);
 INSERT INTO events (id, era_id, start_year, end_year, date_label, title, place, lon, lat, body, region_id, sort, view_region, off_map) VALUES (32, 'prehistory', -33000, NULL, 'c. 30,000+ years ago', 'Drawings in Coliboaia Cave', 'Bihor', 22.55, 46.5, 'Cavers found charcoal drawings of animals, a rhinoceros among them, in this Apuseni cave in 2009. Radiocarbon results range widely and the age is still debated, but they may be among the oldest cave art in Central Europe.', NULL, 0, NULL, 0);
 INSERT INTO events (id, era_id, start_year, end_year, date_label, title, place, lon, lat, body, region_id, sort, view_region, off_map) VALUES (33, 'prehistory', -9000, -6000, 'c. 9000 – 6000 BC', 'Foragers of the Iron Gates', 'Schela Cladovei', 22.6, 44.62, 'Hunters and fishers lived for millennia on the banks of the Danube gorges, on both sides of the river. Their settlements and burials, at Schela Cladovei among other places, overlap at the end with the arrival of farming.', NULL, 0, NULL, 0);
@@ -143,6 +166,7 @@ INSERT INTO events (id, era_id, start_year, end_year, date_label, title, place, 
 INSERT INTO events (id, era_id, start_year, end_year, date_label, title, place, lon, lat, body, region_id, sort, view_region, off_map) VALUES (70, 'dacia', 106, NULL, 'AD 106', 'Treasure under a river', 'the Sargetia, location uncertain', 23.15, 45.75, 'Cassius Dio says Decebalus had the river Sargetia diverted, buried gold and silver in its bed and let the water return, until his companion Bicilis revealed the spot. The enormous sums later writers give are doubted.', NULL, 8, NULL, 0);
 INSERT INTO events (id, era_id, start_year, end_year, date_label, title, place, lon, lat, body, region_id, sort, view_region, off_map) VALUES (71, 'roman', 107, 111, 'c. AD 103 – 111', 'Dacia on Rome''s coins', 'struck in Rome', 23.31, 45.62, 'Coins of Trajan show Dacia or a Dacian as a beaten, mourning captive, some with the legend Dacia capta. The conquest, and the wealth it brought, became a theme of imperial publicity. The marker shows the conquered capital; the coins were struck in Rome.', NULL, -1, NULL, 0);
 INSERT INTO events (id, era_id, start_year, end_year, date_label, title, place, lon, lat, body, region_id, sort, view_region, off_map) VALUES (72, 'roman', 107, NULL, 'from AD 106', 'A legion at Apulum', 'Alba Iulia', 23.57, 46.07, 'Legio XIII Gemina builds its base at Apulum, under today''s Alba Iulia: at about 37 hectares it is described as the largest Roman fortress in Romania. Civilian towns grow around it, and Apulum becomes the province''s main centre.', NULL, 1, 'dacia', 0);
+INSERT INTO events (id, era_id, start_year, end_year, date_label, title, place, lon, lat, body, region_id, sort, view_region, off_map) VALUES (99, 'roman', 107, 271, 'AD 106 – c. 271', 'A frontier of forts', 'Roman Dacia', 24.31, 45.28, 'Dacia is held by legions and a ring of auxiliary forts, watchtowers and earthworks: along the Meseș hills in the northwest, through the Carpathian passes, and down the Olt and the Limes Transalutanus. UNESCO listed the Dacian frontier in 2024, with 277 component parts. The map shows many forts, not all.', NULL, 3, 'dacia', 0);
 INSERT INTO events (id, era_id, start_year, end_year, date_label, title, place, lon, lat, body, region_id, sort, view_region, off_map) VALUES (73, 'roman', 108, NULL, 'AD 108', 'The milestone of Aiton', 'Aiton, Cluj', 23.74, 46.68, 'A milestone found in 1758 records Trajan''s road from Potaissa to Napoca, ten Roman miles from Potaissa. It is the earliest known inscription naming either town. The original is reported lost; a modern copy stands in Turda.', NULL, -1, NULL, 0);
 INSERT INTO events (id, era_id, start_year, end_year, date_label, title, place, lon, lat, body, region_id, sort, view_region, off_map) VALUES (19, 'roman', 108, 110, 'c. AD 106 – 110', 'Ulpia Traiana Sarmizegetusa', 'Hunedoara', 22.78, 45.51, 'The new provincial capital is founded about 40 km from the old Dacian one, with a forum, amphitheatre and temples. Colonists come from across the empire.', NULL, 0, NULL, 0);
 INSERT INTO events (id, era_id, start_year, end_year, date_label, title, place, lon, lat, body, region_id, sort, view_region, off_map) VALUES (20, 'roman', 109, NULL, 'AD 109', 'Tropaeum Traiani', 'Adamclisi', 27.95, 44.09, 'A huge round victory monument dedicated to Mars Ultor, with carved panels of Roman soldiers fighting Dacians and their allies. A town of the same name grows next to it.', NULL, 1, NULL, 0);
@@ -160,6 +184,7 @@ INSERT INTO events (id, era_id, start_year, end_year, date_label, title, place, 
 INSERT INTO events (id, era_id, start_year, end_year, date_label, title, place, lon, lat, body, region_id, sort, view_region, off_map) VALUES (23, 'roman', 200, NULL, '2nd – 3rd c.', 'Porolissum, the northern gate', 'Sălaj', 23.19, 47.18, 'A fortified town on the empire''s edge, where a customs post controlled trade with the free Dacians beyond the frontier.', NULL, 4, NULL, 0);
 INSERT INTO events (id, era_id, start_year, end_year, date_label, title, place, lon, lat, body, region_id, sort, view_region, off_map) VALUES (79, 'roman', 213, NULL, 'AD 213', 'Caracalla''s name at Porolissum', 'Sălaj', 23.17, 47.19, 'Building inscriptions at Porolissum name the emperor Caracalla with titles of 213. They were long read as proof of a visit; recent research argues he never came, and that they reflect preparations or hopes.', NULL, 0, NULL, 0);
 INSERT INTO events (id, era_id, start_year, end_year, date_label, title, place, lon, lat, body, region_id, sort, view_region, off_map) VALUES (84, 'roman', 238, NULL, 'AD 238', 'Raiders sack Histria', 'Histria', 28.77, 44.55, 'In a spring of imperial crisis, northern raiders cross the lands of the Carpi and Dacians and plunder Histria. The governor Tullius Menophilus then holds the frontier for some years, reportedly helped by payments to peoples beyond it.', NULL, 0, NULL, 0);
+INSERT INTO events (id, era_id, start_year, end_year, date_label, title, place, lon, lat, body, region_id, sort, view_region, off_map) VALUES (100, 'roman', 242, NULL, 'AD 242', 'A Carpi attack in the Dobruja', 'between the Danube and the sea', 28.2, 44.35, 'With troops drawn away, the Carpi are reported to attack the land between the Danube and the Black Sea, and Gordian III has to deal with them on his way. The account used here is thin; other histories place the main Carpi fighting in 245–247.', NULL, 0, NULL, 0);
 INSERT INTO events (id, era_id, start_year, end_year, date_label, title, place, lon, lat, body, region_id, sort, view_region, off_map) VALUES (80, 'roman', 246, 257, 'AD 246 – 250s', 'Coins in Dacia''s own name', 'Dacia', 23.5, 46.15, 'From 246, under Philip the Arab, bronze coins are struck for the province with the legend PROVINCIA DACIA, showing a woman for Dacia between an eagle and a lion. The series lasts about a decade; where they were minted is debated.', NULL, 0, 'dacia', 0);
 INSERT INTO events (id, era_id, start_year, end_year, date_label, title, place, lon, lat, body, region_id, sort, view_region, off_map) VALUES (56, 'roman', 247, NULL, 'c. AD 245 – 247', 'War with the Carpi; walls at Romula', 'Reșca, Olt', 24.4, 44.17, 'Emperor Philip the Arab campaigns against the Carpi after raids into the province. Around this time Romula gets new walls, built with soldiers'' help. In these years the Carpi overran the Limes Transalutanus, and in 247 Philip took the title Carpicus Maximus.', NULL, 0, NULL, 0);
 INSERT INTO events (id, era_id, start_year, end_year, date_label, title, place, lon, lat, body, region_id, sort, view_region, off_map) VALUES (85, 'roman', 251, NULL, 'AD 251', 'An emperor falls at Abritus', 'Razgrad, Bulgaria', 26.53, 43.53, 'South of the Danube, outside today''s Romania, the Goths under Cniva destroy a Roman army near Abritus. Emperor Decius dies in the battle, a first for Rome against a foreign enemy. Carpi and Goths had been raiding the Danube provinces in these years.', NULL, 0, NULL, 0);
@@ -169,6 +194,7 @@ INSERT INTO events (id, era_id, start_year, end_year, date_label, title, place, 
 INSERT INTO events (id, era_id, start_year, end_year, date_label, title, place, lon, lat, body, region_id, sort, view_region, off_map) VALUES (87, 'late', 296, NULL, 'late 3rd – early 4th c.', 'The Carpi are moved into the empire', 'lands east of the Carpathians', 26.9, 46.55, 'After further defeats under Diocletian and the other emperors of his time, large groups of Carpi are moved into Roman Pannonia. Ancient reports and modern dates differ on when and how often. The Carpi then fade from the record.', NULL, 0, NULL, 0);
 INSERT INTO events (id, era_id, start_year, end_year, date_label, title, place, lon, lat, body, region_id, sort, view_region, off_map) VALUES (88, 'late', 300, NULL, '3rd – 4th c.', 'The Sântana de Mureș–Chernyakhov culture', 'Sântana de Mureș', 24.55, 46.59, 'A shared way of life, with villages, wheel-made pottery and large cemeteries, spreads from Transylvania to Ukraine, named partly after this site. It is often linked to the Goths, but most scholars see a mixed population; pots and brooches do not settle who people were.', NULL, 0, NULL, 0);
 INSERT INTO events (id, era_id, start_year, end_year, date_label, title, place, lon, lat, body, region_id, sort, view_region, off_map) VALUES (57, 'late', 303, NULL, 'early 4th c.', 'The martyrs of Niculițel', 'Tulcea', 28.48, 45.18, 'A brick crypt exposed by floodwater in 1971 holds four people, named in Greek as Zotikos, Attalos, Kamasis and Philippos. They are usually linked to the persecutions of Diocletian or Licinius, though the date is not certain.', NULL, 0, NULL, 0);
+INSERT INTO events (id, era_id, start_year, end_year, date_label, title, place, lon, lat, body, region_id, sort, view_region, off_map) VALUES (101, 'late', 317, NULL, 'c. AD 317', 'A last recorded defeat of the Carpi', 'east of the Carpathians', 26.9, 46.85, 'Lists of Rome''s wars with the Carpi end with a defeat around 317, in Constantine''s time. The details are poorly recorded. Earlier defeats had already led to large groups being moved into the empire.', NULL, 0, 'carpi', 0);
 INSERT INTO events (id, era_id, start_year, end_year, date_label, title, place, lon, lat, body, region_id, sort, view_region, off_map) VALUES (26, 'late', 328, NULL, 'AD 328', 'Constantine''s bridge at Sucidava', 'Celei, Corabia', 24.45, 43.77, 'A second great Danube bridge, from Oescus to Sucidava, lets Constantine campaign against the Goths north of the river.', NULL, 1, NULL, 0);
 INSERT INTO events (id, era_id, start_year, end_year, date_label, title, place, lon, lat, body, region_id, sort, view_region, off_map) VALUES (89, 'late', 332, NULL, 'AD 332', 'Constantine''s peace with the Goths', 'lower Danube', 26.9, 44.15, 'After a campaign north of the Danube, Constantine''s side imposes terms on the Goths; Jordanes names their ruler Ariaric. Historians disagree whether it was an alliance or a submission. The lower Danube then stays largely quiet for more than thirty years.', NULL, 0, NULL, 0);
 INSERT INTO events (id, era_id, start_year, end_year, date_label, title, place, lon, lat, body, region_id, sort, view_region, off_map) VALUES (27, 'late', 341, 372, 'c. 341 – 372', 'Wulfila and the Gothic Bible', 'Lower Danube', 26.2, 44.6, 'Wulfila, bishop to the Goths, turns the Bible into Gothic with an alphabet of his own. In 372 Sava the Goth is drowned for his faith in the Buzău river.', NULL, 2, NULL, 0);
@@ -190,7 +216,7 @@ INSERT INTO events (id, era_id, start_year, end_year, date_label, title, place, 
 INSERT INTO events (id, era_id, start_year, end_year, date_label, title, place, lon, lat, body, region_id, sort, view_region, off_map) VALUES (61, 'late', 593, 602, 'AD 593 – 602', 'Maurice''s war across the river', 'Wallachian plain', 26.3, 44.4, 'Emperor Maurice''s armies fight Avars and Slavs, at times striking north of the Danube. An order to spend the winter there helps spark the mutiny of 602. In 593 his general Priscus beat Slav groups led by Ardagast and Musocius north of the river.', NULL, 0, NULL, 0);
 INSERT INTO events (id, era_id, start_year, end_year, date_label, title, place, lon, lat, body, region_id, sort, view_region, off_map) VALUES (31, 'late', 602, NULL, 'AD 602', 'The Danube frontier breaks', 'Lower Danube', 27.3, 44.15, 'The army on the Danube mutinies and marches on Constantinople. With the river no longer defended, Avars and Slavs settle widely and antiquity in the region comes to an end.', NULL, 6, NULL, 0);
 
--- images (98)
+-- images (101)
 INSERT INTO images (event_id, sort, file, caption, match, author, license, license_url, source_url) VALUES (1, 0, '1-1.jpg', 'Museum cast of Oase 2, a skull from the same cave (not the jawbone)', 'direct', 'Nachosan', 'CC BY-SA 4.0', 'https://creativecommons.org/licenses/by-sa/4.0', 'https://commons.wikimedia.org/wiki/File:Oase_2.jpg');
 INSERT INTO images (event_id, sort, file, caption, match, author, license, license_url, source_url) VALUES (2, 0, '2-1.jpg', 'Cucuteni–Trypillia painted jars, Neues Museum', 'direct', 'Ismoon', 'CC BY-SA 4.0', 'https://creativecommons.org/licenses/by-sa/4.0', 'https://commons.wikimedia.org/wiki/File:Two_painted_pottery_jar._Cucuteni-Tripolje_culture._Neues_Museum.jpg');
 INSERT INTO images (event_id, sort, file, caption, match, author, license, license_url, source_url) VALUES (3, 0, '3-1.png', 'The round Tărtăria tablet', 'direct', 'FlorinCB', 'CC BY 3.0', 'https://creativecommons.org/licenses/by/3.0', 'https://commons.wikimedia.org/wiki/File:T%C4%83rt%C4%83ria_Amulet_Tablet.png');
@@ -289,6 +315,9 @@ INSERT INTO images (event_id, sort, file, caption, match, author, license, licen
 INSERT INTO images (event_id, sort, file, caption, match, author, license, license_url, source_url) VALUES (96, 0, '96-1.jpg', 'An early Slavic pot found in Prague (not from this culture)', 'stand-in', 'Zde', 'CC BY-SA 4.0', 'https://creativecommons.org/licenses/by-sa/4.0', 'https://commons.wikimedia.org/wiki/File:Prague_type_vessel,_Earliest_Slavic_pottery,_550-700_AD,_City_of_Prague_Museum,_175467.jpg');
 INSERT INTO images (event_id, sort, file, caption, match, author, license, license_url, source_url) VALUES (97, 0, '97-1.jpg', 'An Avar belt mount (Metropolitan Museum)', 'related', 'Unknown author', 'CC0', 'https://creativecommons.org/publicdomain/zero/1.0/deed.en', 'https://commons.wikimedia.org/wiki/File:Belt_Mount_MET_dp30522.jpg');
 INSERT INTO images (event_id, sort, file, caption, match, author, license, license_url, source_url) VALUES (98, 0, '98-1.jpg', 'An Avar belt fitting (Metropolitan Museum)', 'related', 'Unknown author', 'CC0', 'https://creativecommons.org/publicdomain/zero/1.0/deed.en', 'https://commons.wikimedia.org/wiki/File:Belt_Fitting_MET_dp30214.jpg');
+INSERT INTO images (event_id, sort, file, caption, match, author, license, license_url, source_url) VALUES (99, 0, '99-1.jpg', 'The site of the Arutela fort on the Olt', 'related', 'Leontin l', 'CC BY-SA 4.0', 'https://creativecommons.org/licenses/by-sa/4.0', 'https://commons.wikimedia.org/wiki/File:Castrul_roman_Arutela_2021_02.jpg');
+INSERT INTO images (event_id, sort, file, caption, match, author, license, license_url, source_url) VALUES (100, 0, '100-1.jpg', 'Bust of Gordian III, emperor at the time, Berlin', 'related', 'Jamie Heath from United Kingdom', 'CC BY-SA 2.0', 'https://creativecommons.org/licenses/by-sa/2.0', 'https://commons.wikimedia.org/wiki/File:Bust_of_Emperor_Gordian_III_-_Altes_Museum,_Berlin_(52670356977).jpg');
+INSERT INTO images (event_id, sort, file, caption, match, author, license, license_url, source_url) VALUES (101, 0, '101-1.jpg', 'Coin of Constantine I, emperor in this period (no tie to the Carpi shown)', 'related', 'Classical Numismatic Group, Inc. http://www.cngcoins.com', 'CC BY-SA 2.5', 'https://creativecommons.org/licenses/by-sa/2.5', 'https://commons.wikimedia.org/wiki/File:Rare_follis_of_Constantine_I_(obverse).jpg');
 
 -- towns (7)
 INSERT INTO towns (name, lon, lat) VALUES ('București', 26.1, 44.43);
@@ -299,33 +328,224 @@ INSERT INTO towns (name, lon, lat) VALUES ('Brașov', 25.6, 45.65);
 INSERT INTO towns (name, lon, lat) VALUES ('Craiova', 23.8, 44.32);
 INSERT INTO towns (name, lon, lat) VALUES ('Chișinău', 28.86, 47.01);
 
--- places (27)
-INSERT INTO places (name, lon, lat, start_year, end_year, major) VALUES ('Sarmizegetusa', 22.79, 45.515, 107, 275, 1);
-INSERT INTO places (name, lon, lat, start_year, end_year, major) VALUES ('Apulum', 23.572, 46.067, 107, 275, 1);
-INSERT INTO places (name, lon, lat, start_year, end_year, major) VALUES ('Napoca', 23.59, 46.77, 107, 275, 1);
-INSERT INTO places (name, lon, lat, start_year, end_year, major) VALUES ('Porolissum', 23.163, 47.18, 107, 275, 1);
-INSERT INTO places (name, lon, lat, start_year, end_year, major) VALUES ('Drobeta', 22.66, 44.625, 107, 275, 1);
-INSERT INTO places (name, lon, lat, start_year, end_year, major) VALUES ('Romula', 24.4, 44.17, 107, 275, 1);
-INSERT INTO places (name, lon, lat, start_year, end_year, major) VALUES ('Potaissa', 23.78, 46.57, 107, 275, 0);
-INSERT INTO places (name, lon, lat, start_year, end_year, major) VALUES ('Dierna', 22.41, 44.72, 107, 275, 0);
-INSERT INTO places (name, lon, lat, start_year, end_year, major) VALUES ('Tibiscum', 22.19, 45.465, 107, 275, 0);
-INSERT INTO places (name, lon, lat, start_year, end_year, major) VALUES ('Micia', 22.84, 45.91, 107, 275, 0);
-INSERT INTO places (name, lon, lat, start_year, end_year, major) VALUES ('Ampelum', 23.21, 46.12, 107, 275, 0);
-INSERT INTO places (name, lon, lat, start_year, end_year, major) VALUES ('Alburnus Maior', 23.13, 46.305, 107, 275, 0);
-INSERT INTO places (name, lon, lat, start_year, end_year, major) VALUES ('Salinae', 23.86, 46.39, 107, 275, 0);
-INSERT INTO places (name, lon, lat, start_year, end_year, major) VALUES ('Sucidava', 24.46, 43.77, 107, 602, 0);
-INSERT INTO places (name, lon, lat, start_year, end_year, major) VALUES ('Tomis', 28.66, 44.175, 46, 602, 1);
-INSERT INTO places (name, lon, lat, start_year, end_year, major) VALUES ('Durostorum', 27.26, 44.118, 46, 602, 1);
-INSERT INTO places (name, lon, lat, start_year, end_year, major) VALUES ('Novae', 25.39, 43.613, 46, 602, 1);
-INSERT INTO places (name, lon, lat, start_year, end_year, major) VALUES ('Histria', 28.775, 44.548, 46, 602, 0);
-INSERT INTO places (name, lon, lat, start_year, end_year, major) VALUES ('Callatis', 28.58, 43.815, 46, 602, 0);
-INSERT INTO places (name, lon, lat, start_year, end_year, major) VALUES ('Troesmis', 28.19, 45.14, 46, 602, 0);
-INSERT INTO places (name, lon, lat, start_year, end_year, major) VALUES ('Noviodunum', 28.455, 45.275, 46, 602, 0);
-INSERT INTO places (name, lon, lat, start_year, end_year, major) VALUES ('Oescus', 24.467, 43.7, 46, 602, 0);
-INSERT INTO places (name, lon, lat, start_year, end_year, major) VALUES ('Marcianopolis', 27.58, 43.23, 46, 602, 0);
-INSERT INTO places (name, lon, lat, start_year, end_year, major) VALUES ('Tropaeum Traiani', 27.955, 44.095, 109, 602, 0);
-INSERT INTO places (name, lon, lat, start_year, end_year, major) VALUES ('Viminacium', 21.215, 44.735, 46, 400, 1);
-INSERT INTO places (name, lon, lat, start_year, end_year, major) VALUES ('Singidunum', 20.455, 44.82, 46, 400, 0);
-INSERT INTO places (name, lon, lat, start_year, end_year, major) VALUES ('Aquincum', 19.045, 47.56, 46, 400, 1);
+-- places (206)
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Sarmizegetusa', 22.788, 45.516, 107, 275, 1, 'city', 'Wikidata', 'Q2671791');
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Apulum', 23.573, 46.068, 107, 275, 1, 'fortress', 'Wikidata', 'Q774266');
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Napoca', 23.583, 46.767, 107, 275, 1, 'city', 'Wikidata', 'Q2368758');
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Porolissum', 23.157, 47.18, 107, 275, 1, 'city', 'Wikidata', 'Q43117945');
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Drobeta', 22.668, 44.625, 107, 275, 1, 'city', 'Wikidata', 'Q5308156');
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Romula', 24.4, 44.167, 107, 275, 1, 'city', 'Wikidata', 'Q1641424');
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Potaissa', 23.772, 46.571, 107, 275, 0, 'fortress', 'Wikidata', 'Q7234612');
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Dierna', 22.408, 44.738, 107, 275, 0, 'city', 'Wikidata', 'Q263910');
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Tibiscum', 22.19, 45.466, 107, 275, 0, 'city', 'Wikidata', 'Q42872538');
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Micia', 22.815, 45.915, 107, 275, 0, 'city', 'Wikidata', 'Q1309590');
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Ampelum', 23.21, 46.12, 107, 275, 0, 'city', 'approximate position entered by hand', NULL);
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Alburnus Maior', 23.13, 46.305, 107, 275, 0, 'city', 'approximate position entered by hand', NULL);
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Salinae', 23.86, 46.39, 107, 275, 0, 'city', 'approximate position entered by hand', NULL);
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Sucidava', 24.46, 43.77, 107, 602, 0, 'city', 'approximate position entered by hand', NULL);
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Tomis', 28.658, 44.173, 46, 602, 1, 'city', 'Wikidata', 'Q2441154');
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Durostorum', 27.259, 44.121, 46, 602, 1, 'fortress', 'Wikidata', 'Q3716531');
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Novae', 25.394, 43.614, 46, 602, 1, 'fortress', 'Wikidata', 'Q2257083');
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Histria', 28.775, 44.547, 46, 602, 0, 'city', 'Wikidata', 'Q1164460');
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Callatis', 28.586, 43.812, 46, 602, 0, 'city', 'Wikidata', 'Q42882620');
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Troesmis', 28.19, 45.14, 46, 602, 0, 'fortress', 'approximate position entered by hand', NULL);
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Noviodunum', 28.483, 45.267, 46, 602, 0, 'city', 'Wikidata', 'Q3373059');
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Oescus', 24.466, 43.711, 46, 602, 0, 'city', 'Wikidata', 'Q1110806');
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Marcianopolis', 27.585, 43.225, 46, 602, 0, 'city', 'Wikidata', 'Q431280');
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Tropaeum Traiani', 27.955, 44.095, 109, 602, 0, 'city', 'approximate position entered by hand', NULL);
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Viminacium', 21.215, 44.735, 46, 400, 1, 'fortress', 'approximate position entered by hand', NULL);
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Singidunum', 20.455, 44.82, 46, 400, 0, 'fortress', 'approximate position entered by hand', NULL);
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Aquincum', 19.049, 47.564, 46, 400, 1, 'fortress', 'Wikidata', 'Q623345');
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Abritus', 26.552, 43.521, 46, 602, 0, 'city', 'Wikidata', 'Q331488');
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Storgosia', 24.627, 43.384, 46, 602, 0, 'city', 'Wikidata', 'Q743271');
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Sirmium', 19.611, 44.966, 46, 400, 0, 'city', 'Wikidata', 'Q833060');
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Ratiaria', 22.917, 43.817, 46, 602, 0, 'city', 'Wikidata', 'Q1309702');
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Mesembria', 27.733, 42.659, 46, 602, 0, 'city', 'Wikidata', 'Q1317936');
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Nicopolis ad Istrum', 25.611, 43.217, 46, 602, 0, 'city', 'Wikidata', 'Q1987323');
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Bassianae', 19.979, 44.971, 46, 400, 0, 'city', 'Wikidata', 'Q2887419');
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Naissus', 21.894, 43.316, 46, 602, 0, 'city', 'Wikidata', 'Q3869982');
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Serdica', 23.333, 42.7, 46, 602, 0, 'city', 'Wikidata', 'Q4067160');
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Margus', 21.183, 44.617, 46, 602, 0, 'city', 'Wikidata', 'Q6760837');
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Zaldapa', 27.809, 43.883, 46, 602, 0, 'city', 'Wikidata', 'Q8065301');
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Dionysopolis', 28.163, 43.41, 46, 602, 0, 'city', 'Wikidata', 'Q8560105');
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Odessos', 27.909, 43.212, 46, 602, 0, 'city', 'Wikidata', 'Q11796095');
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Horreum Margi', 21.384, 43.927, 46, 602, 0, 'city', 'Wikidata', 'Q11926060');
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Bulci', 22.12, 46.012, 107, 275, 0, 'fort', 'Wikidata', 'Q205567');
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Largiana', 23.216, 47.154, 107, 275, 0, 'fort', 'Wikidata', 'Q499523');
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Resculum', 22.885, 46.886, 107, 275, 0, 'fort', 'Wikidata', 'Q499798');
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Buciumi', 23.045, 47.048, 107, 275, 0, 'fort', 'Wikidata', 'Q499806');
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Arcobara', 24.105, 47.216, 107, 275, 0, 'fort', 'Wikidata', 'Q499818');
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Praetorium (of Mehadia)', 22.352, 44.923, 107, 275, 0, 'fort', 'Wikidata', 'Q499828');
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Hoghiz', 25.279, 45.978, 107, 275, 0, 'fort', 'Wikidata', 'Q499835');
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Ad Pannonios', 22.307, 45.169, 107, 275, 0, 'fort', 'Wikidata', 'Q499841');
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Samum', 23.837, 47.186, 107, 275, 0, 'fort', 'Wikidata', 'Q499850');
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Tihău', 23.335, 47.242, 107, 275, 0, 'fort', 'Wikidata', 'Q499854');
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Caput Stenarum', 24.266, 45.636, 107, 275, 0, 'fort', 'Wikidata', 'Q499858');
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Diana', 22.544, 44.654, 46, 602, 0, 'fort', 'Wikidata', 'Q508458');
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Budapest-Albertfalva', 19.047, 47.439, 46, 400, 0, 'fort', 'Wikidata', 'Q578687');
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Gherla', 23.894, 47.023, 107, 275, 0, 'fort', 'Wikidata', 'Q582427');
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Praetoria Augusta', 25.121, 46.432, 107, 275, 0, 'fort', 'Wikidata', 'Q612782');
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Odorheiu Secuiesc', 25.296, 46.306, 107, 275, 0, 'fort', 'Wikidata', 'Q612792');
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Orheiu Bistriței', 24.594, 47.097, 107, 275, 0, 'fort', 'Wikidata', 'Q612802');
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Călugăreni', 24.876, 46.627, 107, 275, 0, 'fort', 'Wikidata', 'Q612811');
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Reci', 25.9, 45.844, 107, 275, 0, 'fort', 'Wikidata', 'Q612820');
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Feldioara', 24.69, 45.798, 107, 275, 0, 'fort', 'Wikidata', 'Q612828');
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Olteni', 25.85, 45.971, 107, 275, 0, 'fort', 'Wikidata', 'Q612835');
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Buridava', 24.304, 45.034, 107, 275, 0, 'fort', 'Wikidata', 'Q612849');
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Sărățeni', 25.015, 46.563, 107, 275, 0, 'fort', 'Wikidata', 'Q612858');
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Răcarii de Jos', 23.572, 44.514, 107, 275, 0, 'fort', 'Wikidata', 'Q612867');
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Boroșneu Mare', 26.017, 45.844, 107, 275, 0, 'fort', 'Wikidata', 'Q612877');
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Germisara', 23.164, 45.897, 107, 275, 0, 'fort', 'Wikidata', 'Q612921');
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Cincșor', 24.867, 45.843, 107, 275, 0, 'fort', 'Wikidata', 'Q612961');
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Livezile', 24.576, 47.183, 107, 275, 0, 'fort', 'Wikidata', 'Q612970');
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Angustia', 26.313, 46.051, 107, 275, 0, 'fort', 'Wikidata', 'Q612993');
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Brâncovenești', 24.769, 46.862, 107, 275, 0, 'fort', 'Wikidata', 'Q613009');
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Optatiana', 23.252, 46.986, 107, 275, 0, 'fort', 'Wikidata', 'Q613069');
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Gilău', 23.381, 46.757, 107, 275, 0, 'fort', 'Wikidata', 'Q613338');
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Cumidava', 25.442, 45.619, 107, 275, 0, 'fort', 'Wikidata', 'Q613565');
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Contra-Aquincum', 19.051, 47.493, 46, 400, 0, 'fort', 'Wikidata', 'Q667713');
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Brașov', 25.575, 45.661, 107, 275, 0, 'fort', 'Wikidata', 'Q1003161');
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Szentendre-Dera', 19.08, 47.641, 46, 400, 0, 'fort', 'Wikidata', 'Q1016119');
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Verőce', 19.051, 47.819, 46, 400, 0, 'fort', 'Wikidata', 'Q1016127');
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Castra Martis', 22.522, 43.889, 46, 602, 0, 'fort', 'Wikidata', 'Q1049811');
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Aradul Nou', 21.315, 46.147, 107, 275, 0, 'fort', 'Wikidata', 'Q1309608');
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Morisena', 20.629, 46.072, 107, 275, 0, 'fort', 'Wikidata', 'Q1309617');
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Cenad', 20.587, 46.138, 107, 275, 0, 'fort', 'Wikidata', 'Q1309715');
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Teutiburgium', 19.004, 45.5, 46, 400, 0, 'fort', 'Wikidata', 'Q1583825');
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Kisoroszi', 19.001, 47.81, 46, 400, 0, 'fort', 'Wikidata', 'Q1600970');
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Translederata', 21.331, 44.845, 107, 275, 0, 'fort', 'Wikidata', 'Q1735332');
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Cornacum', 19.099, 45.297, 46, 400, 0, 'fort', 'Wikidata', 'Q1735344');
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Cuccium', 19.376, 45.224, 46, 400, 0, 'fort', 'Wikidata', 'Q1735347');
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Cirpi', 19.055, 47.783, 46, 400, 0, 'fort', 'Wikidata', 'Q1735351');
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Göd-Bócsaújtelep', 19.163, 47.683, 46, 400, 0, 'fort', 'Wikidata', 'Q1735365');
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Iatrus', 25.563, 43.632, 46, 602, 0, 'fort', 'Wikidata', 'Q1735378');
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Partiscum', 20.15, 46.253, 107, 275, 0, 'fort', 'Wikidata', 'Q1735425');
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Ulcisia', 19.073, 47.665, 46, 400, 0, 'fort', 'Wikidata', 'Q1735427');
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Castellum Auraria Daciae', 23.069, 46.272, 107, 275, 0, 'fort', 'Wikidata', 'Q2656691');
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Poiana', 24.917, 43.75, 107, 275, 0, 'fort', 'Wikidata', 'Q2791771');
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Gresia', 24.917, 44.167, 107, 275, 0, 'fort', 'Wikidata', 'Q2792131');
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Argamum', 28.94, 44.759, 46, 602, 0, 'fort', 'Wikidata', 'Q2860898');
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Arutela', 24.312, 45.277, 107, 275, 0, 'fort', 'Wikidata', 'Q3093473');
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Halmyris', 29.198, 45.025, 46, 602, 0, 'fort', 'Wikidata', 'Q3437538');
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Târsa', 23.159, 45.633, 107, 275, 0, 'fort', 'Wikidata', 'Q3462596');
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Bersobis', 21.615, 45.433, 107, 275, 0, 'fort', 'Wikidata', 'Q3638972');
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Aizis', 21.856, 45.492, 107, 275, 0, 'fort', 'Wikidata', 'Q4699436');
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Altenum', 27.695, 44.191, 46, 602, 0, 'fort', 'Wikidata', 'Q4736256');
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Amutria', 22.91, 44.83, 107, 275, 0, 'fort', 'Wikidata', 'Q4749025');
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Arrubium', 28.128, 45.239, 46, 602, 0, 'fort', 'Wikidata', 'Q4796287');
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Bacaucis', 20.867, 45.483, 107, 275, 0, 'fort', 'Wikidata', 'Q4838604');
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Caput Bubali', 22.067, 45.383, 107, 275, 0, 'fort', 'Wikidata', 'Q5037143');
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Carsium', 27.952, 44.681, 107, 275, 0, 'fort', 'Wikidata', 'Q5046883');
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Castra Traiana', 24.377, 45.209, 107, 275, 0, 'fort', 'Wikidata', 'Q5050707');
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Castra Nova', 24, 44.117, 107, 275, 0, 'fort', 'Wikidata', 'Q5050710');
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Albota', 24.833, 44.783, 107, 275, 0, 'fort', 'Wikidata', 'Q5050711');
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Albești', 24.438, 44.671, 107, 275, 0, 'fort', 'Wikidata', 'Q5050712');
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Basarabi-Murfatlar', 28.428, 44.184, 46, 602, 0, 'fort', 'Wikidata', 'Q5050713');
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Bumbești-Jiu – Gară', 23.385, 45.183, 107, 275, 0, 'fort', 'Wikidata', 'Q5050716');
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Bucium', 23.167, 45.733, 107, 275, 0, 'fort', 'Wikidata', 'Q5050717');
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Bădeni', 25.34, 46.21, 107, 275, 0, 'fort', 'Wikidata', 'Q5050719');
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Băneasa', 24.969, 43.941, 107, 275, 0, 'fort', 'Wikidata', 'Q5050720');
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Cernavodă', 28.033, 44.333, 46, 602, 0, 'fort', 'Wikidata', 'Q5050721');
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Chitid', 23.062, 45.691, 107, 275, 0, 'fort', 'Wikidata', 'Q5050722');
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Cioroiu Nou', 23.439, 44.057, 107, 275, 0, 'fort', 'Wikidata', 'Q5050723');
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Cornuțel', 22.092, 45.432, 107, 275, 0, 'fort', 'Wikidata', 'Q5050724');
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Costești', 23.21, 45.688, 107, 275, 0, 'fort', 'Wikidata', 'Q5050725');
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Densuș', 22.788, 45.581, 107, 275, 0, 'fort', 'Wikidata', 'Q5050726');
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Cristești', 24.489, 46.51, 107, 275, 0, 'fort', 'Wikidata', 'Q5050727');
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Crâmpoia', 24.727, 44.31, 107, 275, 0, 'fort', 'Wikidata', 'Q5050728');
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Desa', 22.948, 43.826, 46, 602, 0, 'fort', 'Wikidata', 'Q5050729');
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Drumul Carului', 25.3, 45.467, 107, 275, 0, 'fort', 'Wikidata', 'Q5050730');
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Duleu - Odăi', 21.778, 45.512, 107, 275, 0, 'fort', 'Wikidata', 'Q5050731');
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Federi', 23.117, 45.533, 107, 275, 0, 'fort', 'Wikidata', 'Q5050732');
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Fâlfani', 24.75, 44.6, 107, 275, 0, 'fort', 'Wikidata', 'Q5050733');
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Hinova', 22.767, 44.533, 107, 275, 0, 'fort', 'Wikidata', 'Q5050734');
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Hunedoara', 22.888, 45.749, 107, 275, 0, 'fort', 'Wikidata', 'Q5050735');
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Ighiu', 23.495, 46.129, 107, 275, 0, 'fort', 'Wikidata', 'Q5050736');
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Izbășești', 24.6, 44.583, 107, 275, 0, 'fort', 'Wikidata', 'Q5050737');
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Jac', 23.183, 47.167, 107, 275, 0, 'fort', 'Wikidata', 'Q5050738');
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Lipova', 21.683, 46.083, 107, 275, 0, 'fort', 'Wikidata', 'Q5050739');
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Ocna Sibiului', 24.017, 45.867, 107, 275, 0, 'fort', 'Wikidata', 'Q5050740');
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Pietroasele', 26.55, 45.083, 107, 118, 0, 'fort', 'Wikidata', 'Q5050741');
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Pietroșani', 25.617, 43.7, 46, 602, 0, 'fort', 'Wikidata', 'Q5050742');
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Pinoasa', 23.129, 44.931, 107, 275, 0, 'fort', 'Wikidata', 'Q5050743');
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Ploiești', 26.048, 44.948, 107, 118, 0, 'fort', 'Wikidata', 'Q5050744');
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Plosca', 23.548, 43.819, 46, 602, 0, 'fort', 'Wikidata', 'Q5050746');
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Rădăcinești', 24.442, 45.281, 107, 275, 0, 'fort', 'Wikidata', 'Q5050747');
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Sfârleanca', 26, 45.083, 107, 118, 0, 'fort', 'Wikidata', 'Q5050749');
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Stremț', 23.633, 46.217, 107, 275, 0, 'fort', 'Wikidata', 'Q5050750');
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Slăveni', 24.529, 44.082, 107, 275, 0, 'fort', 'Wikidata', 'Q5050751');
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Sânpaul (of Harghita)', 25.382, 46.196, 107, 275, 0, 'fort', 'Wikidata', 'Q5050752');
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Sânpaul (of Mureș)', 24.348, 46.462, 107, 275, 0, 'fort', 'Wikidata', 'Q5050754');
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Sântămărie', 24.175, 46.246, 107, 275, 0, 'fort', 'Wikidata', 'Q5050755');
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Tileagd', 22.2, 47.067, 107, 275, 0, 'fort', 'Wikidata', 'Q5050756');
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Titești', 24.391, 45.419, 107, 275, 0, 'fort', 'Wikidata', 'Q5050757');
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Tirighina-Bărboși', 27.99, 45.405, 107, 275, 0, 'fort', 'Wikidata', 'Q5050758');
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Târgșoru Vechi', 25.917, 44.883, 107, 118, 0, 'fort', 'Wikidata', 'Q5050759');
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Târnăveni', 24.283, 46.317, 107, 275, 0, 'fort', 'Wikidata', 'Q5050760');
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Șinca Veche', 25.167, 45.75, 107, 275, 0, 'fort', 'Wikidata', 'Q5050762');
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Drajna de Sus', 26.073, 45.257, 107, 118, 0, 'fort', 'Wikidata', 'Q5050833');
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Cedonia', 24.183, 45.8, 107, 275, 0, 'fort', 'Wikidata', 'Q5057059');
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Centum Putei', 21.599, 45.273, 107, 275, 0, 'fort', 'Wikidata', 'Q5063064');
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Dinogetia', 28.139, 45.379, 46, 602, 0, 'fort', 'Wikidata', 'Q5278587');
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Fețele Albe', 23.24, 45.64, 107, 275, 0, 'fort', 'Wikidata', 'Q5446191');
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Pelendava', 23.767, 44.3, 107, 275, 0, 'fort', 'Wikidata', 'Q7161301');
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Pons Aluti', 24.217, 44.867, 107, 275, 0, 'fort', 'Wikidata', 'Q7227964');
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Pons Augusti', 22.45, 45.517, 107, 275, 0, 'fort', 'Wikidata', 'Q7227965');
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Praetorium (of Copăceni)', 24.31, 45.396, 107, 275, 0, 'fort', 'Wikidata', 'Q7237566');
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Rupes', 25.212, 46.037, 107, 275, 0, 'fort', 'Wikidata', 'Q7380395');
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Rusidava', 24.25, 44.65, 107, 275, 0, 'fort', 'Wikidata', 'Q7380906');
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Sacidava', 27.849, 44.24, 46, 602, 0, 'fort', 'Wikidata', 'Q7396794');
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Stenarum', 24.752, 46.239, 107, 275, 0, 'fort', 'Wikidata', 'Q7607477');
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Ulmetum', 28.342, 44.548, 46, 602, 0, 'fort', 'Wikidata', 'Q7879240');
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Piroboridava', 27.233, 45.983, 107, 118, 0, 'fort', 'Wikidata', 'Q12723647');
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Pons Vetus', 24.307, 45.503, 107, 275, 0, 'fort', 'Wikidata', 'Q12723648');
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Acidava', 24.265, 44.378, 107, 275, 0, 'fort', 'Wikidata', 'Q12723649');
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Jidava', 25.012, 45.221, 107, 275, 0, 'fort', 'Wikidata', 'Q12723650');
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Media', 24.35, 46.15, 107, 275, 0, 'fort', 'Wikidata', 'Q12723651');
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Islaz (2)', 24.75, 43.7, 46, 602, 0, 'fort', 'Wikidata', 'Q12723658');
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Purcăreni', 24.867, 44.95, 107, 275, 0, 'fort', 'Wikidata', 'Q12723659');
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Puținei', 22.7, 44.667, 107, 275, 0, 'fort', 'Wikidata', 'Q12723660');
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Putineiu', 24.967, 43.9, 107, 275, 0, 'fort', 'Wikidata', 'Q12723661');
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Războieni-Cetate', 23.861, 46.413, 107, 275, 0, 'fort', 'Wikidata', 'Q12723662');
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Salcia', 24.9, 43.933, 107, 275, 0, 'fort', 'Wikidata', 'Q12723666');
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Urluieni - 1', 24.767, 44.483, 107, 275, 0, 'fort', 'Wikidata', 'Q12723674');
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Voinești', 25.067, 45.3, 107, 275, 0, 'fort', 'Wikidata', 'Q12723675');
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Ad Stoma', 28.835, 44.884, 46, 602, 0, 'fort', 'Wikidata', 'Q15178106');
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Arcidava', 21.544, 45.084, 107, 275, 0, 'fort', 'Wikidata', 'Q15187366');
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Capidava', 28.09, 44.494, 46, 602, 0, 'fort', 'Wikidata', 'Q18288969');
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Bumbești-Jiu', 23.365, 45.166, 107, 275, 0, 'fort', 'Wikidata', 'Q18538729');
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Islaz', 24.75, 43.733, 107, 275, 0, 'fort', 'Wikidata', 'Q18538736');
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Jigorul Mare', 23.318, 45.546, 107, 275, 0, 'fort', 'Wikidata', 'Q18538737');
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Negreni', 22.75, 46.95, 107, 275, 0, 'fort', 'Wikidata', 'Q18538741');
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Pojejena', 21.567, 44.767, 107, 275, 0, 'fort', 'Wikidata', 'Q18538742');
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Roșiorii de Vede', 24.983, 44.1, 107, 275, 0, 'fort', 'Wikidata', 'Q18538743');
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Săpata de Jos', 24.717, 44.767, 107, 275, 0, 'fort', 'Wikidata', 'Q18538746');
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Aliobrix', 28.427, 45.314, 46, 602, 0, 'fort', 'Wikidata', 'Q20072677');
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Cășei', 23.707, 46.603, 107, 275, 0, 'fort', 'Wikidata', 'Q42844616');
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Ovidiu', 28.578, 44.246, 46, 602, 0, 'fort', 'Wikidata', 'Q42882679');
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Cius', 28.117, 44.718, 46, 602, 0, 'fort', 'Wikidata', 'Q42883727');
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Unnamed fort 11', 23.517, 45.533, 107, 275, 0, 'fort', 'Wikidata', 'Q42920890');
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Ad Montanesium', 23.219, 43.401, 46, 602, 0, 'fort', 'Wikidata', 'Q112136473');
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Unnamed fort 1', 25.037, 45.259, 107, 275, 0, 'fort', 'Wikidata', 'Q42747434');
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Unnamed fort 2', 24.894, 44.958, 107, 275, 0, 'fort', 'Wikidata', 'Q42747531');
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Unnamed fort 3', 24.767, 44.72, 107, 275, 0, 'fort', 'Wikidata', 'Q42747598');
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Unnamed fort 4', 24.142, 47.21, 107, 275, 0, 'fort', 'Wikidata', 'Q42780784');
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Unnamed fort 5', 25.606, 45.82, 107, 275, 0, 'fort', 'Wikidata', 'Q42791681');
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Unnamed fort 7', 21.626, 45.446, 107, 275, 0, 'fort', 'Wikidata', 'Q42872516');
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Unnamed fort 8', 23.237, 45.549, 107, 275, 0, 'fort', 'Wikidata', 'Q42921971');
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Unnamed fort 9', 24.361, 45.232, 107, 275, 0, 'fort', 'Wikidata', 'Q81797633');
+INSERT INTO places (name, lon, lat, start_year, end_year, major, kind, source, source_id) VALUES ('Unnamed fort 10', 24.401, 45.371, 107, 275, 0, 'fort', 'Wikidata', 'Q83291139');
+
+-- works (5)
+INSERT INTO works (name, note, start_year, end_year, line_json) VALUES ('Limes Transalutanus', 'Rampart, ditch and road with a line of forts, drawn through the forts in north-to-south order. Start dates proposed range from Trajan or Hadrian to later; given up by the mid-3rd century.', 107, 250, '[[25.442,45.619],[25.3,45.467],[25.067,45.3],[25.012,45.221],[24.867,44.95],[24.833,44.783],[24.717,44.767],[24.75,44.6],[24.6,44.583],[24.767,44.483],[24.727,44.31],[24.917,44.167],[24.983,44.1],[24.9,43.933],[24.969,43.941],[24.967,43.9],[24.917,43.75]]');
+INSERT INTO works (name, note, start_year, end_year, line_json) VALUES ('Meseș frontier near Porolissum', 'A sector of towers, forts, ditches and some walls along the Meseș hills, not one continuous wall. Drawn very roughly through four forts.', 106, 271, '[[22.885,46.886],[23.045,47.048],[23.157,47.18],[23.335,47.242]]');
+INSERT INTO works (name, note, start_year, end_year, line_json) VALUES ('Brazda lui Novac, northern furrow', 'Earth rampart and ditch. Often dated to Constantine, c. 330, but some date it to the 1st century; its eastern end and length are also disputed. Very rough line.', 330, 400, '[[22.7,44.65],[24.767,44.483],[26.02,44.94],[26.55,45.083]]');
+INSERT INTO works (name, note, start_year, end_year, line_json) VALUES ('Brazda lui Novac, southern furrow', 'Earth rampart and ditch. Its date and builder are unclear; the 2nd–3rd centuries is one broad proposal. The western end here is a guess.', 107, 275, '[[24.75,43.98],[25.33,43.97],[26.34,44.11]]');
+INSERT INTO works (name, note, start_year, end_year, line_json) VALUES ('Devil''s Dykes (Sarmatian frontier earthworks)', 'Lines of ramparts around the Sarmatian plain, mostly attributed to Constantine, some parts earlier. A schematic outline from Aquincum past Debrecen to Viminacium, not the surveyed course.', 322, 399, '[[19.049,47.564],[20,47.75],[21,47.75],[21.62,47.53],[21.35,46.6],[21.23,45.75],[21.215,44.735]]');
+
+-- raids (3)
+INSERT INTO raids (year, end_year, label, note, lon, lat) VALUES (238, 318, 'AD 238', 'AD 238: northern raiders cross Carpi and Dacian lands and plunder Histria.', 28.775, 44.547);
+INSERT INTO raids (year, end_year, label, note, lon, lat) VALUES (242, 318, 'AD 242', 'AD 242: a Carpi attack between the Danube and the Black Sea is reported. Position is only indicative.', 28.2, 44.35);
+INSERT INTO raids (year, end_year, label, note, lon, lat) VALUES (245, 318, 'AD 245–247', 'AD 245–247: the Carpi overrun the Limes Transalutanus. Position is only indicative.', 24.78, 44.45);
 COMMIT;
 PRAGMA foreign_keys = ON;
