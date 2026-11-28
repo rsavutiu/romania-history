@@ -180,7 +180,7 @@ const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 $("area").textContent = DATA.roArea.toLocaleString("en-US") + " km²";
 
 /* Piecewise time scale: dense periods get more room. */
-const STOPS = [[-38000, 0], [-6000, .07], [-1000, .27], [-700, .30], [-44, .47], [107, .64], [290, .81], [650, 1]];
+const STOPS = [[-38000, 0], [-6000, .07], [-1000, .27], [-700, .30], [-44, .455], [-25, .495], [80, .515], [100, .545], [107, .625], [114, .675], [132, .705], [290, .82], [602, .985], [650, 1]];
 const pos = y => { for (let i = 1; i < STOPS.length; i++) { const [y0, t0] = STOPS[i - 1], [y1, t1] = STOPS[i]; if (y <= y1 || i === STOPS.length - 1) return t0 + (t1 - t0) * (Math.max(y, y0) - y0) / (y1 - y0); } };
 const yearAt = t => { for (let i = 1; i < STOPS.length; i++) { const [y0, t0] = STOPS[i - 1], [y1, t1] = STOPS[i]; if (t <= t1 || i === STOPS.length - 1) return y0 + (y1 - y0) * (Math.min(Math.max(t, t0), t1) - t0) / (t1 - t0); } };
 const MINY = STOPS[0][0], MAXY = STOPS.at(-1)[0];
@@ -208,7 +208,7 @@ const fitMap = () => svg.style.setProperty("--k", (baseK() * view.w / 1000).toFi
 const applyView = () => { svg.setAttribute("viewBox", `${view.x} ${view.y} ${view.w} ${view.w * .7}`); fitMap(); };
 const frame = (cx, cy, w) => { w = Math.min(1000, w); return { w, x: Math.min(1000 - w, Math.max(0, cx - w / 2)), y: Math.min(700 - w * .7, Math.max(0, cy - w * .35)) }; };
 function viewFor(v) {
-  if (!$("zoom").checked) return { ...FULL };
+  if (!$("zoom").checked || v.off) return { ...FULL };
   const r = v.view && DATA.regions.find(r => r.id === v.view);
   if (!r) return frame(v.xy[0], v.xy[1], POINT_W);
   const [x0, y0, x1, y1] = r.box;
@@ -291,7 +291,7 @@ function render() {
   if (e.view && Math.abs(Y - e.y) < 1e-6) on.add(e.view);
   if (e.region && Math.abs(Y - e.y) < 1e-6 || (e.region && e.y <= Y && Y <= (e.y2 ?? e.y))) on.add(e.region);
   svg.querySelectorAll("[data-r]").forEach(el => el.classList.toggle("on", on.has(el.dataset.r)));
-  const shown = EV.map((v, i) => [v, i]).filter(([v]) => v.era === era.id);
+  const shown = EV.map((v, i) => [v, i]).filter(([v]) => v.era === era.id && !v.off);
   const gap = baseK() * goal.w / 1000;
   const key = era.id + "|" + cur + "|" + gap.toFixed(2) + "|" + shown.map(([v]) => v.y <= Y ? 1 : 0).join("");
   if (key !== keyMk) {
@@ -372,7 +372,7 @@ ruler.addEventListener("keydown", ev => {
   if (used) ev.preventDefault();
 });
 $("prev").onclick = () => { stop(); goTo(Math.abs(Y - EV[cur].y) < 1e-6 ? cur - 1 : cur); };
-$("next").onclick = () => { stop(); goTo(curFor(Y) + 1); };
+$("next").onclick = () => { stop(); goTo(Math.abs(Y - EV[cur].y) < 1e-6 ? cur + 1 : curFor(Y) + 1); };
 $("play").onclick = play;
 mkG.addEventListener("click", ev => { const g = ev.target.closest(".mk"); if (g) { stop(); goTo(+g.dataset.i); } });
 $("chron").addEventListener("click", ev => {

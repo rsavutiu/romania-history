@@ -31,6 +31,7 @@ npm run restore   # data/history.sql -> data/history.db (old db kept as .bak)
 - `events.region_id` shows an extra region while that event is current.
 - Every event needs at least one row in `images` (the build warns if not). Put the file in `data/img/`, about 500px wide. Use only public domain, CC0, CC BY or CC BY-SA pictures, record author, licence and source page, caption what the picture really shows, and mark it `direct`, `related` or `stand-in`. Look at the picture itself: file names and descriptions can be wrong.
 - `events.view_region` makes the map zoom to that region instead of the event's point.
+- An event that happened outside the map (Trajan's Column in Rome) gets `off_map = 1`: no marker, full-map view. `lon`/`lat` are then unused placeholders.
 - If you add events outside 38,000 BC – AD 650, extend `STOPS` (the piecewise time scale) in `src/template.html`.
 
 ## Conventions

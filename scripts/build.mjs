@@ -44,7 +44,7 @@ const data = {
       box: [0, 1].map(k => Math.min(...pts.map(p => p[k]))).concat([0, 1].map(k => Math.max(...pts.map(p => p[k])))), c: xy(r.label_lon, r.label_lat) };
   }),
   events: events.map(v => ({ id: v.id, era: v.era_id, y: v.start_year, y2: v.end_year, date: v.date_label,
-    title: v.title, place: v.place, body: v.body, region: v.region_id, view: v.view_region, pics: picsFor(v.id), xy: xy(v.lon, v.lat) })),
+    title: v.title, place: v.place, body: v.body, region: v.region_id, view: v.view_region, off: !!v.off_map, pics: picsFor(v.id), xy: xy(v.lon, v.lat) })),
   towns: towns.map(t => ({ n: t.name, xy: xy(t.lon, t.lat) })),
 };
 

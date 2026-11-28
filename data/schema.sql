@@ -35,7 +35,8 @@ CREATE TABLE IF NOT EXISTS events (
   body        TEXT NOT NULL,
   region_id   TEXT REFERENCES regions(id),  -- extra region to show while this event is current
   sort        INTEGER NOT NULL DEFAULT 0,    -- tie-breaker for equal start_year
-  view_region TEXT REFERENCES regions(id)    -- if set, the map zooms to this region, not the point
+  view_region TEXT REFERENCES regions(id),   -- if set, the map zooms to this region, not the point
+  off_map     INTEGER NOT NULL DEFAULT 0     -- 1: happened outside the map; no marker, full-map view
 );
 
 CREATE TABLE IF NOT EXISTS towns (
