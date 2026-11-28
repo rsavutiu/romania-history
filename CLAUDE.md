@@ -4,7 +4,7 @@ An interactive history map: Romania's modern border drawn over ancient territori
 
 ## Layout
 
-- `data/history.db`: **source of truth** (SQLite). Tables: `eras`, `events`, `regions`, `towns`. See `data/schema.sql`.
+- `data/history.db`: **source of truth** (SQLite). Tables: `eras`, `events`, `regions`, `images`, `towns`. See `data/schema.sql`.
 - `data/history.sql`: plain-text dump of the database, rewritten on every build. It is the git-friendly backup; `npm run restore` rebuilds the .db from it.
 - `data/geo/`: Natural Earth countries and rivers, already clipped to the region (no downloads needed).
 - `src/template.html`: the page (HTML, CSS, JS in one file). The build replaces `/*DATA*/` with the projected data.
@@ -29,6 +29,8 @@ npm run restore   # data/history.sql -> data/history.db (old db kept as .bak)
 - `events.era_id` must match the era whose range contains `start_year` (era ranges come from `eras.start_year` in `sort` order), otherwise the marker won't show on the map in that era.
 - `regions.ring_json` is a JSON array of `[lon, lat]` points; regions are drawn while `start_year <= year <= end_year`. They are approximate reconstructions; say so, don't imply precision.
 - `events.region_id` shows an extra region while that event is current.
+- Every event needs at least one row in `images` (the build warns if not). Put the file in `data/img/`, about 500px wide. Use only public domain, CC0, CC BY or CC BY-SA pictures, record author, licence and source page, caption what the picture really shows, and mark it `direct`, `related` or `stand-in`. Look at the picture itself: file names and descriptions can be wrong.
+- `events.view_region` makes the map zoom to that region instead of the event's point.
 - If you add events outside 38,000 BC – AD 650, extend `STOPS` (the piecewise time scale) in `src/template.html`.
 
 ## Conventions

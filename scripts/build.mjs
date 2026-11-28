@@ -21,6 +21,11 @@ const eras = db.prepare("SELECT * FROM eras ORDER BY sort").all();
 const events = db.prepare("SELECT * FROM events ORDER BY start_year, sort, id").all();
 const regions = db.prepare("SELECT * FROM regions").all();
 const towns = db.prepare("SELECT * FROM towns").all();
+const images = db.prepare("SELECT * FROM images ORDER BY event_id, sort").all();
+const inline = f => `data:image/${f.endsWith(".png") ? "png" : "jpeg"};base64,` + fs.readFileSync(path.join(root, "data", "img", f)).toString("base64");
+const picsFor = id => images.filter(i => i.event_id === id).map(i => ({ src: inline(i.file), caption: i.caption, match: i.match,
+  author: i.author, license: i.license, licenseUrl: i.license_url, source: i.source_url }));
+for (const v of events) if (!images.some(i => i.event_id === v.id)) console.warn(`warning: no image for event ${v.id} "${v.title}"`);
 
 const ro = countries.find(f => f.id === "642");
 const data = {
@@ -35,10 +40,11 @@ const data = {
   regions: regions.map(r => {
     const pts = JSON.parse(r.ring_json).map(p => xy(p[0], p[1]));
     return { id: r.id, name: r.name, short: r.short, kind: r.kind, from: r.start_year, to: r.end_year,
-      d: "M" + pts.map(p => p.join(",")).join("L") + "Z", c: xy(r.label_lon, r.label_lat) };
+      d: "M" + pts.map(p => p.join(",")).join("L") + "Z",
+      box: [0, 1].map(k => Math.min(...pts.map(p => p[k]))).concat([0, 1].map(k => Math.max(...pts.map(p => p[k])))), c: xy(r.label_lon, r.label_lat) };
   }),
   events: events.map(v => ({ id: v.id, era: v.era_id, y: v.start_year, y2: v.end_year, date: v.date_label,
-    title: v.title, place: v.place, body: v.body, region: v.region_id, xy: xy(v.lon, v.lat) })),
+    title: v.title, place: v.place, body: v.body, region: v.region_id, view: v.view_region, pics: picsFor(v.id), xy: xy(v.lon, v.lat) })),
   towns: towns.map(t => ({ n: t.name, xy: xy(t.lon, t.lat) })),
 };
 

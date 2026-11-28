@@ -8,7 +8,7 @@ export const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "
 export const DB_PATH = path.join(root, "data", "history.db");
 export const SQL_PATH = path.join(root, "data", "history.sql");
 export const SCHEMA_PATH = path.join(root, "data", "schema.sql");
-const TABLES = ["eras", "regions", "events", "towns"];
+const TABLES = ["eras", "regions", "events", "images", "towns"];
 
 export function open(file = DB_PATH) {
   const db = new DatabaseSync(file);

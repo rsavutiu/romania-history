@@ -34,13 +34,28 @@ CREATE TABLE IF NOT EXISTS events (
   lat         REAL NOT NULL,
   body        TEXT NOT NULL,
   region_id   TEXT REFERENCES regions(id),  -- extra region to show while this event is current
-  sort        INTEGER NOT NULL DEFAULT 0     -- tie-breaker for equal start_year
+  sort        INTEGER NOT NULL DEFAULT 0,    -- tie-breaker for equal start_year
+  view_region TEXT REFERENCES regions(id)    -- if set, the map zooms to this region, not the point
 );
 
 CREATE TABLE IF NOT EXISTS towns (
   name        TEXT PRIMARY KEY,
   lon         REAL NOT NULL,
   lat         REAL NOT NULL
+);
+
+-- Picture files live in data/img/ (not in the database). The build inlines them into the page.
+CREATE TABLE IF NOT EXISTS images (
+  event_id    INTEGER NOT NULL REFERENCES events(id),
+  sort        INTEGER NOT NULL DEFAULT 0,    -- lowest is shown first
+  file        TEXT NOT NULL,                 -- file name inside data/img/ (.jpg or .png)
+  caption     TEXT NOT NULL,                 -- say what the picture actually shows
+  match       TEXT NOT NULL CHECK (match IN ('direct','related','stand-in')),
+  author      TEXT NOT NULL,
+  license     TEXT NOT NULL,                 -- only public domain, CC0, CC BY, CC BY-SA
+  license_url TEXT,
+  source_url  TEXT NOT NULL,
+  PRIMARY KEY (event_id, sort)
 );
 
 CREATE INDEX IF NOT EXISTS events_year ON events(start_year, sort);
