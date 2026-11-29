@@ -10,16 +10,32 @@ CREATE TABLE IF NOT EXISTS eras (
   sort        INTEGER NOT NULL
 );
 
+-- A people, culture or power: the text behind a map area, with the drawn figure that stands for it.
+CREATE TABLE IF NOT EXISTS peoples (
+  id             TEXT PRIMARY KEY,
+  name           TEXT NOT NULL,
+  kind           TEXT NOT NULL CHECK (kind IN ('people','culture','power')),
+  dates          TEXT NOT NULL,
+  year           INTEGER NOT NULL,    -- where the ruler goes when this entry is opened from the gallery
+  about          TEXT NOT NULL,       -- paragraphs separated by a blank line
+  warrior        TEXT NOT NULL,       -- what the evidence says about the figure's dress, gear or form
+  figure_caption TEXT NOT NULL,       -- what in the drawing is evidenced and what is invented
+  sources        TEXT NOT NULL,       -- URLs, one per line
+  sort           INTEGER NOT NULL
+);
+
 CREATE TABLE IF NOT EXISTS regions (
   id          TEXT PRIMARY KEY,
   name        TEXT NOT NULL,          -- full name, shown in tooltips
   short       TEXT NOT NULL,          -- label drawn on the map
-  kind        TEXT NOT NULL CHECK (kind IN ('dacian','roman','culture','other')),
+  kind        TEXT NOT NULL CHECK (kind IN ('dacian','roman','culture','people','other')),
   start_year  INTEGER NOT NULL,       -- visible on the map from...
   end_year    INTEGER NOT NULL,       -- ...until (inclusive)
   label_lon   REAL NOT NULL,
   label_lat   REAL NOT NULL,
-  ring_json   TEXT NOT NULL           -- JSON array of [lon, lat]; approximate reconstruction
+  ring_json   TEXT NOT NULL,          -- JSON array of [lon, lat]; approximate reconstruction
+  people_id   TEXT REFERENCES peoples(id),  -- what the reader sees when clicking the area
+  basis       TEXT                    -- how the outline was drawn, shown to the reader
 );
 
 CREATE TABLE IF NOT EXISTS events (
@@ -38,7 +54,8 @@ CREATE TABLE IF NOT EXISTS events (
   view_region TEXT REFERENCES regions(id),   -- if set, the map zooms to this region, not the point
   off_map     INTEGER NOT NULL DEFAULT 0,    -- 1: happened outside the map; no marker, full-map view
   details     TEXT,                          -- longer text shown under body; paragraphs separated by a blank line
-  sources     TEXT                           -- source URLs for the text, one per line
+  sources     TEXT,                          -- source URLs for the text, one per line
+  icon        TEXT                           -- map marker symbol, see ICONS in src/template.html
 );
 
 CREATE TABLE IF NOT EXISTS towns (
@@ -71,7 +88,9 @@ CREATE TABLE IF NOT EXISTS places (
   major       INTEGER NOT NULL DEFAULT 0,    -- 1: labelled even when zoomed out
   kind        TEXT NOT NULL DEFAULT 'town',  -- fortress (legionary), city, fort
   source      TEXT NOT NULL DEFAULT 'approximate position entered by hand',
-  source_id   TEXT                           -- Wikidata item, when source is Wikidata
+  source_id   TEXT,                          -- Wikidata item, when source is Wikidata
+  info        TEXT,                          -- longer description, opened by tapping the point
+  info_sources TEXT                          -- URLs for info, one per line
 );
 
 -- Frontier walls and earthworks, drawn by hand through a few anchor points: approximate.
@@ -91,6 +110,19 @@ CREATE TABLE IF NOT EXISTS raids (
   note        TEXT NOT NULL,
   lon         REAL NOT NULL,
   lat         REAL NOT NULL
+);
+
+-- Battles and sieges, drawn with crossed swords from the year they were fought until `show_to`.
+CREATE TABLE IF NOT EXISTS battles (
+  name        TEXT PRIMARY KEY,
+  year        INTEGER NOT NULL,
+  show_to     INTEGER NOT NULL,
+  date_label  TEXT NOT NULL,
+  lon         REAL NOT NULL,
+  lat         REAL NOT NULL,
+  certainty   TEXT NOT NULL CHECK (certainty IN ('site','area','unknown')),  -- how well the spot is known
+  note        TEXT NOT NULL,
+  source      TEXT NOT NULL
 );
 
 CREATE INDEX IF NOT EXISTS events_year ON events(start_year, sort);

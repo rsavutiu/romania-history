@@ -4,6 +4,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { geoConicConformal, geoPath } from "d3-geo";
 import { open, dump, root } from "./db.mjs";
+import { FIGURES } from "../src/figures.mjs";
 
 const W = 1000, H = 700;
 const read = f => JSON.parse(fs.readFileSync(path.join(root, f), "utf8"));
@@ -54,7 +55,7 @@ const data = {
   big: rivers.filter(f => /Danube|Bratul/.test(f.properties.name || "")).map(gp).join(""),
   lakes: lakes.map(gp).join(""),
   roads: Object.entries(roadPaths).map(([cls, d]) => ({ cls, d })),
-  places: places.map(p => ({ n: p.name, kind: p.kind, from: p.start_year, to: p.end_year, major: !!p.major, xy: xy(p.lon, p.lat) })),
+  places: places.map(p => ({ n: p.name, kind: p.kind, from: p.start_year, to: p.end_year, major: !!p.major, xy: xy(p.lon, p.lat), ...(p.info ? { info: p.info, links: p.info_sources.split("\n") } : {}) })),
   works: db.prepare("SELECT * FROM works ORDER BY name").all().map(w => ({ n: w.name, note: w.note, from: w.start_year, to: w.end_year,
     d: "M" + JSON.parse(w.line_json).map(p => xy(p[0], p[1]).join(",")).join("L") })),
   raids: db.prepare("SELECT * FROM raids ORDER BY year").all().map(r => ({ from: r.year, to: r.end_year, n: r.label, note: r.note, xy: xy(r.lon, r.lat) })),
@@ -63,13 +64,17 @@ const data = {
   eras: eras.map(e => ({ id: e.id, label: e.label, span: e.span, intro: e.intro, start: e.start_year })),
   regions: regions.map(r => {
     const pts = JSON.parse(r.ring_json).map(p => xy(p[0], p[1]));
-    return { id: r.id, name: r.name, short: r.short, kind: r.kind, from: r.start_year, to: r.end_year,
+    return { id: r.id, name: r.name, short: r.short, kind: r.kind, from: r.start_year, to: r.end_year, who: r.people_id, basis: r.basis || "",
       d: "M" + pts.map(p => p.join(",")).join("L") + "Z",
       box: [0, 1].map(k => Math.min(...pts.map(p => p[k]))).concat([0, 1].map(k => Math.max(...pts.map(p => p[k])))), c: xy(r.label_lon, r.label_lat) };
   }),
   events: events.map(v => ({ id: v.id, era: v.era_id, y: v.start_year, y2: v.end_year, date: v.date_label, details: v.details || "", sources: v.sources ? v.sources.split("\n") : [],
-    title: v.title, place: v.place, body: v.body, region: v.region_id, view: v.view_region, off: !!v.off_map, pics: picsFor(v.id), xy: xy(v.lon, v.lat) })),
+    title: v.title, place: v.place, body: v.body, icon: v.icon || "village", region: v.region_id, view: v.view_region, off: !!v.off_map, pics: picsFor(v.id), xy: xy(v.lon, v.lat) })),
   towns: towns.map(t => ({ n: t.name, xy: xy(t.lon, t.lat) })),
+  battles: db.prepare("SELECT * FROM battles ORDER BY year, name").all().map(b => ({ n: b.name, y: b.year, to: b.show_to, date: b.date_label,
+    certainty: b.certainty, note: b.note, source: b.source, xy: xy(b.lon, b.lat) })),
+  peoples: db.prepare("SELECT * FROM peoples ORDER BY sort").all().map(p => ({ id: p.id, name: p.name, kind: p.kind, dates: p.dates, year: p.year,
+    about: p.about, warrior: p.warrior, caption: p.figure_caption, sources: p.sources.split("\n"), figure: FIGURES[p.id] })),
 };
 
 const tpl = fs.readFileSync(path.join(root, "src", "template.html"), "utf8");
