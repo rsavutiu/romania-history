@@ -133,6 +133,7 @@ h1{font:700 clamp(32px,5vw,52px)/1.05 Cinzel,Georgia,serif;margin:0 0 10px;text-
 .gal button:hover,.gal button:focus-visible{border-color:var(--gold);background:var(--bg3)}
 .gal svg{width:100%;max-width:128px;aspect-ratio:2/3;background:#e9e4d4;border-radius:8px}
 .gal.sites button{align-items:flex-start;text-align:left;padding:12px 14px}
+.gal.sites img{width:100%;height:104px;object-fit:cover;border-radius:6px;background:#08222a}
 .gal b{font-size:15px;line-height:1.25}.gal small{font-size:12.5px;color:var(--mute);line-height:1.3}
 .mk text{font:700 calc(11.5px*var(--k)) "Source Sans 3",sans-serif;fill:#0e3039;text-anchor:middle;dominant-baseline:central;pointer-events:none}
 .mk.fut .dot{fill:#f3f2ea;stroke:#9aa8a4}
@@ -560,7 +561,8 @@ const TAGS = { related: "Related picture", "stand-in": "Not the subject itself" 
 const link = (url, text) => /^https?:/.test(url || "") ? `<a href="${esc(url)}" target="_blank" rel="noopener">${esc(text)}</a>` : esc(text);
 const credit = p => `${esc(p.author)} · ${link(p.licenseUrl, p.license)} · ${link(p.source, "Wikimedia Commons")}, resized`;
 const figure = p => `<figure><img src="${p.src}" alt="${esc(p.caption)}"><figcaption>${TAGS[p.match] ? `<span class="tag">${TAGS[p.match]}</span>` : ""}${esc(p.caption)}<small>${credit(p)}</small></figcaption></figure>`;
-$("credits").innerHTML = EV.flatMap(v => v.pics.map(p => `<li>${esc(v.title)}: ${esc(p.caption)}. ${credit(p)}</li>`)).join("");
+$("credits").innerHTML = [...EV.map(v => [v.title, v.pics]), ...DATA.places.map(p => [p.n, p.pics || []])]
+  .flatMap(([name, pics]) => pics.map(p => `<li>${esc(name)}: ${esc(p.caption)}. ${credit(p)}</li>`)).join("");
 
 function sourceName(u) {
   try {
@@ -723,7 +725,7 @@ function openSite(i) {
   const p = DATA.places[i]; if (!p?.info) return;
   stop(); hideTip(); panelFor = "site" + i;
   const el = $("panel");
-  el.innerHTML = `<h2>${esc(p.n)}</h2><div class="d">${esc(KIND[p.kind])}</div>${paras(p.info)}
+  el.innerHTML = `<div class="pics">${p.pics.map(figure).join("")}</div><h2>${esc(p.n)}</h2><div class="d">${esc(KIND[p.kind])}</div>${paras(p.info)}
     <p><button type="button" data-close>Back to the event</button></p><div class="srcs">Read more: ${p.links.map(u => link(u, sourceName(u))).join(" ")}</div>`;
   el.hidden = false; $("card").style.display = "none"; el.scrollTop = 0;
   svg.querySelectorAll(".reg.sel").forEach(x => x.classList.remove("sel"));
@@ -735,7 +737,7 @@ svg.addEventListener("click", ev => {
   if (matchMedia("(max-width: 900px)").matches) $("panel").scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "nearest" });
 });
 /* A list of the described sites, for readers who cannot hit a small symbol. */
-$("sites").innerHTML = DATA.places.map((p, i) => [p, i]).sort((a, b) => b[0].major - a[0].major || a[0].n.localeCompare(b[0].n)).map(([p, i]) => p.info ? `<button type="button" data-site="${i}"><b>${esc(p.n)}</b><small>${esc(KIND[p.kind])}</small></button>` : "").join("");
+$("sites").innerHTML = DATA.places.map((p, i) => [p, i]).sort((a, b) => b[0].major - a[0].major || a[0].n.localeCompare(b[0].n)).map(([p, i]) => p.info ? `<button type="button" data-site="${i}">${p.pics[0] ? `<img src="${p.pics[0].src}" alt="" loading="lazy">` : ""}<b>${esc(p.n)}</b><small>${esc(KIND[p.kind])}</small></button>` : "").join("");
 $("sites").addEventListener("click", ev => {
   const b = ev.target.closest("button"); if (!b) return;
   const p = DATA.places[b.dataset.site];

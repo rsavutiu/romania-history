@@ -26,8 +26,10 @@ const regions = db.prepare("SELECT * FROM regions").all();
 const towns = db.prepare("SELECT * FROM towns").all();
 const images = db.prepare("SELECT * FROM images ORDER BY event_id, sort").all();
 const inline = f => `data:image/${f.endsWith(".png") ? "png" : "jpeg"};base64,` + fs.readFileSync(path.join(root, "data", "img", f)).toString("base64");
-const picsFor = id => images.filter(i => i.event_id === id).map(i => ({ src: inline(i.file), caption: i.caption, match: i.match,
-  author: i.author, license: i.license, licenseUrl: i.license_url, source: i.source_url }));
+const pic = i => ({ src: inline(i.file), caption: i.caption, match: i.match,
+  author: i.author, license: i.license, licenseUrl: i.license_url, source: i.source_url });
+const picsFor = id => images.filter(i => i.event_id === id).map(pic);
+const placeImages = db.prepare("SELECT * FROM place_images ORDER BY place, sort").all();
 for (const v of events) if (!images.some(i => i.event_id === v.id)) console.warn(`warning: no image for event ${v.id} "${v.title}"`);
 
 const ro = countries.find(f => f.id === "642");
@@ -55,7 +57,7 @@ const data = {
   big: rivers.filter(f => /Danube|Bratul/.test(f.properties.name || "")).map(gp).join(""),
   lakes: lakes.map(gp).join(""),
   roads: Object.entries(roadPaths).map(([cls, d]) => ({ cls, d })),
-  places: places.map(p => ({ n: p.name, kind: p.kind, from: p.start_year, to: p.end_year, major: !!p.major, xy: xy(p.lon, p.lat), ...(p.info ? { info: p.info, links: p.info_sources.split("\n") } : {}) })),
+  places: places.map(p => ({ n: p.name, kind: p.kind, from: p.start_year, to: p.end_year, major: !!p.major, xy: xy(p.lon, p.lat), ...(p.info ? { info: p.info, links: p.info_sources.split("\n"), pics: placeImages.filter(i => i.place === p.name).map(pic) } : {}) })),
   works: db.prepare("SELECT * FROM works ORDER BY name").all().map(w => ({ n: w.name, note: w.note, from: w.start_year, to: w.end_year,
     d: "M" + JSON.parse(w.line_json).map(p => xy(p[0], p[1]).join(",")).join("L") })),
   raids: db.prepare("SELECT * FROM raids ORDER BY year").all().map(r => ({ from: r.year, to: r.end_year, n: r.label, note: r.note, xy: xy(r.lon, r.lat) })),

@@ -93,6 +93,20 @@ CREATE TABLE IF NOT EXISTS places (
   info_sources TEXT                          -- URLs for info, one per line
 );
 
+-- Pictures shown in a described site's panel. Same rules as `images`.
+CREATE TABLE IF NOT EXISTS place_images (
+  place       TEXT NOT NULL REFERENCES places(name),
+  sort        INTEGER NOT NULL DEFAULT 0,
+  file        TEXT NOT NULL,                 -- file name inside data/img/
+  caption     TEXT NOT NULL,                 -- say what the picture actually shows
+  match       TEXT NOT NULL CHECK (match IN ('direct','related','stand-in')),
+  author      TEXT NOT NULL,
+  license     TEXT NOT NULL,                 -- only public domain, CC0, CC BY, CC BY-SA
+  license_url TEXT,
+  source_url  TEXT NOT NULL,
+  PRIMARY KEY (place, sort)
+);
+
 -- Frontier walls and earthworks, drawn by hand through a few anchor points: approximate.
 CREATE TABLE IF NOT EXISTS works (
   name        TEXT PRIMARY KEY,
