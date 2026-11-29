@@ -48,6 +48,8 @@ for (const f of roads) {
   const key = `${group} ${cert} ${main}`;
   roadPaths[key] = (roadPaths[key] || "") + gp(f);
 }
+// Optional 112 x 168 pixel art (data/figures/<people id>.png), shown in the panel and gallery in place of the drawing.
+const art = id => { const f = path.join(root, "data", "figures", id + ".png"); return fs.existsSync(f) ? "data:image/png;base64," + fs.readFileSync(f).toString("base64") : undefined; };
 const places = db.prepare("SELECT * FROM places ORDER BY major, name").all();
 const data = {
   W, H,
@@ -76,7 +78,7 @@ const data = {
   battles: db.prepare("SELECT * FROM battles ORDER BY year, name").all().map(b => ({ n: b.name, y: b.year, to: b.show_to, date: b.date_label,
     certainty: b.certainty, note: b.note, source: b.source, xy: xy(b.lon, b.lat) })),
   peoples: db.prepare("SELECT * FROM peoples ORDER BY sort").all().map(p => ({ id: p.id, name: p.name, kind: p.kind, dates: p.dates, year: p.year,
-    about: p.about, warrior: p.warrior, caption: p.figure_caption, sources: p.sources.split("\n"), figure: FIGURES[p.id] })),
+    about: p.about, warrior: p.warrior, caption: p.figure_caption, sources: p.sources.split("\n"), figure: FIGURES[p.id], art: art(p.id) })),
 };
 
 const tpl = fs.readFileSync(path.join(root, "src", "template.html"), "utf8");
