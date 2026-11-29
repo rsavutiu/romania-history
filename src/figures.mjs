@@ -81,7 +81,7 @@ const shortSword = () => s("M70.5 85 L75.5 85 L74 104 L73 108 L72 104 Z", IRON) 
 const compositeBow = (x = 76, top = 36, bottom = 118) => line(`M${x - 3} ${top} Q${x + 3} ${top + 2} ${x} ${top + 8} Q${x + 17} ${(top + bottom) / 2 - 12} ${x - 3} ${(top + bottom) / 2} Q${x + 15} ${(top + bottom) / 2 + 14} ${x} ${bottom - 8} Q${x + 3} ${bottom - 2} ${x - 3} ${bottom}`, WOOD, 2.8) + line(`M${x - 3} ${top} L${x - 3} ${bottom}`, "#efe8d4", .8);
 const quiver = (x = 34, c = LEATHER) => s(`M${x} 74 L${x + 7} 78 L${x - 5} 112 L${x - 11} 108 Z`, c) + line(`M${x + 2} 74 L${x + 6} 63 M${x + 4} 76 L${x + 11} 66`, WOOD, 1.2) + s(`M${x + 6} 63 l3 -4 -1 6 Z`, "#d8d2c0") + s(`M${x + 11} 66 l4 -3 -2 6 Z`, "#d8d2c0");
 const draco = () => line("M20 8 V116", WOOD, 2.6) + s("M20 14 Q28 2 40 6 L36 10 L42 12 Q34 20 20 22 Z", BRONZE) + line("M33 7.5 l4 -1 M34 11.5 l5 .5", INK, .8) + circ(29, 11, 1.3, INK) +
-  s("M20 14 Q8 10 3 18 Q10 19 6 27 Q13 26 12 34 Q18 28 20 22 Z", "#a8321f") + line("M18 17 Q11 18 9 24 M19 20 Q15 23 15 29", "#e0a62e", 1);
+  `<g class="tail">` + s("M20 14 Q8 10 3 18 Q10 19 6 27 Q13 26 12 34 Q18 28 20 22 Z", "#a8321f") + line("M18 17 Q11 18 9 24 M19 20 Q15 23 15 29", "#e0a62e", 1) + `</g>`;
 const axeWeapon = () => line("M74 60 V126", WOOD, 2.8) + s("M74 60 Q90 54 88 74 Q82 66 74 70 Z", IRON);
 
 /* ---------- the figures ---------- */

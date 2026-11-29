@@ -118,6 +118,10 @@ h1{font:700 clamp(32px,5vw,52px)/1.05 Cinzel,Georgia,serif;margin:0 0 10px;text-
 .fig{display:none;cursor:pointer}.fig.on{display:inline}
 .fig .fb{fill:#f3f2eacc;stroke:#0e3039;stroke-width:1}
 .fig:hover .fb{fill:#fff;stroke:var(--gold);stroke-width:2.5}
+/* The Dacian standard's tail flutters on the hovered or current figure. The drawing is reached through <use>, so the switch is an inherited variable. */
+.tail{transform-origin:20px 18px;animation:var(--sway,none) 1.2s ease-in-out infinite}
+@media(prefers-reduced-motion:no-preference){.fig:hover,.fig.cur{--sway:sway}}
+@keyframes sway{0%,100%{transform:none}25%{transform:rotate(-11deg) scaleX(.88)}50%{transform:rotate(2deg) scaleX(1.06)}75%{transform:rotate(11deg) scaleX(.9)}}
 .panel{background:var(--bg2);border:1px solid var(--gold);border-radius:10px;padding:12px 16px}
 .panel[hidden]{display:none}
 .panel .top{display:flex;gap:12px;align-items:flex-start}
@@ -305,7 +309,7 @@ button:focus-visible,.ev:focus-visible{outline:3px solid var(--gold);outline-off
   <p>Ancient frontiers were rarely lines. Each shaded area is a reconstruction made for this page: where a source names a river as a limit the outline follows the river, Roman Dacia is drawn through its surveyed frontier forts, and everything else is an estimate. Tap an area to see how it was drawn. Prehistoric cultures are zones of related finds, not states. The Tisza above Szeged is traced through riverside towns. Also, several dates (Tărtăria, Helis, the early Greek foundations) are still debated. The ruler is stretched where events are dense: the Palaeolithic is compressed, antiquity is spread out. Modern border, rivers, lakes and coastline: Natural Earth.</p>
   <p>Each event’s longer text was written for this page, mainly from the sources linked under it, many of them Wikipedia articles. Follow the links to check a detail; some pages were only partly read, and the text has not been checked against specialist literature.</p>
   <p>Dacian and Getic sites: positions from <a href="https://www.wikidata.org/" target="_blank" rel="noopener">Wikidata</a>, checked against the <a href="https://ro.wikipedia.org/wiki/List%C4%83_de_cet%C4%83%C8%9Bi_dacice" target="_blank" rel="noopener">Romanian list of Dacian fortresses</a>; Piatra Roșie and Zimnicea from their Wikipedia articles. A few appear from the date a source gives them; the rest are shown from 200 BC to AD 106 as one group, although many were occupied for only part of that time. These are the sites those lists locate, not every Dacian settlement: many ancient names ending in -dava have no agreed place and are left off. A question mark marks a disputed ancient name. Many of these positions, especially those the source gives to only two decimals, mark the village and not the fort, and may be a few kilometres off.</p>
-  <p>Battles: a solid ring means the site is known; a dashed ring means only the area is known, or that the marker is symbolic. Figures: original drawings for this page.</p>
+  <p>Battles: a solid ring means the site is known; a dashed ring means only the area is known, or that the marker is symbolic. Figures: original drawings for this page. The fluttering of the Dacian standard is an invented effect.</p>
   <p>Roman roads: <a href="https://zenodo.org/records/17122148" target="_blank" rel="noopener">Itiner-e</a> (de Soto et al. 2025), <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, clipped and simplified. For most roads the exact course is conjectured, and the data does not show how the network changed over time, so which roads appear in which years is a simplification. Forts and most city positions: <a href="https://www.wikidata.org/" target="_blank" rel="noopener">Wikidata</a> (CC0), with Salinae placed by hand. Where no ancient name was found, a fort carries a modern one: from the Romanian historic monuments list, its commune, or, marked “near”, the closest village. They are the sites Wikidata lists with coordinates between 19° and 30° E, not every known site. Their years are generalised: north of the Danube, the time of Roman Dacia. Frontier walls are rough lines through a few named places, and their dates are debated.</p>
   <details class="credits"><summary>Picture credits</summary><ol id="credits"></ol></details>
   <p>Map: drag to move it; use the mouse wheel, a pinch, a double click or the buttons to zoom. The ⌖ button returns to the current event. Point at or tap anything on the map to see its name; more names appear as you zoom in. A numbered marker moved aside to avoid another has a line back to its true spot.</p>
@@ -640,6 +644,7 @@ function render() {
   timed("[data-p]", "p", DATA.places, forts); timed("[data-w]", "w", DATA.works, forts); timed("[data-a]", "a", DATA.raids, true);
   const areas = $("areas").checked, eventRegion = e.view && Math.abs(Y - e.y) < 1e-6 ? e.view : "";
   svg.querySelectorAll("[data-r]").forEach(el => el.classList.toggle("on", on.has(el.dataset.r) && (areas || el.dataset.r === eventRegion) && (!el.dataset.fig || $("figs").checked)));
+  svg.querySelectorAll(".fig").forEach(g => g.classList.toggle("cur", Math.abs(Y - e.y) < 1e-6 && (g.dataset.fig === e.view || g.dataset.fig === e.region)));
   const showB = $("battles").checked;
   svg.querySelectorAll("[data-b]").forEach(el => { const b = DATA.battles[el.dataset.b]; el.classList.toggle("on", showB && b.y <= Y && Y <= b.to); });
   const shown = EV.map((v, i) => [v, i]).filter(([v]) => v.era === era.id);
