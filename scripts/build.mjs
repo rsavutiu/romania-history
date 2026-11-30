@@ -19,6 +19,10 @@ proj.fitExtent([[0, 0], [W, H]], { type: "Feature", geometry: { type: "MultiPoin
 const gp = geoPath(proj).digits(1);
 const xy = (lon, lat) => proj([lon, lat]).map(v => Math.round(v * 10) / 10);
 
+/* A line and a copy that runs left to right, so a name written along it is never upside down. */
+const toD = pts => "M" + pts.map(p => p.join(",")).join("L");
+const lineOf = json => { const pts = JSON.parse(json).map(p => xy(p[0], p[1])); return { d: toD(pts), ld: toD(pts.at(-1)[0] < pts[0][0] ? pts.slice().reverse() : pts) }; };
+
 const db = open();
 const eras = db.prepare("SELECT * FROM eras ORDER BY sort").all();
 const events = db.prepare("SELECT * FROM events ORDER BY start_year, sort, id").all();
@@ -62,8 +66,9 @@ const data = {
   lakes: lakes.map(gp).join(""),
   roads: Object.entries(roadPaths).map(([cls, d]) => ({ cls, d })),
   places: places.map(p => ({ n: p.name, kind: p.kind, from: p.start_year, to: p.end_year, major: !!p.major, xy: xy(p.lon, p.lat), ...(p.info ? { info: p.info, links: p.info_sources.split("\n"), pics: placeImages.filter(i => i.place === p.name).map(pic) } : {}) })),
-  works: db.prepare("SELECT * FROM works ORDER BY name").all().map(w => ({ n: w.name, note: w.note, from: w.start_year, to: w.end_year,
-    d: "M" + JSON.parse(w.line_json).map(p => xy(p[0], p[1]).join(",")).join("L") })),
+  works: db.prepare("SELECT * FROM works ORDER BY name").all().map(w => ({ n: w.name, label: w.label || w.name, note: w.note, links: w.source ? w.source.split("\n") : [], from: w.start_year, to: w.end_year, ...lineOf(w.line_json) })),
+  routes: db.prepare("SELECT * FROM routes ORDER BY start_year, name").all().map(r => ({ n: r.name, label: r.label, side: r.side, certainty: r.certainty, note: r.note, source: r.source,
+    from: r.start_year, to: r.end_year, ...lineOf(r.line_json) })),
   raids: db.prepare("SELECT * FROM raids ORDER BY year").all().map(r => ({ from: r.year, to: r.end_year, n: r.label, note: r.note, xy: xy(r.lon, r.lat) })),
   labels: { sea: xy(30.2, 43.25), ro: xy(26.9, 46.3), rome: xy(12.4843, 41.8958) },
   roArea: 238397,

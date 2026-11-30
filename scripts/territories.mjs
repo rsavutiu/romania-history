@@ -61,17 +61,73 @@ const T = [];
 const add = (id, kind, from, to, short, name, label, people, basis, ring) => T.push({ id, kind, from, to, short, name, label, people, basis, ring });
 
 /* Roman provinces */
-add("dacia", "roman", 107, 271, "DACIA", "Roman province of Dacia (106 – c. 271)", [23.7, 45.95], "rome-dacia",
-  "Drawn through the surveyed frontier forts and along the Danube. The western edge in the Banat is the least certain.",
-  [fort("Praetorium (of Mehadia)"), [22.05, 45.2], fort("Bersobis"), [21.75, 45.75], [22.35, 45.95], [22.75, 46.15], [22.8, 46.6],
-   fort("Resculum", "Buciumi", "Porolissum", "Tihău", "Cășei", "Arcobara", "Orheiu Bistriței", "Brâncovenești", "Călugăreni", "Sărățeni", "Sânpaul (of Harghita)", "Olteni", "Angustia"),
-   fort("Cumidava", "Drumul Carului", "Voinești", "Jidava", "Albota", "Săpata de Jos", "Fâlfani", "Urluieni", "Crâmpoia", "Gresia", "Roșiorii de Vede", "Băneasa", "Putineiu", "Poiana"),
-   river(D, [24.9, 43.7], [22.4, 44.7])]);
-add("moesia", "roman", 46, 290, "MOESIA INFERIOR", "Roman province of Moesia Inferior", [26.1, 43.4], "rome-moesia",
+/* ----- Roman Dacia, stage by stage. A new stage starts only where a source gives a dated change. -----
+   Edges shared by neighbouring stages are named once here, so that they meet exactly. */
+/* The frontier forts along the north-west and east of Transylvania, west to east. */
+const ARC_NORTH = ["Resculum", "Buciumi", "Porolissum", "Tihău", "Cășei", "Arcobara", "Orheiu Bistriței", "Brâncovenești", "Călugăreni", "Sărățeni"];
+const ARC_EAST = ["Sărățeni", "Sânpaul (of Harghita)", "Olteni", "Angustia"];
+/* The forts of the Limes Transalutanus, north to south. */
+const TRANSALUTAN = ["Cumidava", "Drumul Carului", "Voinești", "Jidava", "Albota", "Săpata de Jos", "Fâlfani", "Urluieni", "Crâmpoia", "Gresia", "Roșiorii de Vede", "Băneasa", "Putineiu", "Poiana"];
+/* West edge after 117: Mehadia, past Berzobis, to the Apuseni and up to the Meseș hills (south to north). */
+const WEST_S = [fort("Praetorium (of Mehadia)"), [22.05, 45.2], fort("Bersobis"), [21.75, 45.75], [22.35, 45.95]];
+const WEST_N = [[22.75, 46.15], [22.8, 46.6]];
+/* The Southern Carpathians, west to east, between the Banat and the Olt gorge. */
+const CREST = [[22.65, 45.15], [23.0, 45.36], [23.6, 45.46], [24.1, 45.55]];
+/* Estimated line between the northern province and the one with Apulum, from the east to the west. */
+const NORTH_SPLIT = [[24.65, 46.42], [24.2, 46.45], [23.8, 46.44], [23.3, 46.35], [22.75, 46.15]];
+const OLT_DOWN = river("Olt", [24.3, 45.62], [24.85, 43.75]);
+
+add("dacia-trajan", "roman", 107, 117, "DACIA", "Roman province of Dacia under Trajan (106 – 117)", [23.6, 46.1], "rome-dacia",
+  "Banat and Transylvania. English Wikipedia puts Oltenia, Muntenia and southern Moldavia in Moesia Inferior at this stage and says most of the Banat was given up in 118; other historians draw both differently. The western edge here, out towards the Tisza, is the weakest part.",
+  [river(D, [21.35, 44.85], [22.4, 44.72]), ...CREST, [24.3, 45.62], [24.9, 45.6], fort("Cumidava"), fort(...ARC_EAST.slice().reverse()), fort(...ARC_NORTH.slice().reverse()),
+   ...WEST_N.slice().reverse(), [22.35, 45.95], [21.8, 46.17], [21.1, 46.2], [20.45, 46.15], [20.35, 45.65], [20.75, 45.2]]);
+add("moesia-north", "roman", 107, 117, "MOESIA INFERIOR (north bank)", "Lands north of the Danube attached to Moesia Inferior (106 – 118)", [25.6, 44.5], "rome-moesia",
+  "Oltenia, the Muntenian plain and southern Moldavia, as English Wikipedia describes them; given up or reorganised under Hadrian. The northern edge follows the Carpathian foothills and reaches the fort at Poiana (Piroboridava); it is an estimate.",
+  [river(D, [22.4, 44.72], [28.0, 45.32]), river("Siret", [27.95, 45.45], [27.35, 45.95]), fort("Piroboridava"), [26.75, 45.8], fort("Angustia"), fort("Cumidava"), [24.9, 45.6], [24.3, 45.62], ...CREST.slice().reverse()]);
+add("dacia-superior", "roman", 118, 123, "DACIA SUPERIOR", "Dacia Superior (c. 118 – c. 123)", [23.6, 46.4], "rome-dacia",
+  "Trajan's province, renamed and cut back: most of the Banat was given up. Drawn through the surveyed frontier forts; the western and southern edges are estimates.",
+  [...WEST_S, ...WEST_N, fort(...ARC_NORTH), fort(...ARC_EAST), fort("Cumidava"), [24.9, 45.6], [24.3, 45.62], ...CREST.slice().reverse()]);
+add("dacia-inferior", "roman", 118, 157, "DACIA INFERIOR", "Dacia Inferior (c. 118 – c. 158)", [23.65, 44.45], "rome-dacia",
+  "Made from what Rome kept of the Moesian lands north of the Danube; drawn as Oltenia, with the Olt as its eastern edge (the Limes Alutanus). How far it reached beyond is not settled.",
+  [fort("Praetorium (of Mehadia)"), ...CREST, [24.3, 45.62], OLT_DOWN, river(D, [24.85, 43.72], [22.4, 44.72])]);
+add("dacia-porolissensis", "roman", 124, 271, "DACIA POROLISSENSIS", "Dacia Porolissensis, the northern province (c. 123 – 271)", [23.75, 46.9], "rome-dacia",
+  "Created by 123 from the north of Dacia Superior. The northern frontier follows its forts; the southern line, towards the province of Apulum, is only an estimate. From about 166 the three Dacian provinces shared one senior governor (the Three Dacias).",
+  [fort(...ARC_NORTH), ...NORTH_SPLIT, [22.8, 46.6]]);
+const UPPER_RING = [...WEST_S, WEST_N[0], ...NORTH_SPLIT.slice(0, -1).reverse(), fort(...ARC_EAST), fort("Cumidava"), [24.9, 45.6], [24.3, 45.62], ...CREST.slice().reverse()];
+add("dacia-superior-late", "roman", 124, 157, "DACIA SUPERIOR", "Dacia Superior (c. 123 – c. 158)", [23.5, 45.9], "rome-dacia",
+  "What was left of Dacia Superior once the northern province was split off. The line between the two is an estimate.", UPPER_RING);
+add("dacia-apulensis", "roman", 158, 271, "DACIA APULENSIS", "Dacia Apulensis, around Apulum (c. 158 – 271)", [23.5, 45.9], "rome-dacia",
+  "Dacia Superior under a new name from about 158: southern Transylvania and the Banat that Rome held. Its line with the northern province is an estimate.", UPPER_RING);
+add("dacia-malvensis", "roman", 158, 199, "DACIA MALVENSIS", "Dacia Malvensis, in Oltenia (c. 158 – c. 200)", [23.65, 44.45], "rome-dacia",
+  "Dacia Inferior under a new name. Drawn as Oltenia with the Olt frontier.",
+  [fort("Praetorium (of Mehadia)"), ...CREST, [24.3, 45.62], OLT_DOWN, river(D, [24.85, 43.72], [22.4, 44.72])]);
+add("dacia-malvensis-severan", "roman", 200, 245, "DACIA MALVENSIS", "Dacia Malvensis with the strip east of the Olt (c. 200 – c. 245)", [23.65, 44.45], "rome-dacia",
+  "The frontier moved about 14 km east of the Olt to the Limes Transalutanus. English Wikipedia credits Septimius Severus; the Romanian article says work began in 107. The ruler uses the Severan date. Assigning the strip to this province is a convenience of the drawing.",
+  [fort("Praetorium (of Mehadia)"), ...CREST, [24.3, 45.62], [24.9, 45.6], fort(...TRANSALUTAN), river(D, [24.97, 43.72], [22.4, 44.72])]);
+add("dacia-malvensis-late", "roman", 246, 271, "DACIA MALVENSIS", "Dacia Malvensis after the strip east of the Olt was lost (c. 246 – 271)", [23.65, 44.45], "rome-dacia",
+  "The Limes Transalutanus was probably given up under Philip the Arab, after Carpic attacks; the Romanian article says Roman troops later returned along part of it. Literary sources say Dacia was already lost under Gallienus (253 – 268), while the army and administration are usually withdrawn in 271 – 275.",
+  [fort("Praetorium (of Mehadia)"), ...CREST, [24.3, 45.62], OLT_DOWN, river(D, [24.85, 43.72], [22.4, 44.72])]);
+add("aureliana", "roman", 271, 285, "DACIA AURELIANA", "Dacia Aureliana, the new Dacia south of the Danube (271/275 – c. 285)", [23.1, 43.45], "rome-late",
+  "Aurelian's replacement province, with its capital at Serdica. It ran along the Danube from about Orșova to the mouth of the Iskăr and south towards Scupi and Pautalia; the inland edges are estimates. Later split into Dacia Ripensis and Dacia Mediterranea.",
+  [river(D, [22.45, 44.72], [24.46, 43.74]), [24.2, 43.2], [23.75, 42.55], [22.75, 42.15], [21.45, 41.98], [21.3, 42.5], [21.8, 43.4], [22.05, 44.2]]);
+add("constantine", "roman", 328, 367, "ROMAN FOOTHOLD?", "Constantine's foothold north of the Danube (328 – c. 367); its extent is not known", [24.1, 44.1], "rome-late",
+  "Constantine had bridged the Danube at Sucidava by 328, repaired the road to Romula and, in 336, beat the Goths north of the river and took the title Dacicus Maximus, which some scholars read as a partial reconquest. The bridge was gone by Valens's war of 367. No source read for this map says how far Roman control reached. Stopping it at the northern Brazda lui Novac is an assumption made for the drawing.",
+  [river(D, [22.7, 44.55], [26.6, 44.07]), [26.5, 44.4], [26.02, 44.94], [24.767, 44.483], [22.75, 44.65]]);
+/* The land Rome held after the first war. */
+const HELD_102 = [[21.7, 45.4], [22.0, 45.7], [22.6, 45.75], [23.15, 45.72], [23.35, 45.45], [24.0, 45.4], [24.5, 45.2], [25.4, 45.05], [26.45, 45.22], [26.9, 45.65]];
+add("rome-102", "roman", 102, 106, "HELD BY ROME", "Land held by Rome under the peace of 102 (102 – 106)", [23.5, 44.7], "rome-moesia",
+  "The peace of 102 left Rome the eastern Banat, Oltenia, the Hațeg basin and part of the Muntenian plain, with forts as far as Buridava and Piroboridava. Only those names are sourced; the line joining them is an estimate. A garrison also stayed near Sarmizegetusa Regia, not shown as territory.",
+  [river(D, [21.35, 44.85], [28.0, 45.32]), river("Siret", [27.95, 45.45], [27.35, 45.95]), fort("Piroboridava"), ...HELD_102.slice().reverse(), [21.55, 45.0]]);
+
+add("moesia-early", "roman", 46, 85, "MOESIA", "Roman province of Moesia, before Domitian divided it (46 – c. 86)", [24.3, 43.35], "rome-moesia",
+  "One province along the lower Danube until Domitian split it into an Upper and a Lower Moesia during the Dacian war of the 80s. The Danube and the coast are its edges here; the western and southern limits are approximate, and the date from which it held all of the Dobruja is simplified.",
+  [river(D, [20.45, 44.83], [28.2, 45.4]), river(D + "+Bratul Sfintu Gheorghe", [28.2, 45.4], [29.6, 44.9]), coast("Romania", [29.6, 44.85], [28.58, 43.74]), coast("Bulgaria", [28.58, 43.74], [27.9, 42.95]),
+   [26.6, 42.8], [25.0, 42.75], [23.55, 43.15], [22.6, 42.5], [21.4, 42.1], [20.5, 42.6], [19.6, 43.9], [19.4, 44.9]]);
+add("moesia", "roman", 86, 290, "MOESIA INFERIOR", "Roman province of Moesia Inferior", [26.1, 43.4], "rome-moesia",
   "North and east: the Danube and the coast. West and south limits are approximate.",
   [river(D, [23.5, 43.83], [28.2, 45.4]), river(D + "+Bratul Sfintu Gheorghe", [28.2, 45.4], [29.6, 44.9]), coast("Romania", [29.6, 44.85], [28.58, 43.74]), coast("Bulgaria", [28.58, 43.74], [27.9, 42.95]),
    [26.6, 42.8], [25.0, 42.75], [24.1, 42.8], [23.55, 43.15]]);
-add("moesia-sup", "roman", 46, 271, "MOESIA SUPERIOR", "Roman province of Moesia (Superior after AD 86)", [21.6, 43.7], "rome-moesia",
+add("moesia-sup", "roman", 86, 271, "MOESIA SUPERIOR", "Roman province of Moesia Superior", [21.6, 43.7], "rome-moesia",
   "North: the Danube. The other limits are approximate.",
   [river(D, [20.45, 44.83], [23.5, 43.83]), [23.3, 43.2], [22.6, 42.5], [21.4, 42.1], [20.5, 42.6], [19.6, 43.9], [19.4, 44.9]]);
 add("pannonia", "roman", 46, 400, "PANNONIA", "Roman Pannonia", [18.7, 46.2], "rome-moesia",
@@ -106,9 +162,12 @@ add("costoboci", "people", 100, 200, "COSTOBOCI", "Costoboci, between the Carpat
 add("carpi", "people", 140, 318, "CARPI", "Carpi, whom Ptolemy places between the Siret and the Prut", [27.25, 46.8], "carpi",
   "The Siret and the Prut follow Ptolemy's description; the northern end is approximate.",
   [river("Siret", [26.2, 47.75], [28.0, 45.45]), river("Prut", [28.2, 45.5], [26.9, 48.1]), [26.35, 48.0]]);
-add("iazyges", "people", 40, 375, "IAZYGES", "Sarmatian Iazyges on the plain between the Danube and the Tisza", [20.0, 46.55], "sarmatians",
+add("iazyges", "people", 40, 117, "IAZYGES", "Sarmatian Iazyges on the plain between the Danube and the Tisza", [20.0, 46.55], "sarmatians",
   "The Danube and the Tisza as the sources describe; in practice they ranged beyond the Tisza too.",
   [river(D, [19.1, 47.55], [20.3, 45.2]), river("Tisa", [20.28, 45.14], [20.18, 46.26]), ...TISZA_UP.slice(5).reverse(), [20.9, 47.4], [20.5, 47.8], [19.4, 47.85]]);
+add("iazyges-118", "people", 118, 375, "IAZYGES", "Sarmatian Iazyges, with most of the Banat after 118", [20.1, 46.4], "sarmatians",
+  "As before, with the Banat lowland added: English Wikipedia says Hadrian conceded most of the Banat to the Iazyges in 118. Other historians dispute how much Rome gave up.",
+  [river(D, [19.1, 47.55], [21.35, 44.84]), [21.4, 45.2], [21.45, 45.6], [21.7, 46.0], river("Mures", [21.5, 46.15], [20.3, 46.2]), ...TISZA_UP.slice(5).reverse(), [20.9, 47.4], [20.5, 47.8], [19.4, 47.85]]);
 add("roxolani", "people", 69, 260, "ROXOLANI", "Sarmatian Roxolani on the eastern Wallachian plain (approximate)", [26.7, 44.65], "sarmatians",
   "Placed on the Bărăgan steppe; only the Danube side is a real line.",
   [[25.2, 44.25], [25.8, 44.8], [26.7, 45.2], river("Siret", [27.5, 45.6], [28.0, 45.4]), river(D, [28.05, 45.3], [26.0, 43.9])]);
@@ -120,9 +179,13 @@ add("burebista", "dacian", -70, -44, "Burebista's Dacia", "Dacian state of Bureb
 add("dacians-after", "dacian", -43, 86, "Dacian kingdoms", "Dacian kingdoms after Burebista (approximate)", [24.6, 46.2], "dacians",
   "The realm split into four, later five, parts; their borders are not known. This shows the wider Dacian area.",
   [[22.32, 48.13], ...TISZA_UP.slice(3), river("Tisa", [20.18, 46.26], [20.28, 45.14]), river(D, [20.5, 44.85], [28.0, 45.3]), river("Siret", [28.0, 45.45], [26.3, 47.7]), [25.2, 47.9], [23.6, 47.95]]);
-add("decebal", "dacian", 87, 106, "Decebalus' Dacia", "Kingdom of Decebalus (c. AD 87 – 106), approximate", [23.9, 46.35], "dacians",
+add("decebal", "dacian", 87, 101, "Decebalus' Dacia", "Kingdom of Decebalus (c. AD 87 – 101), approximate", [23.9, 46.35], "dacians",
   "Tisza, Danube and Siret are used as limits; how far Decebalus really ruled is debated.",
   [[22.32, 48.13], ...TISZA_UP.slice(3), river("Tisa", [20.18, 46.26], [20.28, 45.14]), river(D, [20.5, 44.85], [25.4, 43.65]), [25.9, 44.6], [26.5, 45.35], [27.3, 45.8], river("Siret", [27.3, 45.9], [26.3, 47.7]), [25.2, 47.9], [23.6, 47.95]]);
+
+add("decebal-102", "dacian", 102, 106, "Decebalus' Dacia", "Kingdom of Decebalus after the peace of 102 (102 – 106), approximate", [24.2, 46.55], "dacians",
+  "The kingdom without the lands Rome held after the first war. The southern line is the same estimate as Rome's; the other limits are as before 102 and are debated.",
+  [[22.32, 48.13], ...TISZA_UP.slice(3), river("Tisa", [20.18, 46.26], [20.28, 45.14]), river(D, [20.5, 44.85], [21.35, 44.82]), [21.55, 45.0], ...HELD_102, fort("Piroboridava"), river("Siret", [27.3, 45.97], [26.3, 47.7]), [25.2, 47.9], [23.6, 47.95]]);
 
 add("goths", "people", 270, 376, "GOTHS (Tervingi)", "Gothic Tervingi north of the lower Danube (approximate)", [26.7, 45.9], "goths",
   "One estimate puts them between the Carpathians, the Olt, the Danube and the Prut; other accounts reach the Dniester.",

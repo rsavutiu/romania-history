@@ -113,7 +113,22 @@ CREATE TABLE IF NOT EXISTS works (
   note        TEXT NOT NULL,                 -- tooltip: date dispute and how rough the line is
   start_year  INTEGER NOT NULL,
   end_year    INTEGER NOT NULL,
-  line_json   TEXT NOT NULL                  -- JSON array of [lon, lat]
+  line_json   TEXT NOT NULL,                 -- JSON array of [lon, lat]
+  label       TEXT,                          -- the name written along the line
+  source      TEXT                           -- URLs for the note, one per line
+);
+
+-- Campaign routes. 'attested' only where an ancient text names the stops; 'proposed' is a modern reconstruction.
+CREATE TABLE IF NOT EXISTS routes (
+  name        TEXT PRIMARY KEY,
+  label       TEXT NOT NULL,                 -- written along the line
+  side        TEXT NOT NULL CHECK (side IN ('rome','dacia')),
+  certainty   TEXT NOT NULL CHECK (certainty IN ('attested','proposed')),
+  start_year  INTEGER NOT NULL,
+  end_year    INTEGER NOT NULL,
+  note        TEXT NOT NULL,                 -- what is known and what is guessed
+  source      TEXT NOT NULL,
+  line_json   TEXT NOT NULL                  -- JSON array of [lon, lat], in the direction of march
 );
 
 -- Places hit by raids, shown from the raid year until `end_year`. No routes: sources rarely give them.

@@ -61,6 +61,25 @@ h1{font:700 clamp(32px,5vw,52px)/1.05 Cinzel,Georgia,serif;margin:0 0 10px;text-
 .roman-era .rolab{display:none}
 .work{fill:none;stroke:#5b2a86;stroke-width:calc(3px*var(--k));stroke-dasharray:calc(9px*var(--k)) calc(3px*var(--k));stroke-linejoin:round;display:none}
 .work.on{display:inline}
+/* Names written along walls and campaign routes. Shown only where they fit; see placeLabels. */
+.wlab{display:none;font:700 calc(11.5px*var(--k)) "Source Sans 3",sans-serif;fill:#3d1566;paint-order:stroke;stroke:#f3f2ea;stroke-width:calc(3px*var(--k));stroke-linejoin:round;pointer-events:none}
+.wlab.on.fit{display:inline}
+.work,.route{cursor:pointer}
+.wlab.march{fill:#8c1d10}.wlab.march.dacia{fill:#6b4a00}
+.route{display:none;fill:none;stroke:#b3261e;stroke-width:calc(3.4px*var(--k));stroke-linecap:round;stroke-linejoin:round;cursor:help}
+.route.on{display:inline}
+.route.proposed{stroke-dasharray:calc(2px*var(--k)) calc(6px*var(--k))}
+.route.dacia{stroke:#8a6100}
+.ahead{fill:#b3261e}.ahead.dacia{fill:#8a6100}
+.reg.fresh{animation:fresh 2.4s ease-out 1}
+@keyframes fresh{0%,35%{stroke:#ffcf3f;stroke-width:calc(7px*var(--k));fill-opacity:1}100%{}}
+.borders{display:flex;gap:8px;align-items:center;margin:10px 0 2px;flex-wrap:wrap}
+.borders p{margin:0;flex:1 1 260px;font-size:14px;line-height:1.4;color:var(--mute)}
+.borders p b{color:var(--ink)}
+.sw.march-sw{border:0;border-top:3px solid #e0584f;height:0;border-radius:0}
+.sw.march-sw.hyp{border-top-style:dotted}
+.sw.march-sw.dac{border-top-color:#d9a520}
+.mc{display:none}.mc.on{display:inline-flex}
 .raid{display:none}.raid.on{display:inline}
 .raid path{fill:#e8601c;stroke:#4a1402;stroke-width:calc(1px*var(--k))}
 .raid text{font:700 calc(11px*var(--k)) "Source Sans 3",sans-serif;fill:#7a2a05;paint-order:stroke;stroke:#fff;stroke-width:calc(3px*var(--k));text-anchor:middle}
@@ -224,9 +243,10 @@ button:focus-visible,.ev:focus-visible{outline:3px solid var(--gold);outline-off
 .ev.act{border-color:var(--gold);background:var(--bg3);opacity:1}
 .foot{border-top:1px solid var(--line);color:var(--mute);font-size:14px}
 .foot p{max-width:80ch;margin:0 0 8px}
-@media(prefers-reduced-motion:reduce){.mk.act .halo{animation:none}.reg,.rlab{transition:none}}
+@media(prefers-reduced-motion:reduce){.reg.fresh{animation:none}.mk.act .halo{animation:none}.reg,.rlab{transition:none}}
 @media(max-width:900px){main .wrap{display:flex;flex-direction:column}.stage{display:contents}.now{order:3;margin-top:16px}.rulerbox{order:2;margin-top:12px}}
-@media(max-width:600px){.lede{font-size:16px}.yr{margin-left:0;width:100%;order:-1}}
+/* Phones: the border buttons share the year's line, so the ruler box grows no taller. */
+@media(max-width:600px){.lede{font-size:16px}.yr{order:-2;margin:0 auto 0 0;font-size:22px}.ctl #bprev,.ctl #bnext{order:-1;padding:0 8px;font-size:13px}.ctl::before{content:"";flex-basis:100%;height:0;margin-top:-8px}}
 </style>
 </head>
 <body>
@@ -245,12 +265,16 @@ button:focus-visible,.ev:focus-visible{outline:3px solid var(--gold);outline-off
         <label><input type="checkbox" id="figs" checked> Figures</label>
         <label><input type="checkbox" id="pix" checked> Pictures on map</label>
         <label><input type="checkbox" id="battles" checked> Battles</label>
+        <label><input type="checkbox" id="march" checked> Campaign routes</label>
         <label><input type="checkbox" id="zoom" checked> Zoom to event</label>
         <label><input type="checkbox" id="towns" checked> Modern cities</label>
       </div>
       <div class="mapbox"><svg id="map" viewBox="0 0 1000 700" preserveAspectRatio="xMidYMid meet" role="img" tabindex="0" aria-label="Map of Romania's modern border with ancient territories and events for the selected year. Arrow keys move it, plus and minus zoom, 0 returns to the event."></svg>
         <div class="tip" id="tip" role="status" hidden></div>
         <div class="zbtns"><button id="zin" aria-label="Zoom in" title="Zoom in">+</button><button id="zout" aria-label="Zoom out" title="Zoom out">−</button><button id="zhome" aria-label="Back to the event" title="Back to the event">⌖</button></div>
+      </div>
+      <div class="borders" role="group" aria-label="Changes of borders">
+        <p id="bnow" aria-live="polite"></p>
       </div>
       <div class="legend">
         <span><i class="sw b"></i>Romania today</span>
@@ -268,6 +292,9 @@ button:focus-visible,.ev:focus-visible{outline:3px solid var(--gold);outline-off
         <span class="dk" data-key="dava">Dacian town (dava)</span>
         <span class="gk" data-key="greek">Greek city</span>
         <span class="bk" data-key="battle">Battle (dashed ring: place uncertain)</span>
+        <span class="mc"><i class="sw march-sw"></i>Roman march, stops named by an ancient source</span>
+        <span class="mc"><i class="sw march-sw hyp"></i>Roman march, modern reconstruction</span>
+        <span class="mc"><i class="sw march-sw hyp dac"></i>Dacian attack, direction only or reconstructed</span>
         <span class="ck"><i class="sw" style="background:#e8601c2b;border-color:#b4460f;border-style:dashed"></i>Raided places</span>
         <span>Tap a shaded area or a figure to read about it</span>
       </div>
@@ -292,6 +319,8 @@ button:focus-visible,.ev:focus-visible{outline:3px solid var(--gold);outline-off
       <button id="prev" aria-label="Previous event">←</button>
       <button id="play" class="play">Play</button>
       <button id="next" aria-label="Next event">→</button>
+      <button type="button" id="bprev" aria-label="Earlier border change" title="Earlier border change">‹ Borders</button>
+      <button type="button" id="bnext" aria-label="Later border change" title="Later border change">Borders ›</button>
       <div class="yr" id="yr"></div>
     </div>
     <div class="ruler" id="ruler" tabindex="0" role="slider" aria-label="Year"><svg id="rs"></svg></div>
@@ -311,13 +340,19 @@ button:focus-visible,.ev:focus-visible{outline:3px solid var(--gold);outline-off
 </div></section>
 
 <section class="band chron" style="padding-top:8px"><div class="wrap">
+  <h2>Roman towns and forts</h2>
+  <p class="sub">The Roman places that have a description of their own, most of them in Roman Dacia. Pick one to go to it on the map.</p>
+  <div class="gal sites" id="rsites"></div>
+</div></section>
+
+<section class="band chron" style="padding-top:8px"><div class="wrap">
   <h2>The whole chronicle</h2>
   <p class="sub">Every event on the ruler, in order. Pick one to jump there.</p>
   <div id="chron"></div>
 </div></section>
 
 <footer class="band foot"><div class="wrap">
-  <p>Ancient frontiers were rarely lines. Each shaded area is a reconstruction made for this page: where a source names a river as a limit the outline follows the river, Roman Dacia is drawn through its surveyed frontier forts, and everything else is an estimate. Tap an area to see how it was drawn. Prehistoric cultures are zones of related finds, not states. The Tisza above Szeged is traced through riverside towns. Also, several dates (Tărtăria, Helis, the early Greek foundations) are still debated. The ruler is stretched where events are dense: the Palaeolithic is compressed, antiquity is spread out. Modern border, rivers, lakes and coastline: Natural Earth.</p>
+  <p>Ancient frontiers were rarely lines. Each shaded area is a reconstruction made for this page: where a source names a river as a limit the outline follows the river, Roman Dacia is drawn through its surveyed frontier forts, and everything else is an estimate. Borders change on the ruler only where a source gives a dated change; between two changes they are shown as unchanged, which does not mean nothing moved. The two Borders buttons beside the ruler jump from one change to the next, and the line under the map says what changed. Campaign routes join known or proposed stops with straight lines. Tap an area to see how it was drawn. Prehistoric cultures are zones of related finds, not states. The Tisza above Szeged is traced through riverside towns. Also, several dates (Tărtăria, Helis, the early Greek foundations) are still debated. The ruler is stretched where events are dense: the Palaeolithic is compressed, antiquity is spread out. Modern border, rivers, lakes and coastline: Natural Earth.</p>
   <p>Each event’s longer text was written for this page, mainly from the sources linked under it, many of them Wikipedia articles. Follow the links to check a detail; some pages were only partly read, and the text has not been checked against specialist literature.</p>
   <p>Dacian and Getic sites: positions from <a href="https://www.wikidata.org/" target="_blank" rel="noopener">Wikidata</a>, checked against the <a href="https://ro.wikipedia.org/wiki/List%C4%83_de_cet%C4%83%C8%9Bi_dacice" target="_blank" rel="noopener">Romanian list of Dacian fortresses</a>; Piatra Roșie and Zimnicea from their Wikipedia articles. A few appear from the date a source gives them; the rest are shown from 200 BC to AD 106 as one group, although many were occupied for only part of that time. These are the sites those lists locate, not every Dacian settlement: many ancient names ending in -dava have no agreed place and are left off. A question mark marks a disputed ancient name. Many of these positions, especially those the source gives to only two decimals, mark the village and not the fort, and may be a few kilometres off.</p>
   <p>Battles: a solid ring means the site is known; a dashed ring means only the area is known, or that the marker is symbolic. Figures: original drawings for this page; the warrior figures on the map, in the panel and in the gallery are pixel art generated with <a href="https://pixellab.ai/" target="_blank" rel="noopener">PixelLab</a> from the original drawings. The coin for the Greek cities and ten other object pictures were also generated with PixelLab, from written descriptions.</p>
@@ -407,15 +442,19 @@ document.querySelectorAll("[data-key]").forEach(el => {
 
 /* Map: static layers once. */
 svg.innerHTML =
-  `<defs>${DATA.peoples.map(p => `<symbol id="fig-${p.id}" viewBox="0 0 100 150">${p.figure}</symbol>`).join("")}<clipPath id="clip-round" clipPathUnits="objectBoundingBox"><circle cx=".5" cy=".5" r=".5"/></clipPath></defs>
+  `<defs>${DATA.peoples.map(p => `<symbol id="fig-${p.id}" viewBox="0 0 100 150">${p.figure}</symbol>`).join("")}<clipPath id="clip-round" clipPathUnits="objectBoundingBox"><circle cx=".5" cy=".5" r=".5"/></clipPath>${["rome", "dacia"].map(s => `<marker id="ahead-${s}" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path class="ahead ${s}" d="M0 0L10 5L0 10Z"/></marker>`).join("")}</defs>
    <rect x="-4000" y="-3000" width="9000" height="6700" fill="var(--sea)"/><path class="nbr" d="${DATA.land}"/><path class="ro" d="${DATA.ro}"/>
    <text class="rolab" x="${DATA.labels.ro[0]}" y="${DATA.labels.ro[1]}">ROMANIA</text>
    <path class="lake" d="${DATA.lakes}"/><path class="riv" d="${DATA.rivers}"/><path class="danube" d="${DATA.big}"/>
    ${REGS.map(r => `<path class="reg ${esc(r.kind)}" data-r="${esc(r.id)}" d="${r.d}"/>`).join("")}
    ${DATA.roads.map(r => `<path class="road ${esc(r.cls)}" d="${r.d}"/>`).join("")}
-   ${DATA.works.map((w, i) => `<path class="work" data-w="${i}" d="${w.d}"></path>`).join("")}
+   ${DATA.works.map((w, i) => `<path class="work" data-w="${i}" d="${w.d}"></path><path id="wkl${i}" d="${w.ld}" fill="none" stroke="none" pointer-events="none"></path>`).join("")}
+   ${DATA.routes.map((r, i) => `<path class="route ${r.side} ${r.certainty}" data-m="${i}" d="${r.d}" marker-end="url(#ahead-${r.side})"></path><path id="rtl${i}" d="${r.ld}" fill="none" stroke="none" pointer-events="none"></path>`).join("")}
    <path class="roline" d="${DATA.ro}"/>
    <text class="seal" x="${DATA.labels.sea[0]}" y="${DATA.labels.sea[1]}">PONTUS EUXINUS</text>
+   ${DATA.works.map((w, i) => `<text class="wlab" data-w="${i}" data-line="wkl${i}" dy="-0.45em" text-anchor="middle"><textPath href="#wkl${i}" startOffset="50%">${esc(w.label)}</textPath></text>`).join("")}
+   ${DATA.works.map((w, i) => `<text class="wlab flat" data-w="${i}" data-flat="wkl${i}" text-anchor="middle">${esc(w.label)}</text>`).join("")}
+   ${DATA.routes.map((r, i) => `<text class="wlab march ${r.side}" data-m="${i}" data-line="rtl${i}" dy="-0.45em" text-anchor="middle"><textPath href="#rtl${i}" startOffset="50%">${esc(r.label)}</textPath></text>`).join("")}
    ${DATA.towns.map(t => `<g class="town"><circle cx="${t.xy[0]}" cy="${t.xy[1]}"/><text x="${t.xy[0] + 6}" y="${t.xy[1] - 5}">${esc(t.n)}</text></g>`).join("")}
    ${DATA.places.map((p, i) => `<g class="pl ${esc(p.kind)}${p.major ? " major" : ""}${p.info ? " has" : ""}" data-p="${i}"><g ${at2(p.xy)}>${SITE[p.kind] || SITE.city}</g><text x="${p.xy[0] + 5}" y="${p.xy[1] + 11}">${esc(p.n.replace(/, Greek city$/, ""))}</text></g>`).join("")}
    ${DATA.raids.map((r, i) => `<g class="raid" data-a="${i}"><path d="M0,-9 L2.6,-2.8 9,-2.8 3.8,1.3 5.8,8 0,4 -5.8,8 -3.8,1.3 -9,-2.8 -2.6,-2.8Z" style="transform:translate(${r.xy[0]}px,${r.xy[1]}px) scale(var(--k))"/><text x="${r.xy[0]}" y="${r.xy[1] - 12}">${esc(r.n)}</text></g>`).join("")}
@@ -526,6 +565,40 @@ function placeLabels() {
   svg.querySelectorAll(".fig.on").forEach(g => { const r = DATA.regions.find(r => r.id === g.dataset.fig); boxes.push([r.c[0] - 17 * k, r.c[1] - 60 * k, r.c[0] + 17 * k, r.c[1] - 12 * k]); });
   svg.querySelectorAll(".rlab.on").forEach(t => { const b = t.getBBox(); boxes.push([b.x, b.y, b.x + b.width, b.y + b.height]); });
   DATA.battles.forEach((b, i) => { if (svg.querySelector(`[data-b="${i}"]`).classList.contains("on")) boxes.push([b.xy[0] - 9 * k, b.xy[1] - 9 * k, b.xy[0] + 9 * k, b.xy[1] + 9 * k]); });
+  /* Walls and routes: write the name along the line where there is room. A wall that has no such room still gets
+     its name, level beside the line: clear of everything if possible, and in any case clear of other wall names. */
+  const seen = q => q[0] >= view.x && q[2] <= view.x + view.w && q[1] >= view.y && q[3] <= view.y + view.w * .7;
+  const lineBoxes = [], clash = b => lineBoxes.some(o => b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1]);
+  svg.querySelectorAll(".wlab").forEach(t => t.classList.remove("fit"));
+  svg.querySelectorAll(".wlab.on[data-line]").forEach(t => {
+    t.classList.add("fit");
+    const line = document.getElementById(t.dataset.line), path = t.firstElementChild, len = line.getTotalLength();
+    path.setAttribute("startOffset", "50%");
+    const w = path.getComputedTextLength(), n = Math.max(2, Math.ceil(w / (12 * k)));
+    for (const at of [.5, .38, .62, .26, .74, .15, .85]) {
+      if (at * len - w / 2 < 0 || at * len + w / 2 > len) continue;
+      const mine = Array.from({ length: n + 1 }, (_, i) => { const q = line.getPointAtLength(at * len - w / 2 + i * w / n); return [q.x - 5 * k, q.y - 13 * k, q.x + 5 * k, q.y - k]; });
+      if (!mine.every(seen) || mine.some(hit) || mine.some(clash)) continue;
+      path.setAttribute("startOffset", at * 100 + "%"); boxes.push(...mine); lineBoxes.push(...mine);
+      return;
+    }
+    t.classList.remove("fit");
+  });
+  svg.querySelectorAll(".wlab.flat.on").forEach(t => {
+    const along = svg.querySelector(`.wlab[data-line="${t.dataset.flat}"]`);
+    if (along.classList.contains("fit")) return;
+    t.classList.add("fit");
+    const line = document.getElementById(t.dataset.flat), len = line.getTotalLength(), w = t.getComputedTextLength(), spots = [];
+    for (const dy of [-7, 15, -21, 29, -35, 43]) for (const at of [.5, .3, .7, .15, .85, 0, 1]) {
+      const q = line.getPointAtLength(at * len), x = clamp(q.x, view.x + w / 2 + 2 * k, view.x + view.w - w / 2 - 2 * k), y = q.y + dy * k;
+      if (Math.abs(x - q.x) > w / 2 + 8 * k) continue;
+      const box = [x - w / 2, y - 11 * k, x + w / 2, y + 3 * k];
+      if (seen(box)) spots.push({ x, y, box });
+    }
+    const spot = spots.find(s => !hit(s.box) && !clash(s.box)) || spots.find(s => !clash(s.box));
+    if (!spot) { t.classList.remove("fit"); return; }
+    t.setAttribute("x", spot.x); t.setAttribute("y", spot.y); boxes.push(spot.box); lineBoxes.push(spot.box);
+  });
   const here = EV[cur].xy, atEvent = p => Math.hypot(p.xy[0] - here[0], p.xy[1] - here[1]) < 3;
   const shown = els.filter(el => el.classList.contains("on")).map(el => ({ el, p: DATA.places[el.dataset.p] }))
     .filter(({ p }) => p.xy[0] >= view.x && p.xy[0] <= view.x + view.w && p.xy[1] >= view.y && p.xy[1] <= view.y + view.w * .7);
@@ -558,7 +631,7 @@ function placeLabels() {
 const KIND = { fort: "Roman fort", fortress: "Roman legionary fortress", city: "Roman city or town", citadel: "Dacian fortified site", dava: "Dacian or Getic settlement", greek: "Greek city" };
 const SURE = { site: "Site known", area: "Area known, exact spot not", unknown: "Place uncertain: the marker is symbolic" };
 function nameAt(target) {
-  const g = target.closest?.("[data-p],[data-a],[data-w],[data-b],[data-r],.mk,.town");
+  const g = target.closest?.("[data-p],[data-a],[data-w],[data-m],[data-b],[data-r],.mk,.town");
   if (!g) return "";
   if (g.matches(".mk")) return EV[g.dataset.i].title + " · " + EV[g.dataset.i].place;
   if (g.matches(".town")) return g.querySelector("text").textContent + " · modern city";
@@ -566,6 +639,7 @@ function nameAt(target) {
   if (g.dataset.b !== undefined) { const b = DATA.battles[g.dataset.b]; return `${b.n}, ${b.date}. ${b.note} ${SURE[b.certainty]}.`; }
   if (g.dataset.r !== undefined) { const r = DATA.regions.find(r => r.id === g.dataset.r); return r.name + " · tap for details"; }
   if (g.dataset.a !== undefined) return DATA.raids[g.dataset.a].note;
+  if (g.dataset.m !== undefined) { const r = DATA.routes[g.dataset.m]; return r.n + ". " + r.note; }
   return DATA.works[g.dataset.w].n + " · " + DATA.works[g.dataset.w].note;
 }
 const hideTip = () => { const t = document.getElementById("tip"); if (t) t.hidden = true; };
@@ -642,6 +716,36 @@ function markDots(force) {
   rs.querySelectorAll(".ed").forEach((c, i) => c.setAttribute("class", "ed" + (i === cur ? " act" : EV[i].y > Y ? " fut" : "")));
 }
 
+/* Border changes: every year at which the set of outlines (prehistoric zones aside) becomes different. */
+const POLITICAL = DATA.regions.filter(r => r.kind !== "culture");
+const regionsAt = y => POLITICAL.filter(r => r.from <= y && y <= r.to);
+const CHANGES = [...new Set(POLITICAL.flatMap(r => [r.from, r.to + 1]))].filter(y => y !== 0 && y >= -700 && y <= 602).sort((a, b) => a - b)
+  .filter(y => regionsAt(y).map(r => r.id).join() !== regionsAt(y - 1).map(r => r.id).join());
+let borderKey = null;
+function showBorders(yr) {
+  const i = CHANGES.filter(c => c <= yr).length - 1, since = CHANGES[i];
+  $("bprev").disabled = !CHANGES.some(c => c < yr); $("bnext").disabled = !CHANGES.some(c => c > yr);
+  if (borderKey === since) return;
+  borderKey = since;
+  if (since === undefined) { $("bnow").textContent = "No political outlines are drawn this early."; return; }
+  const before = new Set(regionsAt(since - 1)), now = new Set(regionsAt(since));
+  const list = set => set.map(r => esc(r.name)).join("; ");
+  const added = [...now].filter(r => !before.has(r)), gone = [...before].filter(r => !now.has(r));
+  $("bnow").innerHTML = `<b>Last border change: ${fmt(since)}.</b> ` + (added.length ? `New: ${list(added)}. ` : "") + (gone.length ? `No longer drawn: ${list(gone)}.` : "");
+}
+function toChange(dir) {
+  const yr = Math.floor(Y + 1e-6), c = dir > 0 ? CHANGES.find(c => c > yr) : CHANGES.filter(c => c < yr).at(-1);
+  if (c === undefined) return;
+  stop(); cancelAnimationFrame(anim); closePanel();
+  if (!$("areas").checked) $("areas").checked = true;
+  setYear(c);
+  zoomTo(frame(DATA.labels.ro[0] - 20, DATA.labels.ro[1] + 15, 640)); render();
+  const fresh = new Set(regionsAt(c).filter(r => r.from === c).map(r => r.id));
+  svg.querySelectorAll("path.reg").forEach(el => { el.classList.remove("fresh"); if (fresh.has(el.dataset.r)) { el.getBoundingClientRect(); el.classList.add("fresh"); } });
+}
+$("bprev").onclick = () => toChange(-1);
+$("bnext").onclick = () => toChange(1);
+
 /* Render the map + panels for the current Y / cur. */
 let lastEra = null;
 function render() {
@@ -650,24 +754,33 @@ function render() {
   $("yr").textContent = fmt(Y);
   ruler.setAttribute("aria-valuenow", Math.round(Y)); ruler.setAttribute("aria-valuetext", fmt(Y) + ", " + e.title);
   if (era !== lastEra) { lastEra = era; drawRuler(); $("era").textContent = era.label + " · " + era.span; }
-  const on = new Set(DATA.regions.filter(r => r.from <= Y && Y <= r.to).map(r => r.id));
+  const yr = Math.floor(Y + 1e-6);
+  const on = new Set(DATA.regions.filter(r => r.from <= yr && yr <= r.to).map(r => r.id));
   if (e.view && Math.abs(Y - e.y) < 1e-6) on.add(e.view);
   if (e.region && Math.abs(Y - e.y) < 1e-6 || (e.region && e.y <= Y && Y <= (e.y2 ?? e.y))) on.add(e.region);
   const roman = $("roads").checked, showD = roman && Y >= 107 && Y <= 275, showE = roman && Y >= 46 && Y <= 602;
-  const forts = $("forts").checked, timed = (sel, key, list, show) => svg.querySelectorAll(sel).forEach(el => { const p = list[el.dataset[key]]; el.classList.toggle("on", show && p.from <= Y && Y <= p.to); });
+  const forts = $("forts").checked, timed = (sel, key, list, show) => svg.querySelectorAll(sel).forEach(el => { const p = list[el.dataset[key]]; el.classList.toggle("on", show && p.from <= yr && yr <= p.to); });
   svg.classList.toggle("showdacia", showD); svg.classList.toggle("showempire", showE); svg.classList.toggle("roman-era", Y >= 107 && Y <= 275 && (roman || forts));
   document.querySelectorAll(".rk").forEach(el => el.classList.toggle("on", showD || showE));
   document.querySelectorAll(".fk").forEach(el => el.classList.toggle("on", forts && Y >= 46 && Y <= 602));
   document.querySelectorAll(".dk").forEach(el => el.classList.toggle("on", forts && Y >= -200 && Y <= 106));
   document.querySelectorAll(".gk").forEach(el => el.classList.toggle("on", forts && Y >= -630 && Y <= 45));
-  document.querySelectorAll(".bk").forEach(el => el.classList.toggle("on", $("battles").checked && DATA.battles.some(b => b.y <= Y && Y <= b.to)));
+  document.querySelectorAll(".bk").forEach(el => el.classList.toggle("on", $("battles").checked && DATA.battles.some(b => b.y <= yr && yr <= b.to)));
   document.querySelectorAll(".ck").forEach(el => el.classList.toggle("on", DATA.raids.some(r => r.from <= Y && Y <= r.to)));
-  timed("[data-p]", "p", DATA.places, forts); timed("[data-w]", "w", DATA.works, forts); timed("[data-a]", "a", DATA.raids, true);
+  timed("[data-p]", "p", DATA.places, forts); timed("[data-w]", "w", DATA.works, forts); timed("[data-a]", "a", DATA.raids, true); timed("[data-m]", "m", DATA.routes, $("march").checked);
+  const marching = $("march").checked && DATA.routes.some(r => r.from <= yr && yr <= r.to);
+  document.querySelectorAll(".mc").forEach(el => el.classList.toggle("on", marching));
+  showBorders(yr);
   const areas = $("areas").checked, eventRegion = e.view && Math.abs(Y - e.y) < 1e-6 ? e.view : "";
   svg.querySelectorAll("[data-r]").forEach(el => el.classList.toggle("on", on.has(el.dataset.r) && (areas || el.dataset.r === eventRegion) && (!el.dataset.fig || $("figs").checked)));
   svg.querySelectorAll(".fig").forEach(g => g.classList.toggle("cur", Math.abs(Y - e.y) < 1e-6 && (g.dataset.fig === e.view || g.dataset.fig === e.region)));
+  const shownFig = new Set();
+  [...svg.querySelectorAll(".fig.on")].sort((a, b) => b.classList.contains("cur") - a.classList.contains("cur")).forEach(g => {
+    const who = DATA.regions.find(r => r.id === g.dataset.fig).who;
+    if (who.startsWith("rome") && shownFig.has(who)) g.classList.remove("on"); else shownFig.add(who);
+  });
   const showB = $("battles").checked;
-  svg.querySelectorAll("[data-b]").forEach(el => { const b = DATA.battles[el.dataset.b]; el.classList.toggle("on", showB && b.y <= Y && Y <= b.to); });
+  svg.querySelectorAll("[data-b]").forEach(el => { const b = DATA.battles[el.dataset.b]; el.classList.toggle("on", showB && b.y <= yr && yr <= b.to); });
   const shown = EV.map((v, i) => [v, i]).filter(([v]) => v.era === era.id);
   const gap = baseK() * goal.w / 1000, pix = $("pix").checked, many = pix && goal.w < (svg.clientWidth >= 600 ? 240 : 110);
   const key = era.id + "|" + cur + "|" + gap.toFixed(2) + "|" + pix + many + "|" + shown.map(([v]) => v.y <= Y ? 1 : 0).join("");
@@ -730,8 +843,10 @@ function openPanel(who, region, also = []) {
   const p = WHO[who]; if (!p) return;
   stop(); hideTip();
   panelFor = region ? region.id : who;
-  const evs = region ? EV.map((v, i) => [v, i]).filter(([v]) => !v.off && v.y >= region.from && v.y <= region.to && inside(region, v.xy)) : [];
-  const fights = region ? DATA.battles.filter(b => b.y >= region.from && b.y <= region.to && inside(region, b.xy)) : [];
+  const spans = !region ? [] : region.id.startsWith("dacia-") && region.who === "rome-dacia" ? DATA.regions.filter(r => r.who === region.who) : [region];
+  const within = (y, xy) => spans.some(r => y >= r.from && y <= r.to && inside(r, xy));
+  const evs = region ? EV.map((v, i) => [v, i]).filter(([v]) => !v.off && within(v.y, v.xy)) : [];
+  const fights = region ? DATA.battles.filter(b => within(b.y, b.xy)) : [];
   const el = $("panel");
   el.innerHTML = `<div class="top">${portrait(p, `role="img" aria-label="${esc(p.caption)}"`, "portrait", "-4 -6 120 180")}<div>
       <h2>${esc(p.name)}</h2><div class="d">${esc(p.dates)}</div>
@@ -741,8 +856,8 @@ function openPanel(who, region, also = []) {
     ${paras(p.about)}
     <h3>${p.kind === "people" || p.id.startsWith("rome-d") || p.id === "rome-moesia" ? "Warriors: the evidence" : "What the evidence shows"}</h3>${paras(p.warrior)}
     <p class="note"><b>About the drawing:</b> ${esc(p.caption)}</p>
-    ${fights.length ? `<h3>Battles inside this outline</h3>${fights.map(b => `<p><b>${esc(b.date)}: ${esc(b.n)}.</b> ${esc(b.note)} <span class="note">${SURE[b.certainty]}.</span> ${link(b.source, "Source")}</p>`).join("")}` : ""}
-    ${evs.length ? `<h3>Events inside this outline</h3><div class="chips">${evs.map(([v, i]) => `<button type="button" data-ev="${i}">${esc(v.date)}: ${esc(v.title)}</button>`).join("")}</div>` : ""}
+    ${fights.length ? `<h3>Battles inside ${spans.length > 1 ? "the province, in any of its stages" : "this outline"}</h3>${fights.map(b => `<p><b>${esc(b.date)}: ${esc(b.n)}.</b> ${esc(b.note)} <span class="note">${SURE[b.certainty]}.</span> ${link(b.source, "Source")}</p>`).join("")}` : ""}
+    ${evs.length ? `<h3>Events inside ${spans.length > 1 ? "the province, in any of its stages" : "this outline"}</h3><div class="chips">${evs.map(([v, i]) => `<button type="button" data-ev="${i}">${esc(v.date)}: ${esc(v.title)}</button>`).join("")}</div>` : ""}
     <div class="srcs">Read more: ${p.sources.map(u => link(u, sourceName(u))).join(" ")}</div>`;
   el.hidden = false; $("card").style.display = "none"; el.scrollTop = 0;
   svg.querySelectorAll("path.reg").forEach(x => x.classList.toggle("sel", !!region && x.dataset.r === region.id));
@@ -763,15 +878,38 @@ svg.addEventListener("click", ev => {
   openSite(+g.dataset.p);
   if (matchMedia("(max-width: 900px)").matches) $("panel").scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "nearest" });
 });
+function openLine(kind, i) {
+  const isWall = kind === "w", x = (isWall ? DATA.works : DATA.routes)[i];
+  stop(); hideTip(); panelFor = kind + i;
+  const links = isWall ? x.links : [x.source], when = x.from === x.to ? fmt(x.from) : fmt(x.from) + " – " + fmt(x.to);
+  const what = isWall ? "Frontier line. Shown on the map " + when
+    : (x.side === "rome" ? "Roman march, " : "Dacian attack, ") + when + (x.certainty === "attested" ? " · stops named by an ancient source" : " · modern reconstruction");
+  const el = $("panel");
+  el.innerHTML = `<h2>${esc(x.n)}</h2><div class="d">${esc(what)}</div>${paras(x.note)}
+    <p><button type="button" data-close>Back to the event</button></p>${links.length ? `<div class="srcs">Read more: ${links.map(u => link(u, sourceName(u))).join(" ")}</div>` : ""}`;
+  el.hidden = false; $("card").style.display = "none"; el.scrollTop = 0;
+  svg.querySelectorAll(".reg.sel").forEach(r => r.classList.remove("sel"));
+  askFit();
+}
+svg.addEventListener("click", ev => {
+  const g = ev.target.closest("path.work, path.route"); if (!g) return;
+  openLine(g.dataset.w !== undefined ? "w" : "m", +(g.dataset.w ?? g.dataset.m));
+  if (matchMedia("(max-width: 900px)").matches) $("panel").scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "nearest" });
+});
 /* A list of the described sites, for readers who cannot hit a small symbol. */
-$("sites").innerHTML = DATA.places.map((p, i) => [p, i]).sort((a, b) => b[0].major - a[0].major || a[0].n.localeCompare(b[0].n)).map(([p, i]) => p.info ? `<button type="button" data-site="${i}">${p.pics[0] ? `<img src="${p.pics[0].src}" alt="" loading="lazy">` : ""}<b>${esc(p.n)}</b><small>${esc(KIND[p.kind])}</small></button>` : "").join("");
-$("sites").addEventListener("click", ev => {
+const ROMAN = new Set(["fort", "fortress", "city"]);
+const siteList = roman => DATA.places.map((p, i) => [p, i]).filter(([p]) => p.info && ROMAN.has(p.kind) === roman).sort((a, b) => b[0].major - a[0].major || a[0].n.localeCompare(b[0].n)).map(([p, i]) => `<button type="button" data-site="${i}">${p.pics[0] ? `<img src="${p.pics[0].src}" alt="" loading="lazy">` : ""}<b>${esc(p.n)}</b><small>${esc(KIND[p.kind])}</small></button>`).join("");
+$("sites").innerHTML = siteList(false);
+$("rsites").innerHTML = siteList(true);
+const toSite = ev => {
   const b = ev.target.closest("button"); if (!b) return;
   const p = DATA.places[b.dataset.site];
-  stop(); cancelAnimationFrame(anim); setYear(Math.min(p.to, Math.max(p.from, 90)));
+  stop(); cancelAnimationFrame(anim); setYear(Math.min(p.to, Math.max(p.from, ROMAN.has(p.kind) ? 160 : 90)));
   zoomTo(frame(p.xy[0], p.xy[1], 170)); render(); openSite(+b.dataset.site);
   document.querySelector(".stage").scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
-});
+};
+$("sites").addEventListener("click", toSite);
+$("rsites").addEventListener("click", toSite);
 const openRegion = (id, also) => { const r = DATA.regions.find(r => r.id === id); if (r) openPanel(r.who, r, also); };
 $("panel").addEventListener("click", ev => {
   const b = ev.target.closest("button"); if (!b) return;
@@ -873,7 +1011,7 @@ $("chron").addEventListener("click", ev => {
   document.querySelector(".stage").scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
 });
 $("towns").onchange = ev => svg.classList.toggle("hidetowns", !ev.target.checked);
-$("roads").onchange = $("forts").onchange = $("areas").onchange = $("figs").onchange = $("battles").onchange = () => render();
+$("roads").onchange = $("forts").onchange = $("areas").onchange = $("figs").onchange = $("battles").onchange = $("march").onchange = () => render();
 $("pix").onchange = () => { keyMk = ""; render(); };
 $("zoom").onchange = () => { zoomTo(viewFor(EV[cur])); render(); };
 
