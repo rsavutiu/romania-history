@@ -55,7 +55,8 @@ CREATE TABLE IF NOT EXISTS events (
   off_map     INTEGER NOT NULL DEFAULT 0,    -- 1: happened outside the map; no marker, full-map view
   details     TEXT,                          -- longer text shown under body; paragraphs separated by a blank line
   sources     TEXT,                          -- source URLs for the text, one per line
-  icon        TEXT                           -- map marker symbol, see ICONS in src/template.html
+  icon        TEXT,                          -- map marker symbol, see ICONS in src/template.html
+  wider       INTEGER NOT NULL DEFAULT 0     -- 1: elsewhere in the empire, filling a year; no marker, no picture needed
 );
 
 CREATE TABLE IF NOT EXISTS towns (

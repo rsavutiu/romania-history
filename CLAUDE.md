@@ -9,7 +9,9 @@ An interactive history map: Romania's modern border drawn over ancient territori
 - `data/geo/`: Natural Earth countries, rivers and lakes plus Itiner-e Roman roads (CC BY 4.0), already clipped and simplified. `scripts/prepare-geo.mjs` regenerates them from the raw downloads (not committed). The `places` table holds Roman cities and forts (mostly Wikidata), `works` the hand-drawn frontier walls, `raids` the raided places.
 - Further tables: `peoples` (text and sources behind each map area; the drawing with the same id is in `src/figures.mjs`), `battles`. `places.kind` also takes `citadel`, `dava` and `greek`; `places.info` and `info_sources` make a point open a description. `events.icon` names a marker symbol in `ICONS` in the template.
 - `scripts/territories.mjs`: edit region outlines here, not in the database, then run `node scripts/territories.mjs` and `npm run build`. Rings follow named rivers, coastlines and fort positions; `regions.basis` tells the reader how each was drawn.
-- `src/template.html`: the page (HTML, CSS, JS in one file). The build replaces `/*DATA*/` with the projected data.
+- `src/template.html`: the page (HTML, CSS, JS). The build replaces `/*DATA*/` with the projected data, and `/*SOUND*/` and `/*SHOW*/` with `src/sound.js` (music and effects made in the browser) and `src/show.js` (map effects, marching columns, story mode).
+- `data/march/<name>-east.png`, `-west.png`: strips of 64 x 64 walking frames; who marches in a column is `COLUMN` in `src/show.js`.
+- `data/geo/relief.jpg`, `relief/<col>-<row>.jpg` + `relief.json`: shaded relief from Terrain Tiles (coarse overview plus sharp pieces shown when zoomed in), made by `node scripts/prepare-relief.mjs <folder for raw tiles>` (needs ffmpeg; about 1,400 raw tiles, not committed; keep its projection equal to the build's). `data/geo/names.json`: names of mountains, plains, rivers and passes, placed by hand.
 - `scripts/build.mjs`: reads the db, projects coordinates (d3-geo, conic conformal), writes `dist/index.html`, refreshes `data/history.sql`.
 - `scripts/db.mjs`: open/dump/restore helpers. `dump.mjs`, `restore.mjs` are CLI wrappers.
 
@@ -37,7 +39,8 @@ npm run restore   # data/history.sql -> data/history.db (old db kept as .bak)
 - Borders move by dated stages: one region per stage, with its own years and `basis`. Start a new stage only where a source gives a dated change, and define edges shared between stages once in `scripts/territories.mjs`. The script adds and updates regions but never deletes one.
 - Years are whole: something dated 101 is shown from 101.0 until 102.
 - `works.label` is the name written along a wall and `works.source` its links, one URL per line. `routes` are campaign lines in the direction of march: `certainty` is `attested` only where an ancient text names the stops, otherwise `proposed`.
-- Every event needs at least one row in `images` (the build warns if not). Put the file in `data/img/`, about 500px wide. Use only public domain, CC0, CC BY or CC BY-SA pictures, record author, licence and source page, caption what the picture really shows, and mark it `direct`, `related` or `stand-in`. Look at the picture itself: file names and descriptions can be wrong.
+- `events.wider = 1` marks an event from elsewhere in the empire that only fills a year with nothing local: no map marker, no picture, left out of story mode. Say in the text that it did not happen here.
+- Every other event needs at least one row in `images` (the build warns if not). Put the file in `data/img/`, about 500px wide. Use only public domain, CC0, CC BY or CC BY-SA pictures, record author, licence and source page, caption what the picture really shows, and mark it `direct`, `related` or `stand-in`. Look at the picture itself: file names and descriptions can be wrong.
 - Pictures for a described site's panel go in `place_images` (same rules, files named `site-*.jpg`). They are optional.
 - `events.view_region` makes the map zoom to that region instead of the event's point.
 - An event that happened outside the map (Trajan's Column in Rome) gets `off_map = 1` and its real `lon`/`lat`: the map flies there, ignoring the home-map limits.

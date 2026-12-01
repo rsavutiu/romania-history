@@ -34,7 +34,7 @@ const pic = i => ({ src: inline(i.file), caption: i.caption, match: i.match,
   author: i.author, license: i.license, licenseUrl: i.license_url, source: i.source_url });
 const picsFor = id => images.filter(i => i.event_id === id).map(pic);
 const placeImages = db.prepare("SELECT * FROM place_images ORDER BY place, sort").all();
-for (const v of events) if (!images.some(i => i.event_id === v.id)) console.warn(`warning: no image for event ${v.id} "${v.title}"`);
+for (const v of events) if (!v.wider && !images.some(i => i.event_id === v.id)) console.warn(`warning: no image for event ${v.id} "${v.title}"`);
 
 const ro = countries.find(f => f.id === "642");
 
@@ -57,8 +57,30 @@ for (const f of roads) {
 const artSquare = id => { const f = path.join(root, "data", "figures", id + ".png"); if (!fs.existsSync(f)) return undefined; const b = fs.readFileSync(f); return b.readUInt32BE(16) === b.readUInt32BE(20) || undefined; };
 const art = id => { const f = path.join(root, "data", "figures", id + ".png"); return fs.existsSync(f) ? "data:image/png;base64," + fs.readFileSync(f).toString("base64") : undefined; };
 const places = db.prepare("SELECT * FROM places ORDER BY major, name").all();
+// Optional pixel-art map icons, data/icons/<event icon name>.png, plus the two marchers on campaign routes.
+const iconDir = path.join(root, "data", "icons");
+const icons = Object.fromEntries((fs.existsSync(iconDir) ? fs.readdirSync(iconDir) : []).filter(f => f.endsWith(".png"))
+  .map(f => [f.slice(0, -4), "data:image/png;base64," + fs.readFileSync(path.join(iconDir, f)).toString("base64")]));
+// Optional walking figures: strips of 64 x 64 frames, data/march/<name>-east.png and <name>-west.png.
+const marchDir = path.join(root, "data", "march");
+const march = {};
+for (const f of fs.existsSync(marchDir) ? fs.readdirSync(marchDir) : []) {
+  const m = /^(.+)-(east|west)\.png$/.exec(f); if (!m) continue;
+  const png = fs.readFileSync(path.join(marchDir, f));
+  (march[m[1]] ||= { frames: png.readUInt32BE(16) / 64 })[m[2]] = "data:image/png;base64," + png.toString("base64");
+}
+// Kilometres in one map unit, measured along the 46th parallel, for the distances in the story's map questions.
+const kmPerUnit = 4 * 111.32 * Math.cos(46 * Math.PI / 180) / Math.hypot(...proj([27, 46]).map((v, k) => v - proj([23, 46])[k]));
 const data = {
-  W, H,
+  W, H, icons, march, kmPerUnit,
+  // Shaded relief made by scripts/prepare-relief.mjs, and the names of mountains, plains, rivers and passes.
+  relief: (() => {
+    const meta = read("data/geo/relief.json"), jpg = f => "data:image/jpeg;base64," + fs.readFileSync(path.join(root, "data", "geo", f)).toString("base64");
+    const pieces = {};
+    for (let r = 0; r < meta.detail.rows; r++) for (let c = 0; c < meta.detail.cols; c++) pieces[c + "-" + r] = jpg(path.join("relief", c + "-" + r + ".jpg"));
+    return { ...meta, src: jpg("relief.jpg"), pieces };
+  })(),
+  geoNames: read("data/geo/names.json").map(g => ({ n: g.n, kind: g.kind, rot: g.rot || 0, xy: xy(g.lon, g.lat) })),
   land: countries.filter(f => f.id !== "642").map(gp).join(""),
   ro: gp(ro),
   rivers: rivers.filter(f => !/Danube|Bratul/.test(f.properties.name || "")).map(gp).join(""),
@@ -80,7 +102,7 @@ const data = {
       box: [0, 1].map(k => Math.min(...pts.map(p => p[k]))).concat([0, 1].map(k => Math.max(...pts.map(p => p[k])))), c: xy(r.label_lon, r.label_lat) };
   }),
   events: events.map(v => ({ id: v.id, era: v.era_id, y: v.start_year, y2: v.end_year, date: v.date_label, details: v.details || "", sources: v.sources ? v.sources.split("\n") : [],
-    title: v.title, place: v.place, body: v.body, icon: v.icon || "village", region: v.region_id, view: v.view_region, off: !!v.off_map, pics: picsFor(v.id), xy: xy(v.lon, v.lat) })),
+    title: v.title, place: v.place, body: v.body, icon: v.icon || "village", wider: !!v.wider, region: v.region_id, view: v.view_region, off: !!v.off_map, pics: picsFor(v.id), xy: xy(v.lon, v.lat) })),
   towns: towns.map(t => ({ n: t.name, xy: xy(t.lon, t.lat) })),
   battles: db.prepare("SELECT * FROM battles ORDER BY year, name").all().map(b => ({ n: b.name, y: b.year, to: b.show_to, date: b.date_label,
     certainty: b.certainty, note: b.note, source: b.source, xy: xy(b.lon, b.lat) })),
@@ -92,6 +114,7 @@ const tpl = fs.readFileSync(path.join(root, "src", "template.html"), "utf8");
 const json = JSON.stringify(data).replace(/</g, "\\u003c");
 fs.mkdirSync(path.join(root, "dist"), { recursive: true });
 const out = path.join(root, "dist", "index.html");
-fs.writeFileSync(out, tpl.replace("/*DATA*/", () => "const DATA=" + json + ";"));
+const script = f => fs.readFileSync(path.join(root, "src", f), "utf8");
+fs.writeFileSync(out, tpl.replace("/*SOUND*/", () => script("sound.js")).replace("/*SHOW*/", () => script("show.js")).replace("/*DATA*/", () => "const DATA=" + json + ";"));
 dump(db);
 console.log(`built ${path.relative(root, out)} (${(fs.statSync(out).size / 1024).toFixed(0)} KB, ${events.length} events); backup data/history.sql refreshed`);

@@ -1,0 +1,185 @@
+/* Music and sound effects, made in the browser with Web Audio: no files, no requests.
+   It is modern mood music for each era, not a reconstruction of ancient music. Off until the reader turns it on.
+   Inlined into the page by the build. */
+const Sound = (() => {
+  let ctx = null, out, musicBus, sfxBus, wet, noiseBuf, timer = 0, band = null, eraId = "prehistory", on = false;
+  const prefs = { music: true, sfx: true };
+  const hz = semi => 220 * Math.pow(2, semi / 12);
+  const seeded = a => () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t ^= t + Math.imul(t ^ t >>> 7, 61 | t); return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+
+  /* One mood per era. `root` is in semitones from A3; `drum` and `tick` are 16 steps of an eighth note (x = hit, o = soft). */
+  const MOODS = {
+    prehistory: { bpm: 66, root: -7, scale: [0, 3, 5, 7, 10], lead: "flute", rest: .45, drone: [-12, -5], drum: "x.......o...o...", tick: "..........o....." },
+    greeks:     { bpm: 84, root: -5, scale: [0, 2, 3, 5, 7, 9, 10], lead: "pluck", rest: .22, drone: [-12], drum: "o.......o.......", tick: "....o.......o..." },
+    dacia:      { bpm: 78, root: -8, scale: [0, 2, 3, 5, 7, 8, 10], lead: "horn", rest: .5, drone: [-12, -5], drum: "x.....o.x.....o.", tick: "....o.......o..." },
+    wars:       { bpm: 104, root: -9, scale: [0, 1, 4, 5, 7, 8, 10], lead: "brass", rest: .3, drone: [-12], drum: "x..ox.o.x..ox.oo", tick: "..o...o...o.o.oo", bass: "x...x...x...x.x." },
+    roman:      { bpm: 92, root: -7, scale: [0, 2, 4, 5, 7, 9, 10], lead: "pluck", answer: "brass", rest: .24, drone: [-12, -5], drum: "x.......x.......", tick: "..o...o...o...o.", bass: "x.......o......." },
+    late:       { bpm: 60, root: -10, scale: [0, 2, 3, 5, 7, 8, 11], lead: "bell", answer: "flute", rest: .5, drone: [-12, -5, 3], drum: "x...............", tick: "................" },
+  };
+
+  function init() {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return false;
+    ctx = new AC();
+    const comp = ctx.createDynamicsCompressor();
+    comp.connect(ctx.destination);
+    out = ctx.createGain(); out.gain.value = .9; out.connect(comp);
+    musicBus = ctx.createGain(); musicBus.gain.value = prefs.music ? .5 : 0; musicBus.connect(out);
+    sfxBus = ctx.createGain(); sfxBus.gain.value = prefs.sfx ? .65 : 0; sfxBus.connect(out);
+    /* A hall made of decaying noise. */
+    wet = ctx.createConvolver();
+    const len = ctx.sampleRate * 2.2, ir = ctx.createBuffer(2, len, ctx.sampleRate);
+    for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3.2); }
+    wet.buffer = ir;
+    const wetGain = ctx.createGain(); wetGain.gain.value = .28; wet.connect(wetGain); wetGain.connect(out);
+    noiseBuf = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
+    const n = noiseBuf.getChannelData(0); for (let i = 0; i < n.length; i++) n[i] = Math.random() * 2 - 1;
+    return true;
+  }
+
+  /* An envelope into `bus`, with a share sent to the hall. */
+  function env(t, peak, attack, dur, bus, send = .5) {
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(peak, t + attack); g.gain.exponentialRampToValueAtTime(0.0001, t + Math.max(attack + .02, dur));
+    g.connect(bus);
+    if (send) { const s = ctx.createGain(); s.gain.value = send; g.connect(s); s.connect(wet); }
+    return g;
+  }
+  function osc(type, f, t, dur, dest, detune = 0) {
+    const o = ctx.createOscillator(); o.type = type; o.frequency.setValueAtTime(f, t); o.detune.value = detune;
+    o.connect(dest); o.start(t); o.stop(t + dur + .05); return o;
+  }
+  const filter = (type, f, q, dest) => { const b = ctx.createBiquadFilter(); b.type = type; b.frequency.value = f; b.Q.value = q; b.connect(dest); return b; };
+  function noise(t, dur, type, f, q, peak, bus, attack = .005, sweepTo, send = .25) {
+    const s = ctx.createBufferSource(); s.buffer = noiseBuf; s.loop = true;
+    const b = filter(type, f, q, env(t, peak, attack, dur, bus, send));
+    if (sweepTo) b.frequency.exponentialRampToValueAtTime(sweepTo, t + dur);
+    s.connect(b); s.start(t, Math.random()); s.stop(t + dur + .05);
+  }
+  function drum(t, peak, f, bus) {
+    const o = osc("sine", f, t, .5, env(t, peak, .004, .45, bus, .35));
+    o.frequency.exponentialRampToValueAtTime(f * .45, t + .22);
+    noise(t, .09, "lowpass", 900, .7, peak * .35, bus);
+  }
+  /* A plucked string (Karplus–Strong), kept once made. */
+  const strings = new Map();
+  function pluck(f, t, peak, bus) {
+    const key = Math.round(f);
+    if (!strings.has(key)) {
+      const sr = ctx.sampleRate, n = Math.floor(sr * 1.8), buf = ctx.createBuffer(1, n, sr), d = buf.getChannelData(0), p = Math.round(sr / f);
+      for (let i = 0; i < n; i++) d[i] = i <= p ? Math.random() * 2 - 1 : .498 * (d[i - p] + d[i - p - 1]);
+      strings.set(key, buf);
+    }
+    const s = ctx.createBufferSource(); s.buffer = strings.get(key);
+    s.connect(filter("lowpass", 3200, .5, env(t, peak, .003, 1.6, bus, .6))); s.start(t); s.stop(t + 1.8);
+  }
+  function voice(kind, f, t, dur, peak, bus) {
+    if (kind === "pluck") return pluck(f, t, peak * 1.5, bus);
+    if (kind === "bell") { [[1, 1], [2.76, .35], [5.4, .12]].forEach(([m, a]) => osc("sine", f * m * 2, t, 3, env(t, peak * a, .005, 3 / m, bus, .8))); return; }
+    if (kind === "flute") {
+      const o = osc("sine", f * 2, t, dur, env(t, peak, .12, dur, bus, .8)), lfo = ctx.createOscillator(), depth = ctx.createGain();
+      lfo.frequency.value = 5; depth.gain.value = f * .012; lfo.connect(depth); depth.connect(o.frequency); lfo.start(t); lfo.stop(t + dur);
+      noise(t, dur, "bandpass", f * 4, 3, peak * .09, bus, .1);
+      return;
+    }
+    /* horn and brass: two detuned saws behind a filter that opens as the note starts */
+    const brass = kind === "brass", b = filter("lowpass", f * 1.5, 1, env(t, peak * .42, brass ? .04 : .18, dur, bus, .55));
+    b.frequency.linearRampToValueAtTime(f * (brass ? 5 : 2.6), t + (brass ? .06 : .3));
+    osc("sawtooth", f, t, dur, b, -6); osc("sawtooth", f, t, dur, b, 6);
+  }
+
+  /* Music: a drone, drums, and a melody built from a short phrase played A A B A. */
+  function startBand() {
+    const m = MOODS[eraId] || MOODS.prehistory, t = ctx.currentTime;
+    const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(1, t + 2.5); g.connect(musicBus);
+    const drones = m.drone.flatMap(semi => [-4, 4].map(cents => {
+      const o = ctx.createOscillator(), lp = ctx.createBiquadFilter(), v = ctx.createGain();
+      o.type = "sawtooth"; o.frequency.value = hz(m.root + semi); o.detune.value = cents; lp.type = "lowpass"; lp.frequency.value = 340; v.gain.value = .05 / Math.sqrt(m.drone.length);
+      o.connect(lp); lp.connect(v); v.connect(g); o.start(t); return o;
+    }));
+    const rnd = seeded([...eraId].reduce((a, c) => a * 31 + c.charCodeAt(0), 7));
+    const phrase = () => { let at = 2; return Array.from({ length: 16 }, (_, i) => { if (i % 8 && rnd() < m.rest) return null; at = Math.max(0, Math.min(9, at + Math.round(rnd() * 4 - 2))); return i === 15 ? 0 : at; }); };
+    const A = phrase(), B = phrase();
+    band = { g, drones, m, step: 0, next: t + .15, song: [A, A, B, A] };
+  }
+  function stopBand() {
+    if (!band) return;
+    const old = band, t = ctx.currentTime; band = null;
+    old.g.gain.cancelScheduledValues(t); old.g.gain.setValueAtTime(old.g.gain.value, t); old.g.gain.linearRampToValueAtTime(0.0001, t + 1.6);
+    old.drones.forEach(o => o.stop(t + 1.7));
+    setTimeout(() => old.g.disconnect(), 2200);
+  }
+  function schedule() {
+    if (!band || ctx.state !== "running") return;
+    const b = band, m = b.m, eighth = 30 / m.bpm;
+    if (b.next < ctx.currentTime) b.next = ctx.currentTime + .05;
+    while (b.next < ctx.currentTime + .4) {
+      const s = b.step % 16, bar = Math.floor(b.step / 16), part = bar % 4, t = b.next;
+      if (m.drum[s] !== ".") drum(t, m.drum[s] === "x" ? .5 : .24, 92, b.g);
+      if (m.tick[s] !== ".") noise(t, .07, "highpass", 5200, .8, .07, b.g);
+      if (m.bass && m.bass[s] !== ".") voice("horn", hz(m.root - 12), t, eighth * 1.7, m.bass[s] === "x" ? .3 : .18, b.g);
+      /* Every fourth time round, the melody rests for two bars and only the drone and drums carry on. */
+      const note = b.song[part][s];
+      if (note !== null && !(Math.floor(bar / 8) % 4 === 3 && bar % 8 < 2)) {
+        const kind = m.answer && Math.floor(bar / 4) % 2 ? m.answer : m.lead, len = b.song[part][s + 1] === null ? eighth * 2.6 : eighth * 1.3;
+        voice(kind, hz(m.root + m.scale[note % m.scale.length] + 12 * Math.floor(note / m.scale.length)), t, kind === "pluck" ? 1.4 : len, .16, b.g);
+      }
+      b.next += eighth; b.step++;
+    }
+  }
+
+  /* Effects. Each takes the start time. */
+  const FX = {
+    click: t => noise(t, .04, "bandpass", 2400, 2, .25, sfxBus, .002, 0, 0),
+    whoosh: t => noise(t, .7, "bandpass", 300, 1.2, .3, sfxBus, .3, 1700),
+    horn: t => [[0, -5, .5], [.42, -5, .25], [.66, 2, 1.3]].forEach(([d, n, l]) => voice("brass", hz(n), t + d, l, .5, sfxBus)),
+    roll: t => { for (let i = 0; i < 12; i++) drum(t + i * .055, .12 + i * .03, 110, sfxBus); drum(t + .72, .8, 70, sfxBus); },
+    clash: t => [0, .19, .45].forEach((d, k) => {
+      noise(t + d, .12, "highpass", 3000, .7, .5 - k * .1, sfxBus);
+      [1, 1.47, 2.09, 2.93].forEach((r, i) => osc("square", (520 + k * 70) * r, t + d, .5, filter("highpass", 900, .5, env(t + d, .09 / (i + 1), .002, .45, sfxBus, .5))));
+    }),
+    coin: t => [0, .09].forEach((d, i) => [1976, 2637, 3951].forEach(f => osc("sine", f * (1 + i * .06), t + d, .6, env(t + d, .12, .002, .5, sfxBus, .4)))),
+    gold: t => [0, 4, 7, 12, 16, 19].forEach((n, i) => voice("bell", hz(n), t + i * .07, 1, .14, sfxBus)),
+    build: t => [0, .26, .52].forEach(d => { noise(t + d, .09, "bandpass", 1700, 4, .6, sfxBus); drum(t + d, .25, 170, sfxBus); }),
+    hooves: t => { for (let i = 0; i < 12; i++) noise(t + i * .13 + (i % 3) * .035, .06, "bandpass", 620 + (i % 3) * 180, 5, .55 - Math.abs(i - 6) * .05, sfxBus); },
+    march: t => { for (let i = 0; i < 8; i++) { noise(t + i * .27, .13, "lowpass", 700, .8, .4, sfxBus); noise(t + i * .27 + .05, .07, "highpass", 4200, 1, .08, sfxBus); } },
+    fire: t => { noise(t, 1.8, "lowpass", 900, .6, .28, sfxBus, .3); for (let i = 0; i < 26; i++) noise(t + Math.random() * 1.7, .02, "highpass", 2600, 1, .18 + Math.random() * .3, sfxBus, .001); },
+    water: t => { for (let i = 0; i < 14; i++) { const d = Math.random() * 1.1, o = osc("sine", 500 + Math.random() * 700, t + d, .12, env(t + d, .08, .01, .12, sfxBus, .5)); o.frequency.exponentialRampToValueAtTime(1500, t + d + .1); } noise(t, 1.3, "bandpass", 700, .8, .12, sfxBus, .3); },
+    scratch: t => [0, .17, .3, .52, .66].forEach(d => noise(t + d, .1, "bandpass", 3400, 3, .22, sfxBus, .02)),
+    bell: t => voice("bell", hz(-12), t, 3, .45, sfxBus),
+    drip: t => [0, .5].forEach((d, i) => { const o = osc("sine", 900 - i * 250, t + d, .2, env(t + d, .3, .004, .2, sfxBus, 1)); o.frequency.exponentialRampToValueAtTime(1700 - i * 400, t + d + .08); }),
+    chime: t => [7, 12].forEach((n, i) => pluck(hz(n), t + i * .12, .35, sfxBus)),
+    border: t => { drum(t, .7, 62, sfxBus); noise(t, 1.1, "lowpass", 160, .7, .45, sfxBus, .25); voice("bell", hz(-5), t + .25, 2, .14, sfxBus); },
+    right: t => [0, 4, 7, 12].forEach((n, i) => pluck(hz(n), t + i * .09, .6, sfxBus)),
+    near: t => [0, 7].forEach((n, i) => pluck(hz(n), t + i * .12, .5, sfxBus)),
+    wrong: t => [-9, -12].forEach((n, i) => voice("horn", hz(n), t + i * .22, .4, .4, sfxBus)),
+  };
+
+  const running = () => on && ctx && ctx.state === "running";
+  function play(name, delay = 0) { if (running() && prefs.sfx && FX[name]) FX[name](ctx.currentTime + .02 + delay); }
+  function setEra(id) {
+    if (!MOODS[id] || id === eraId) return;
+    eraId = id;
+    if (band) { stopBand(); startBand(); }
+  }
+  /* Must be called from a click or key press the first time: browsers do not allow sound before that. */
+  function setOn(v) {
+    if (v && !ctx && !init()) return false;
+    on = v;
+    if (!ctx) return on;
+    if (on) {
+      ctx.resume(); if (!band) startBand();
+      timer ||= setInterval(schedule, 120);
+    } else {
+      stopBand(); clearInterval(timer); timer = 0;
+      setTimeout(() => { if (!on) ctx.suspend(); }, 1900);
+    }
+    return on;
+  }
+  function set(key, v) {
+    prefs[key] = v;
+    if (ctx) (key === "music" ? musicBus : sfxBus).gain.setTargetAtTime(v ? (key === "music" ? .5 : .65) : 0, ctx.currentTime, .1);
+  }
+  document.addEventListener("visibilitychange", () => { if (ctx && on) document.hidden ? ctx.suspend() : ctx.resume(); });
+  return { play, setEra, setOn, set, get on() { return on; }, get state() { return ctx ? ctx.state : "none"; }, get era() { return eraId; } };
+})();
