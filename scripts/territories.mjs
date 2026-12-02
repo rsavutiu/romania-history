@@ -16,6 +16,29 @@ const river = (name, from, to) => ({ river: name.split("+"), from, to });
 const coast = (country, from, to) => ({ coast: country, from, to });
 const fort = (...names) => ({ forts: names });
 
+/* ---------- borders of Roman provinces from the Ancient World Mapping Center ---------- */
+/* Lines from the AWMC's maps of the provinces c. AD 200 and after Diocletian, based on the Barrington Atlas (ODbL);
+   see data/geo/awmc-borders.json. aw(set, line, from, to) is the piece of a line between the points nearest to "from"
+   and "to" (projected onto the line, so a piece can start between two of its points), in that direction. */
+const AW = JSON.parse(fs.readFileSync(path.join(root, "data", "geo", "awmc-borders.json"), "utf8"));
+function aw(set, id, from, to) {
+  const line = AW[set][id]; if (!line) throw new Error("no AWMC line " + set + " " + id);
+  const proj = p => { let best = null;
+    for (let i = 0; i < line.length - 1; i++) {
+      const [a, b] = [line[i], line[i + 1]], dx = b[0] - a[0], dy = b[1] - a[1], t = Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / (dx * dx + dy * dy || 1)));
+      const q = [a[0] + t * dx, a[1] + t * dy], d = km(q, p);
+      if (!best || d < best.d) best = { i, t, q, d };
+    }
+    if (best.d > 30) throw new Error(`AWMC ${set} ${id}: no point near ${p} (${best.d.toFixed(0)} km)`);
+    return best; };
+  const A = proj(from), B = proj(to), at = x => x.i + x.t;
+  const out = [A.q];
+  if (at(A) <= at(B)) { for (let i = A.i + 1; i <= B.i; i++) out.push(line[i]); }
+  else { for (let i = A.i; i > B.i; i--) out.push(line[i]); }
+  out.push(B.q);
+  return out.map(p => Object.assign([+p[0].toFixed(3), +p[1].toFixed(3)], { fixed: true }));
+}
+
 /* ---------- mountain crests and smooth curves ---------- */
 /* Heights on a longitude/latitude grid, written by scripts/prepare-relief.mjs. */
 const HG = JSON.parse(fs.readFileSync(path.join(root, "data", "geo", "heights.json"), "utf8"));
@@ -150,26 +173,32 @@ const CREST = ridge([22.65, 45.15], [23.0, 45.36], [23.6, 45.46], [24.1, 45.55],
 /* The Făgăraș ridge, from the Olt gorge eastwards. */
 const FAGARAS = ridge([24.3, 45.62], [24.9, 45.6]);
 /* Estimated line between the northern province and the one with Apulum, from the east to the west. */
-const NORTH_SPLIT = [[24.65, 46.42], [24.2, 46.45], [23.8, 46.44], [23.3, 46.35], [22.75, 46.15]];
+/* The outer frontier of Roman Dacia, from the Făgăraș east and round to the Meseș hills in the north-west, as the
+   Barrington Atlas draws it (AWMC, c. AD 200). J_E is where the line between the northern and southern provinces meets it. */
+const J_E = [26.06, 46.51];
+const FRONT_E = aw("ad200", 31, [24.78, 45.56], J_E), FRONT_N = aw("ad200", 31, J_E, [22.94, 46.6]);
+const FRONTIER = [...FRONT_E, ...FRONT_N.slice(1)];
+/* Estimated line between the northern province and the one with Apulum, from the east to the west. */
+const NORTH_SPLIT = [J_E, [25.3, 46.45], [24.65, 46.42], [24.2, 46.45], [23.8, 46.44], [23.3, 46.35], [22.75, 46.15]];
 const OLT_DOWN = river("Olt", [24.3, 45.62], [24.85, 43.75]);
 
 add("dacia-trajan", "roman", 107, 117, "DACIA", "Roman province of Dacia under Trajan (106 – 117)", [23.6, 46.1], "rome-dacia",
   "Banat and Transylvania. English Wikipedia puts Oltenia, Muntenia and southern Moldavia in Moesia Inferior at this stage and says most of the Banat was given up in 118; other historians draw both differently. The western edge here, out towards the Tisza, is the weakest part.",
-  [river(D, [21.35, 44.85], [22.4, 44.72]), ...CREST, ...FAGARAS, fort("Cumidava"), fort(...ARC_EAST.slice().reverse()), fort(...ARC_NORTH.slice().reverse()),
+  [river(D, [21.35, 44.85], [22.4, 44.72]), ...CREST, ...FAGARAS, ...FRONTIER,
    ...WEST_N.slice().reverse(), [22.35, 45.95], [21.8, 46.17], [21.1, 46.2], [20.45, 46.15], [20.35, 45.65], [20.75, 45.2]]);
 add("moesia-north", "roman", 107, 117, "MOESIA INFERIOR (north bank)", "Lands north of the Danube attached to Moesia Inferior (106 – 118)", [25.6, 44.5], "rome-moesia",
   "Oltenia, the Muntenian plain and southern Moldavia, as English Wikipedia describes them; given up or reorganised under Hadrian. The northern edge follows the Carpathian foothills and reaches the fort at Poiana (Piroboridava); it is an estimate.",
-  [river(D, [22.4, 44.72], [28.0, 45.32]), river("Siret", [27.95, 45.45], [27.35, 45.95]), fort("Piroboridava"), [26.75, 45.8], fort("Angustia"), fort("Cumidava"), ...FAGARAS.slice().reverse(), ...CREST.slice().reverse()]);
+  [river(D, [22.4, 44.72], [28.0, 45.32]), river("Siret", [27.95, 45.45], [27.35, 45.95]), fort("Piroboridava"), [26.75, 45.8], ...aw("ad200", 31, [26.12, 45.9], [24.78, 45.56]), ...FAGARAS.slice().reverse(), ...CREST.slice().reverse()]);
 add("dacia-superior", "roman", 118, 123, "DACIA SUPERIOR", "Dacia Superior (c. 118 – c. 123)", [23.6, 46.4], "rome-dacia",
-  "Trajan's province, renamed and cut back: most of the Banat was given up. Drawn through the surveyed frontier forts; the western and southern edges are estimates.",
-  [...WEST_S, ...WEST_N, fort(...ARC_NORTH), fort(...ARC_EAST), fort("Cumidava"), ...FAGARAS.slice().reverse(), ...CREST.slice().reverse()]);
+  "Trajan's province, renamed and cut back: most of the Banat was given up. The northern and eastern frontier follows the Barrington Atlas line (via the Ancient World Mapping Center); the western and southern edges are estimates.",
+  [...WEST_S, ...WEST_N, ...FRONTIER.slice().reverse(), ...FAGARAS.slice().reverse(), ...CREST.slice().reverse()]);
 add("dacia-inferior", "roman", 118, 157, "DACIA INFERIOR", "Dacia Inferior (c. 118 – c. 158)", [23.65, 44.45], "rome-dacia",
   "Made from what Rome kept of the Moesian lands north of the Danube; drawn as Oltenia, with the Olt as its eastern edge (the Limes Alutanus). How far it reached beyond is not settled.",
   [fort("Praetorium (of Mehadia)"), ...CREST, [24.3, 45.62], OLT_DOWN, river(D, [24.85, 43.72], [22.4, 44.72])]);
 add("dacia-porolissensis", "roman", 124, 271, "DACIA POROLISSENSIS", "Dacia Porolissensis, the northern province (c. 123 – 271)", [23.75, 46.9], "rome-dacia",
-  "Created by 123 from the north of Dacia Superior. The northern frontier follows its forts; the southern line, towards the province of Apulum, is only an estimate. From about 166 the three Dacian provinces shared one senior governor (the Three Dacias).",
-  [fort(...ARC_NORTH), ...NORTH_SPLIT, [22.8, 46.6]]);
-const UPPER_RING = [...WEST_S, WEST_N[0], ...NORTH_SPLIT.slice(0, -1).reverse(), fort(...ARC_EAST), fort("Cumidava"), ...FAGARAS.slice().reverse(), ...CREST.slice().reverse()];
+  "Created by 123 from the north of Dacia Superior. The northern frontier follows the Barrington Atlas line (via the Ancient World Mapping Center); the southern line, towards the province of Apulum, is only an estimate. From about 166 the three Dacian provinces shared one senior governor (the Three Dacias).",
+  [...FRONT_N, [22.8, 46.6], ...WEST_N.slice().reverse(), ...NORTH_SPLIT.slice(0, -1).reverse()]);
+const UPPER_RING = [...WEST_S, WEST_N[0], ...NORTH_SPLIT.slice(1, -1).reverse(), ...FRONT_E.slice().reverse(), ...FAGARAS.slice().reverse(), ...CREST.slice().reverse()];
 add("dacia-superior-late", "roman", 124, 157, "DACIA SUPERIOR", "Dacia Superior (c. 123 – c. 158)", [23.5, 45.9], "rome-dacia",
   "What was left of Dacia Superior once the northern province was split off. The line between the two is an estimate.", UPPER_RING);
 add("dacia-apulensis", "roman", 158, 271, "DACIA APULENSIS", "Dacia Apulensis, around Apulum (c. 158 – 271)", [23.5, 45.9], "rome-dacia",
@@ -183,7 +212,7 @@ add("dacia-malvensis-severan", "roman", 200, 245, "DACIA MALVENSIS", "Dacia Malv
 add("dacia-malvensis-late", "roman", 246, 271, "DACIA MALVENSIS", "Dacia Malvensis after the strip east of the Olt was lost (c. 246 – 271)", [23.65, 44.45], "rome-dacia",
   "The Limes Transalutanus was probably given up under Philip the Arab, after Carpic attacks; the Romanian article says Roman troops later returned along part of it. Literary sources say Dacia was already lost under Gallienus (253 – 268), while the army and administration are usually withdrawn in 271 – 275.",
   [fort("Praetorium (of Mehadia)"), ...CREST, [24.3, 45.62], OLT_DOWN, river(D, [24.85, 43.72], [22.4, 44.72])]);
-add("aureliana", "roman", 271, 285, "DACIA AURELIANA", "Dacia Aureliana, the new Dacia south of the Danube (271/275 – c. 285)", [23.1, 43.45], "rome-late",
+add("aureliana", "roman", 271, 292, "DACIA AURELIANA", "Dacia Aureliana, the new Dacia south of the Danube (271/275 – c. 285)", [23.1, 43.45], "rome-late",
   "Aurelian's replacement province, with its capital at Serdica. It ran along the Danube from about Orșova to the mouth of the Iskăr and south towards Scupi and Pautalia; the inland edges are estimates. Later split into Dacia Ripensis and Dacia Mediterranea.",
   [river(D, [22.45, 44.72], [24.46, 43.74]), [24.2, 43.2], [23.75, 42.55], [22.75, 42.15], [21.45, 41.98], [21.3, 42.5], [21.8, 43.4], [22.05, 44.2]]);
 add("constantine", "roman", 328, 367, "ROMAN FOOTHOLD?", "Constantine's foothold north of the Danube (328 – c. 367); its extent is not known", [24.1, 44.1], "rome-late",
@@ -197,60 +226,120 @@ add("rome-102", "roman", 102, 106, "HELD BY ROME", "Land held by Rome under the 
   "The peace of 102 left Rome the eastern Banat, Oltenia, the Hațeg basin and part of the Muntenian plain, with forts as far as Buridava and Piroboridava. Only those names are sourced; the line joining them is an estimate. A garrison also stayed near Sarmizegetusa Regia, not shown as territory.",
   [river(D, [21.35, 44.85], [28.0, 45.32]), river("Siret", [27.95, 45.45], [27.35, 45.95]), fort("Piroboridava"), ...HELD_102.slice().reverse(), [21.55, 45.0]]);
 
-/* The Haemus (Balkan Mountains), west to east: the limit between Moesia and Thrace from the end of the 2nd century AD,
-   and the Odrysian kingdom's northern edge. */
+/* ----- Provinces south of the Danube and in Pannonia. The inland borders are the Barrington Atlas lines as the
+   Ancient World Mapping Center publishes them (c. AD 200, and after Diocletian); along the Danube and the coast the
+   outlines follow this map's own river and coastline. Pieces shared by neighbours are named once. ----- */
 const HAEMUS = ridge([23.6, 42.95], [24.6, 42.75], [25.6, 42.78], [26.6, 42.8], [27.45, 42.85]);
-/* Thracia's first northern line, north of the Haemus, with Nicopolis ad Istrum and Marcianopolis inside Thracia (west to east). */
-const THRACE_N = [[23.55, 43.15], [24.3, 43.25], [25.6, 43.45], [26.6, 43.42], [27.6, 43.45], [27.85, 43.35], [28.0, 43.05]];
-/* Moesia Superior's southern edge, east to west, which Macedonia shares. */
-const MOESIA_S = [[23.3, 43.2], [22.6, 42.5], [21.4, 42.1], [20.5, 42.6]];
-/* The line between the two Pannonias after 103, north to south (estimated). */
-const PANN_SPLIT = [[18.2, 47.75], [17.75, 47.0], [17.45, 46.2], [17.3, 45.2]];
-add("moesia-early", "roman", 46, 85, "MOESIA", "Roman province of Moesia, before Domitian divided it (46 – c. 86)", [24.3, 43.75], "rome-moesia",
-  "One province along the lower Danube until Domitian split it into an Upper and a Lower Moesia during the Dacian war of the 80s. The Danube and the coast are its edges here; the southern edge is Thracia's first northern line, which ran north of the Haemus; the western limit is approximate, and the date from which it held all of the Dobruja is simplified.",
+/* c. AD 200: Moesia Superior's border with Thracia and Moesia Inferior (south to north), Thracia's with Moesia Inferior
+   (west to east), Macedonia's northern border (west to east), Dalmatia's eastern border (north to south), the Pannonian
+   division (north to south), and the line between Dalmatia and Pannonia south of the Sava (west to east). */
+const MS_E = aw("ad200", 80, [22.08, 42.07], [23.45, 43.83]);
+const TH_N = aw("ad200", 14, [23.14, 43.3], [27.58, 42.57]);
+const MAC_N = aw("ad200", 79, [19.95, 42.0], [24.57, 40.95]);
+const DAL_E = aw("ad200", 78, [20.31, 44.7], [19.59, 41.64]);
+const PANN = aw("ad200", 77, [17.94, 47.75], [17.7, 44.66]);
+const SAVA_S = aw("ad200", 41, [14.33, 45.46], [20.45, 44.82]);
+/* Thracia's first northern line, north of the Haemus, with Nicopolis ad Istrum and Marcianopolis inside Thracia
+   (an estimate; no AWMC line for it), from Moesia Superior's border to the coast. */
+const THRACE_N = [[23.31, 43.55], [24.3, 43.5], [25.6, 43.5], [26.6, 43.45], [27.6, 43.45], [27.85, 43.35], [28.0, 43.05]];
+const MS_E_LOW = aw("ad200", 80, [22.08, 42.07], [23.31, 43.55]), MS_E_HIGH = aw("ad200", 80, [23.31, 43.55], [23.45, 43.83]);
+const MAC_W = aw("ad200", 79, [19.95, 42.0], [22.17, 42.06]), MAC_E = aw("ad200", 79, [22.17, 42.06], [24.57, 40.95]);
+const DAL_EN = aw("ad200", 78, [20.31, 44.7], [19.97, 42.02]), DAL_ES = aw("ad200", 78, [19.97, 42.02], [19.59, 41.64]);
+const MOESIA_S = [...MAC_W.slice().reverse(), ...DAL_EN.slice().reverse()];
+const AWMC_NOTE = " Inland borders after the Barrington Atlas, as published by the Ancient World Mapping Center (ODbL); along the Danube and the coast the outline follows this map's river and coastline.";
+add("moesia-early", "roman", 46, 85, "MOESIA", "Roman province of Moesia, before Domitian divided it (46 – c. 86)", [24.3, 43.85], "rome-moesia",
+  "One province along the lower Danube until Domitian split it into an Upper and a Lower Moesia during the Dacian war of the 80s. Its border with Thracia first ran north of the Haemus, with Nicopolis ad Istrum and Marcianopolis on the Thracian side; that part is an estimate. The date from which it held all of the Dobruja is simplified." + AWMC_NOTE,
   [river(D, [20.45, 44.83], [28.2, 45.4]), river(D + "+Bratul Sfintu Gheorghe", [28.2, 45.4], [29.6, 44.9]), coast("Romania", [29.6, 44.85], [28.58, 43.74]), coast("Bulgaria", [28.58, 43.74], [28.0, 43.05]),
-   ...THRACE_N.slice().reverse(), ...MOESIA_S.slice(1), [19.6, 43.9], [19.4, 44.9]]);
-add("moesia", "roman", 86, 199, "MOESIA INFERIOR", "Roman province of Moesia Inferior (86 – late 2nd c.)", [26.1, 43.85], "rome-moesia",
-  "North and east: the Danube and the coast. To the south it met Thracia on a line north of the Haemus, with Nicopolis ad Istrum and Marcianopolis on the Thracian side; that line is drawn through estimated points. The western limit is approximate.",
-  [river(D, [23.5, 43.83], [28.2, 45.4]), river(D + "+Bratul Sfintu Gheorghe", [28.2, 45.4], [29.6, 44.9]), coast("Romania", [29.6, 44.85], [28.58, 43.74]), coast("Bulgaria", [28.58, 43.74], [28.0, 43.05]),
-   ...THRACE_N.slice().reverse()]);
-add("moesia-haemus", "roman", 200, 290, "MOESIA INFERIOR", "Roman province of Moesia Inferior, reaching the Haemus (late 2nd c. – c. 290)", [26.1, 43.6], "rome-moesia",
-  "By the end of the 2nd century the border with Thracia had moved south to the Haemus (the Balkan Mountains), so Nicopolis ad Istrum and Marcianopolis now lay in Moesia. The ruler shows the change from AD 200; the sources say only 'by the end of the 2nd century'.",
-  [river(D, [23.5, 43.83], [28.2, 45.4]), river(D + "+Bratul Sfintu Gheorghe", [28.2, 45.4], [29.6, 44.9]), coast("Romania", [29.6, 44.85], [28.58, 43.74]), coast("Bulgaria", [28.58, 43.74], [27.9, 42.72]),
-   ...HAEMUS.slice().reverse(), [23.55, 43.15]]);
-add("moesia-sup", "roman", 86, 271, "MOESIA SUPERIOR", "Roman province of Moesia Superior", [21.6, 43.7], "rome-moesia",
-  "North: the Danube. The other limits are approximate.",
-  [river(D, [20.45, 44.83], [23.5, 43.83]), ...MOESIA_S, [19.6, 43.9], [19.4, 44.9]]);
-add("pannonia", "roman", 46, 102, "PANNONIA", "Roman Pannonia (before 103)", [18.7, 46.2], "rome-moesia",
-  "East: the Danube. The other limits run off the map and are approximate. Pannonia and Dalmatia were made out of Illyricum; when that happened is not clear.",
-  [river(D, [19.05, 47.5], [20.4, 44.83]), river("Sava", [20.4, 44.8], [16.5, 45.4]), [16.2, 46.8], [16.9, 47.7], [18.2, 47.75]]);
-add("pannonia-inf", "roman", 103, 400, "PANNONIA INFERIOR", "Pannonia Inferior, Lower Pannonia (from 103)", [18.85, 46.2], "rome-moesia",
-  "Trajan divided Pannonia in 103. The lower province, with its capital at Aquincum (Budapest) and Sirmium as its great city, bordered the Iazyges across the Danube. The line with Pannonia Superior is an estimate. Under the Tetrarchs it was split again, into Valeria and Pannonia Secunda.",
-  [river(D, [19.05, 47.5], [20.4, 44.83]), river("Sava", [20.4, 44.8], [17.3, 45.15]), ...PANN_SPLIT.slice().reverse()]);
-add("pannonia-sup", "roman", 103, 400, "PANNONIA SUPERIOR", "Pannonia Superior, Upper Pannonia (from 103)", [16.9, 46.6], "rome-moesia",
-  "The western half of Pannonia after Trajan's division of 103; most of it lies off this map. Its limits are approximate.",
-  [...PANN_SPLIT, river("Sava", [17.3, 45.15], [16.5, 45.4]), [16.2, 46.8], [16.9, 47.7]]);
-add("dalmatia", "roman", 10, 400, "DALMATIA", "Roman province of Dalmatia (1st c. – 5th c.)", [18.4, 44.05], "rome-balkans",
-  "The southern part of the old province of Illyricum, from the Adriatic coast over the Dinaric mountains towards the Sava and the Drina; it covered much of today's Croatia, Bosnia and Herzegovina, Montenegro and western Serbia. Illyricum was split into Dalmatia and Pannonia after the great revolt of AD 6 – 9, but the exact date is not clear; the ruler uses AD 10. The northern edge is drawn along the Sava, which in fact belonged to Pannonia, and the eastern edge against Moesia Superior is approximate.",
-  [river("Sava", [19.45, 44.95], [16.5, 45.4]), [15.2, 45.4], [15.0, 44.5], [16.5, 43.3], [18.5, 42.3], [19.4, 41.9], [20.5, 42.6], [19.6, 43.9]]);
-add("macedonia-rep", "roman", -146, 45, "MACEDONIA", "Roman province of Macedonia (146 BC – AD 45)", [22.4, 41.6], "rome-balkans",
-  "Made a province after the Fourth Macedonian War, in 146 BC. Notionally its northern border ran from Lissus on the Adriatic east to the Hebrus, the border with Thrace, but these borders were only loosely defined. Most of it lies south of this map.",
-  [[19.5, 42.0], [20.6, 42.25], [21.6, 42.3], [22.6, 42.4], [23.4, 42.2], [24.4, 41.9], [25.6, 41.75], [26.3, 41.7], [26.3, 40.5], [19.5, 40.5]]);
-add("macedonia", "roman", 46, 400, "MACEDONIA", "Roman province of Macedonia (from AD 46)", [22.3, 41.5], "rome-balkans",
-  "After AD 46 its north-eastern part went to the new province of Thracia. Its northern edge here is Moesia Superior's approximate southern one; most of the province lies south of this map.",
-  [...MOESIA_S.slice(1), [19.5, 42.0], [19.5, 40.5], [24.0, 40.5], [24.0, 41.3], [23.05, 42.0]]);
+   ...THRACE_N.slice().reverse(), ...MS_E_LOW.slice().reverse(), ...MOESIA_S]);
+add("moesia", "roman", 86, 199, "MOESIA INFERIOR", "Roman province of Moesia Inferior (86 – late 2nd c.)", [26.1, 43.95], "rome-moesia",
+  "North and east: the Danube and the coast. To the south it met Thracia on a line north of the Haemus, with Nicopolis ad Istrum and Marcianopolis on the Thracian side; that line is an estimate." + AWMC_NOTE,
+  [river(D, [23.45, 43.83], [28.2, 45.4]), river(D + "+Bratul Sfintu Gheorghe", [28.2, 45.4], [29.6, 44.9]), coast("Romania", [29.6, 44.85], [28.58, 43.74]), coast("Bulgaria", [28.58, 43.74], [28.0, 43.05]),
+   ...THRACE_N.slice().reverse(), ...MS_E_HIGH]);
+add("moesia-haemus", "roman", 200, 292, "MOESIA INFERIOR", "Roman province of Moesia Inferior, reaching the Haemus (late 2nd c. – Diocletian)", [26.1, 43.75], "rome-moesia",
+  "By the end of the 2nd century the border with Thracia had moved south to the Haemus (the Balkan Mountains), so Nicopolis ad Istrum and Marcianopolis now lay in Moesia. The ruler shows the change from AD 200; the sources say only 'by the end of the 2nd century'." + AWMC_NOTE,
+  [river(D, [23.45, 43.83], [28.2, 45.4]), river(D + "+Bratul Sfintu Gheorghe", [28.2, 45.4], [29.6, 44.9]), coast("Romania", [29.6, 44.85], [28.58, 43.74]), coast("Bulgaria", [28.58, 43.74], [27.58, 42.57]),
+   ...TH_N.slice().reverse(), ...aw("ad200", 80, [23.14, 43.3], [23.45, 43.83])]);
+add("moesia-sup", "roman", 86, 270, "MOESIA SUPERIOR", "Roman province of Moesia Superior (86 – c. 270)", [21.6, 43.6], "rome-moesia",
+  "North: the Danube. Its southern part was given to the new Dacia of Aurelian." + AWMC_NOTE,
+  [river(D, [20.45, 44.83], [23.45, 43.83]), ...MS_E.slice().reverse(), ...MOESIA_S]);
 add("thracia", "roman", 46, 199, "THRACIA", "Roman province of Thracia (AD 46 – late 2nd c.)", [25.3, 42.45], "rome-balkans",
-  "Claudius annexed the Thracian client kingdom in AD 46. The new province took in the old Odrysian lands and the north-east of Macedonia; its capital was Perinthus. At first its northern border ran north of the Haemus, with Nicopolis ad Istrum and Marcianopolis inside Thracia; that line is drawn through estimated points. The southern half lies off this map.",
-  [...THRACE_N, coast("Bulgaria", [28.0, 43.05], [27.95, 42.0]), [28.3, 41.2], [24.0, 41.2], [24.0, 41.3], [23.05, 42.0], [23.35, 42.6]]);
-add("thracia-haemus", "roman", 200, 290, "THRACIA", "Roman province of Thracia, south of the Haemus (late 2nd c. – c. 290)", [25.3, 42.3], "rome-balkans",
-  "By the end of the 2nd century the border with Moesia Inferior had moved south to the Haemus. Diocletian later split Thrace into several small provinces.",
-  [...HAEMUS, [27.9, 42.72], coast("Bulgaria", [27.9, 42.72], [27.95, 42.0]), [28.3, 41.2], [24.0, 41.2], [24.0, 41.3], [23.05, 42.0], [23.35, 42.6]]);
-add("rome-south", "roman", 271, 602, "ROMAN EMPIRE", "Roman, later East Roman, lands south of the Danube", [24.7, 43.15], "rome-late",
-  "North: the Danube frontier. The southern edge is only a frame for the map.",
-  [river(D, [19.9, 45.2], [27.27, 44.12]), [27.95, 43.95], coast("Bulgaria", [28.58, 43.74], [27.7, 42.45]), [26.0, 42.2], [22.5, 42.1], [20.3, 43.0], [19.4, 44.8]]);
-add("scythia", "roman", 290, 602, "SCYTHIA MINOR", "Scythia Minor, late Roman province (c. 290 – 7th c.)", [28.45, 44.55], "rome-late",
-  "The Danube and the sea enclose it; the southern limit is approximate.",
-  [river(D, [27.27, 44.12], [28.2, 45.4]), river(D + "+Bratul Sfintu Gheorghe", [28.2, 45.4], [29.6, 44.9]), coast("Romania", [29.6, 44.85], [28.58, 43.74]), [27.95, 43.95]]);
+  "Claudius annexed the Thracian client kingdom in AD 46. The new province took in the old Odrysian lands and the north-east of Macedonia; its capital was Perinthus. At first its northern border ran north of the Haemus, with Nicopolis ad Istrum and Marcianopolis inside Thracia; that line is an estimate. The southern half lies off this map." + AWMC_NOTE,
+  [...THRACE_N, coast("Bulgaria", [28.0, 43.05], [27.98, 42.0]), [28.3, 41.2], [26.0, 40.6], [24.6, 40.6], ...MAC_E.slice().reverse(), ...MS_E_LOW]);
+add("thracia-haemus", "roman", 200, 292, "THRACIA", "Roman province of Thracia, south of the Haemus (late 2nd c. – Diocletian)", [25.3, 42.3], "rome-balkans",
+  "By the end of the 2nd century the border with Moesia Inferior had moved south to the Haemus. Diocletian later split Thrace into several small provinces." + AWMC_NOTE,
+  [...TH_N, coast("Bulgaria", [27.58, 42.57], [27.98, 42.0]), [28.3, 41.2], [26.0, 40.6], [24.6, 40.6], ...MAC_E.slice().reverse(), ...aw("ad200", 80, [22.08, 42.07], [23.14, 43.3])]);
+add("macedonia-rep", "roman", -146, 45, "MACEDONIA", "Roman province of Macedonia (146 BC – AD 45)", [22.4, 41.6], "rome-balkans",
+  "Made a province after the Fourth Macedonian War, in 146 BC. Notionally its northern border ran from Lissus on the Adriatic east to the Hebrus, the border with Thrace, but these borders were only loosely defined; this outline is an estimate. Most of it lies south of this map.",
+  [[19.5, 42.0], [20.6, 42.25], [21.6, 42.3], [22.6, 42.4], [23.4, 42.2], [24.4, 41.9], [25.6, 41.75], [26.3, 41.7], [26.3, 40.5], [19.5, 40.5]]);
+add("macedonia", "roman", 46, 292, "MACEDONIA", "Roman province of Macedonia (AD 46 – Diocletian)", [22.0, 41.55], "rome-balkans",
+  "After AD 46 its north-eastern part went to the new province of Thracia. Most of the province lies south of this map." + AWMC_NOTE,
+  [...MAC_N, [24.6, 40.0], [19.5, 40.0], ...DAL_ES.filter(p => p[1] < 41.95).reverse()]);
+add("dalmatia", "roman", 10, 292, "DALMATIA", "Roman province of Dalmatia (1st c. – Diocletian)", [18.3, 44.05], "rome-balkans",
+  "The southern part of the old province of Illyricum, from the Adriatic coast over the Dinaric mountains towards the Sava and the Drina; it covered much of today's Croatia, Bosnia and Herzegovina, Montenegro and western Serbia. Illyricum was split into Dalmatia and Pannonia after the great revolt of AD 6 – 9, but the exact date is not clear; the ruler uses AD 10. The western part lies off this map." + AWMC_NOTE,
+  [...SAVA_S, ...DAL_E, [19.4, 41.5], [17.0, 42.4], [15.4, 43.6], [14.2, 45.0]]);
+add("pannonia", "roman", 46, 102, "PANNONIA", "Roman Pannonia (before 103)", [18.7, 46.2], "rome-moesia",
+  "East: the Danube. Pannonia and Dalmatia were made out of Illyricum; when that happened is not clear. The western part lies off this map." + AWMC_NOTE,
+  [river(D, [17.94, 47.76], [20.4, 44.83]), ...SAVA_S.slice().reverse(), [14.2, 45.6], [14.4, 47.0], [16.0, 48.15], [17.2, 48.05]]);
+add("pannonia-inf", "roman", 103, 292, "PANNONIA INFERIOR", "Pannonia Inferior, Lower Pannonia (103 – Diocletian)", [18.85, 46.2], "rome-moesia",
+  "Trajan divided Pannonia in 103. The lower province, with its capital at Aquincum (Budapest) and Sirmium as its great city, bordered the Iazyges across the Danube. Under the Tetrarchs it was split again, into Valeria and Pannonia Secunda." + AWMC_NOTE,
+  [river(D, [17.94, 47.76], [20.4, 44.83]), ...aw("ad200", 41, [20.45, 44.82], [17.7, 44.66]), ...PANN.slice().reverse()]);
+add("pannonia-sup", "roman", 103, 292, "PANNONIA SUPERIOR", "Pannonia Superior, Upper Pannonia (103 – Diocletian)", [16.9, 46.6], "rome-moesia",
+  "The western half of Pannonia after Trajan's division of 103; most of it lies off this map." + AWMC_NOTE,
+  [...PANN, ...aw("ad200", 41, [17.7, 44.66], [14.33, 45.46]), [14.2, 45.6], [14.4, 47.0], [16.0, 48.15], [17.2, 48.05]]);
+
+/* ----- After Diocletian (from about 293): the smaller provinces of the Balkans and Pannonia. ----- */
+/* Junctions on the Danube and the coast where the AWMC lines meet them. */
+const L = (id, a, b) => aw("late", id, a, b);
+const LATE_NOTE = " Borders after the Ancient World Mapping Center's map of the provinces after Diocletian, based on the Barrington Atlas (ODbL); along the Danube and the coast the outline follows this map's river and coastline. They are drawn unchanged until 602, which simplifies three centuries of changes.";
+const late = (id, short, name, label, who, basis, ring) => add(id, "roman", 293, 602, short, name, label, who, basis + LATE_NOTE, ring);
+late("scythia", "SCYTHIA", "Scythia Minor, late Roman province (c. 293 – 7th c.)", [28.45, 44.55], "rome-late",
+  "Made a separate province by Diocletian, between the lower Danube and the Black Sea, in today's Dobruja; it was detached from Moesia Inferior.",
+  [river(D, [27.56, 44.19], [28.2, 45.4]), river(D + "+Bratul Sfintu Gheorghe", [28.2, 45.4], [29.6, 44.9]), coast("Romania", [29.6, 44.85], [28.58, 43.74]), coast("Bulgaria", [28.58, 43.74], [28.21, 43.39]), ...L(76, [28.21, 43.39], [27.56, 44.19])]);
+late("moesia-2", "MOESIA II", "Moesia Secunda (c. 293 – 7th c.)", [26.0, 43.55], "rome-late",
+  "The eastern part of the old Moesia Inferior, between the Danube and the Haemus.",
+  [river(D, [24.34, 43.7], [27.56, 44.19]), ...L(76, [27.56, 44.19], [28.21, 43.39]), coast("Bulgaria", [28.21, 43.39], [27.82, 42.69]), ...L(77, [27.82, 42.69], [24.11, 43.08]), ...L(78, [24.11, 43.08], [24.34, 43.7])]);
+late("dacia-rip", "DACIA RIPENSIS", "Dacia Ripensis, 'Dacia on the river bank' (after Diocletian)", [23.2, 43.85], "rome-late",
+  "One of the two provinces made from Aurelian's Dacia: the strip along the Danube, with its capital at Ratiaria.",
+  [river(D, [22.18, 44.48], [24.34, 43.7]), ...L(78, [24.34, 43.7], [24.11, 43.08]), ...L(88, [24.11, 43.08], [22.18, 44.48])]);
+late("dacia-med", "DACIA MEDITERRANEA", "Dacia Mediterranea, 'inland Dacia' (after Diocletian)", [22.9, 42.75], "rome-late",
+  "The inland half of Aurelian's Dacia, with its capital at Serdica (Sofia). When exactly it was made is uncertain.",
+  [...L(88, [22.22, 43.53], [24.11, 43.08]), ...L(78, [24.11, 43.08], [22.85, 41.77]), ...L(86, [22.85, 41.77], [22.18, 42.02]), ...L(89, [22.18, 42.02], [22.22, 43.53])]);
+late("moesia-1", "MOESIA I", "Moesia Prima (c. 293 – 7th c.)", [21.3, 44.0], "rome-late",
+  "The northern part of the old Moesia Superior, along the Danube from the Sava to the Iron Gates, with its capital at Viminacium.",
+  [river(D, [20.51, 44.83], [22.18, 44.48]), ...L(88, [22.18, 44.48], [22.22, 43.53]), ...L(89, [22.22, 43.53], [21.53, 42.99]), ...L(90, [21.53, 42.99], [20.51, 44.83])]);
+late("dardania", "DARDANIA", "Dardania (c. 293 – 7th c.)", [21.2, 42.55], "rome-late",
+  "Made from the south of Moesia Superior; its main centres were Scupi (Skopje), Naissus (Niš) and Ulpiana.",
+  [...L(90, [20.33, 43.11], [21.53, 42.99]), ...L(89, [21.53, 42.99], [22.18, 42.02]), ...L(86, [22.18, 42.02], [20.61, 41.92]), ...L(91, [20.61, 41.92], [20.33, 43.11])]);
+late("praevalitana", "PRAEVALITANA", "Praevalitana (c. 293 – 7th c.)", [19.7, 42.45], "rome-late",
+  "Cut from the south-east of Dalmatia; it took in parts of today's Montenegro, Albania and Kosovo, with its capital first at Doclea, later at Scodra.",
+  [...L(92, [18.71, 42.46], [20.33, 43.11]), ...L(91, [20.33, 43.11], [20.61, 41.92]), ...L(87, [20.61, 41.92], [19.56, 41.69]), [19.2, 41.9]]);
+late("dalmatia-late", "DALMATIA", "Dalmatia after Diocletian (c. 293 – 7th c.)", [18.3, 44.05], "rome-late",
+  "Dalmatia without its south-east, which became Praevalitana. The western part lies off this map.",
+  [...L(93, [14.33, 45.46], [20.45, 44.82]), ...L(90, [20.51, 44.83], [20.33, 43.11]), ...L(92, [20.33, 43.11], [18.71, 42.46]), [17.0, 42.4], [15.4, 43.6], [14.2, 45.0]]);
+late("thracia-late", "THRACIA", "Thracia, the province around Philippopolis (c. 293 – 7th c.)", [25.0, 42.4], "rome-late",
+  "Under Diocletian the old Thracia was divided into several small provinces; this one kept the name.",
+  [...L(77, [24.11, 43.08], [26.01, 42.95]), ...L(80, [26.01, 42.95], [25.91, 41.64]), ...L(81, [25.91, 41.64], [22.85, 41.77]), ...L(78, [22.85, 41.77], [24.11, 43.08])]);
+late("haemimontus", "HAEMIMONTUS", "Haemimontus (c. 293 – 7th c.)", [26.9, 42.2], "rome-late",
+  "The north-east of Thrace, south of the Haemus, with its capital at Adrianople (Edirne).",
+  [...L(77, [26.01, 42.95], [27.82, 42.69]), coast("Bulgaria", [27.82, 42.69], [27.98, 42.0]), ...L(79, [28.09, 42.05], [26.07, 40.61]), ...L(80, [26.27, 40.86], [26.01, 42.95])]);
+late("rhodope", "RHODOPE", "Rhodope (c. 293 – 7th c.)", [24.6, 41.35], "rome-late",
+  "The Aegean coast of Thrace and the Rhodope mountains behind it; mostly south of this map.",
+  [...L(81, [22.85, 41.77], [25.91, 41.64]), ...L(80, [25.91, 41.64], [26.27, 40.86]), [25.0, 40.6], ...L(78, [24.5, 40.91], [22.85, 41.77])]);
+late("europa", "EUROPA", "Europa, the Thracian province by the Bosporus (c. 293 – 7th c.)", [27.6, 41.45], "rome-late",
+  "The south-east tip of Thrace, from the Black Sea to the Sea of Marmara (today's European Turkey); its capital was first Arcadiopolis, then Perinthus. Mostly south of this map.",
+  [...L(79, [26.07, 40.61], [28.09, 42.05]), [28.4, 41.9], [29.1, 41.2], [27.0, 40.5]]);
+late("macedonia-late", "MACEDONIA", "Macedonia after Diocletian (c. 293 – 7th c.)", [21.8, 41.4], "rome-late",
+  "Macedonia without the lands that went to the new provinces around it; most of it lies south of this map.",
+  [...L(86, [20.61, 41.92], [22.85, 41.77]), ...L(78, [22.85, 41.77], [24.5, 40.91]), [24.6, 40.0], [20.2, 40.0], ...L(85, [20.42, 40.3], [20.61, 41.92])]);
+late("pannonia-2", "PANNONIA II", "Pannonia Secunda, around Sirmium (c. 293 – 5th c.)", [19.0, 45.2], "rome-late",
+  "The south of the old Pannonia Inferior, formed in 296 between the Drava, the Danube and the Sava, with Sirmium as its capital. Roman rule in Pannonia faded in the 5th century.",
+  [river(D, [18.92, 45.62], [20.45, 44.83]), ...L(93, [20.45, 44.82], [17.7, 44.66]), ...L(94, [17.7, 44.66], [17.94, 45.77]), ...L(95, [17.94, 45.77], [18.92, 45.62])]);
+late("valeria", "VALERIA", "Valeria, the northern part of Lower Pannonia (c. 293 – 5th c.)", [18.4, 46.8], "rome-late",
+  "The north of the old Pannonia Inferior, formed in 296, with its capital at Sopianae (Pécs). Roman rule in Pannonia faded in the 5th century.",
+  [river(D, [17.94, 47.76], [18.92, 45.62]), ...L(95, [18.92, 45.62], [17.94, 45.77]), ...L(94, [17.94, 45.77], [17.94, 47.75])]);
+late("savia", "SAVIA", "Savia, on the Sava (c. 293 – 5th c.)", [16.8, 45.5], "rome-late",
+  "The southern part of the old Pannonia Superior, along the Sava, formed in 295, with its capital at Siscia (Sisak); mostly west of this map.",
+  [...L(95, [15.68, 46.26], [17.94, 45.77]), ...L(94, [17.94, 45.77], [17.7, 44.66]), ...L(93, [17.7, 44.66], [14.33, 45.46]), [14.2, 46.2]]);
 
 /* Peoples */
 add("getae", "people", -650, -61, "GETAE", "Lands of the Getae (approximate)", [26.0, 44.35], "getae",
@@ -345,7 +434,7 @@ add("scordisci-great", "people", -149, -15, "SCORDISCI", "Scordisci at their hei
   [[18.3, 45.6], [19.2, 45.72], [19.9, 45.45], river(D, [20.05, 45.2], [24.45, 43.72]), [24.0, 43.2], [22.6, 42.5], [21.4, 42.1], [20.5, 42.6], [19.45, 43.7], [18.7, 44.45], [18.2, 44.75], [17.95, 45.2]]);
 add("dacii-liberi", "dacian", 107, 271, "FREE DACIANS", "'Free Dacians' outside the Roman province (107 – 271)", [25.75, 46.85], "dacians",
   "Dacians outside the province, called 'neighbouring Dacians' by Dio Cassius, raided it between about 120 and 272. They were most likely concentrated in the valleys and foothills of the Eastern Carpathians, between the Roman frontier in Transylvania and the Siret, where no Sarmatian rule is reported. How Romanised or how hostile to Rome they were is debated.",
-  [fort(...ARC_EAST), [26.2, 45.85], river("Siret", [26.95, 46.1], [26.2, 47.75]), [25.3, 47.85], [24.95, 47.35]]);
+  [...aw("ad200", 31, [25.68, 47.16], [26.12, 45.9]), [26.25, 45.85], river("Siret", [26.95, 46.1], [26.2, 47.75]), [25.3, 47.85]]);
 add("dacians-siret", "dacian", -43, 139, "DACIANS", "Dacians between the Siret and the Prut (after Burebista – c. 140)", [27.3, 46.95], "dacians",
   "Ptolemy names Dacian towns along the Siret, such as Zargidava, Tamasidava and Piroboridava, and Dacian hill forts stood between the Siret and the Prut, at Cotnari, Stâncești and Poiana cu Cetate. Who ruled them after Burebista is not known, and the kingdoms of Decebalus' time are usually drawn only to the Siret, so this land is shown on its own. The Prut as the eastern limit, against the Bastarnae, is an estimate. From about 140 Ptolemy puts the Carpi here.",
   [river("Siret", [26.2, 47.75], [28.0, 45.45]), river("Prut", [28.2, 45.5], [26.9, 48.1]), [26.35, 48.0]]);
