@@ -37,6 +37,7 @@ const placeImages = db.prepare("SELECT * FROM place_images ORDER BY place, sort"
 for (const v of events) if (!v.wider && !images.some(i => i.event_id === v.id)) console.warn(`warning: no image for event ${v.id} "${v.title}"`);
 
 const ro = countries.find(f => f.id === "642");
+const MAJOR = /^(Tisa|Mures|Olt|Siret|Prut|Dniester|Sava|Drau|Morava|Dnipro|Southern Bug|Jiu|Argeș|Ialomi[tț]a|Someș|Crisul|Timiş|Iskar|Levi Iskar|Yantra|Vistula)/;
 
 // Roads north of the Danube are shown only while Rome holds Dacia; the rest for as long as it holds the river.
 // The ring follows the Danube roughly (from the Hungarian bend to the delta) and closes far to the north.
@@ -67,23 +68,30 @@ const march = {};
 for (const f of fs.existsSync(marchDir) ? fs.readdirSync(marchDir) : []) {
   const m = /^(.+)-(east|west)\.png$/.exec(f); if (!m) continue;
   const png = fs.readFileSync(path.join(marchDir, f));
-  (march[m[1]] ||= { frames: png.readUInt32BE(16) / 64 })[m[2]] = "data:image/png;base64," + png.toString("base64");
+  (march[m[1]] ||= { size: png.readUInt32BE(20), frames: png.readUInt32BE(16) / png.readUInt32BE(20) })[m[2]] = "data:image/png;base64," + png.toString("base64");
 }
+// Pixel art of Dacian nobles and warriors for the Dacians' panel (data/dacians/<name>.png), and the Roman standard shown on provinces.
+const png64 = f => "data:image/png;base64," + fs.readFileSync(f).toString("base64");
+const dacianDir = path.join(root, "data", "dacians");
+const dacianArt = Object.fromEntries((fs.existsSync(dacianDir) ? fs.readdirSync(dacianDir) : []).filter(f => f.endsWith(".png")).map(f => [f.slice(0, -4), png64(path.join(dacianDir, f))]));
+const standard = fs.existsSync(path.join(root, "data", "standard.png")) ? png64(path.join(root, "data", "standard.png")) : null;
 // Kilometres in one map unit, measured along the 46th parallel, for the distances in the story's map questions.
 const kmPerUnit = 4 * 111.32 * Math.cos(46 * Math.PI / 180) / Math.hypot(...proj([27, 46]).map((v, k) => v - proj([23, 46])[k]));
 const data = {
-  W, H, icons, march, kmPerUnit,
+  W, H, icons, march, kmPerUnit, dacianArt, standard,
   // Shaded relief made by scripts/prepare-relief.mjs, and the names of mountains, plains, rivers and passes.
   relief: (() => {
     const meta = read("data/geo/relief.json"), jpg = f => "data:image/jpeg;base64," + fs.readFileSync(path.join(root, "data", "geo", f)).toString("base64");
     const pieces = {};
     for (let r = 0; r < meta.detail.rows; r++) for (let c = 0; c < meta.detail.cols; c++) pieces[c + "-" + r] = jpg(path.join("relief", c + "-" + r + ".jpg"));
-    return { ...meta, src: jpg("relief.jpg"), pieces };
+    return { ...meta, src: jpg("relief.jpg"), seaSrc: jpg("sea.jpg"), pieces };
   })(),
   geoNames: read("data/geo/names.json").map(g => ({ n: g.n, kind: g.kind, rot: g.rot || 0, xy: xy(g.lon, g.lat) })),
   land: countries.filter(f => f.id !== "642").map(gp).join(""),
   ro: gp(ro),
-  rivers: rivers.filter(f => !/Danube|Bratul/.test(f.properties.name || "")).map(gp).join(""),
+  /* Rivers in two widths: the main ones by name (the data has no size), then all the others. */
+  rivers: rivers.filter(f => !/Danube|Bratul/.test(f.properties.name || "") && !MAJOR.test(f.properties.name || "")).map(gp).join(""),
+  rivers2: rivers.filter(f => !/Danube|Bratul/.test(f.properties.name || "") && MAJOR.test(f.properties.name || "")).map(gp).join(""),
   big: rivers.filter(f => /Danube|Bratul/.test(f.properties.name || "")).map(gp).join(""),
   lakes: lakes.map(gp).join(""),
   roads: Object.entries(roadPaths).map(([cls, d]) => ({ cls, d })),
@@ -93,6 +101,9 @@ const data = {
     from: r.start_year, to: r.end_year, ...lineOf(r.line_json) })),
   raids: db.prepare("SELECT * FROM raids ORDER BY year").all().map(r => ({ from: r.year, to: r.end_year, n: r.label, note: r.note, xy: xy(r.lon, r.lat) })),
   labels: { sea: xy(30.2, 43.25), ro: xy(26.9, 46.3), rome: xy(12.4843, 41.8958) },
+  /* A sea lane offshore along the western Black Sea coast, from the Dniester mouth past Histria, Tomis and Callatis
+     to Mesembria, for the ships that sail on the map (decoration). */
+  lane: [[30.75, 46.05], [30.3, 45.6], [30.0, 45.15], [29.3, 44.6], [28.95, 44.15], [28.85, 43.75], [28.3, 43.15], [28.0, 42.7]].map(p => xy(...p)),
   roArea: 238397,
   eras: eras.map(e => ({ id: e.id, label: e.label, span: e.span, intro: e.intro, start: e.start_year })),
   regions: regions.map(r => {

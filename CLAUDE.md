@@ -1,6 +1,6 @@
 # Romania, before Romania
 
-An interactive history map: Romania's modern border drawn over ancient territories, with a draggable time ruler running from c. 38,000 BC to AD 602. Built as one static HTML page (`dist/index.html`), generated from a SQLite database.
+An interactive history map of the lands of today's Romania and around them (no modern borders are drawn: they did not exist then), with ancient territories with a draggable time ruler running from c. 38,000 BC to AD 602. Built as one static HTML page (`dist/index.html`), generated from a SQLite database.
 
 ## Layout
 
@@ -8,10 +8,10 @@ An interactive history map: Romania's modern border drawn over ancient territori
 - `data/history.sql`: plain-text dump of the database, rewritten on every build. It is the git-friendly backup; `npm run restore` rebuilds the .db from it.
 - `data/geo/`: Natural Earth countries, rivers and lakes plus Itiner-e Roman roads (CC BY 4.0), already clipped and simplified. `scripts/prepare-geo.mjs` regenerates them from the raw downloads (not committed). The `places` table holds Roman cities and forts (mostly Wikidata), `works` the hand-drawn frontier walls, `raids` the raided places.
 - Further tables: `peoples` (text and sources behind each map area; the drawing with the same id is in `src/figures.mjs`), `battles`. `places.kind` also takes `citadel`, `dava` and `greek`; `places.info` and `info_sources` make a point open a description. `events.icon` names a marker symbol in `ICONS` in the template.
-- `scripts/territories.mjs`: edit region outlines here, not in the database, then run `node scripts/territories.mjs` and `npm run build`. Rings follow named rivers, coastlines and fort positions; `regions.basis` tells the reader how each was drawn.
+- `scripts/territories.mjs`: edit region outlines here, not in the database, then run `node scripts/territories.mjs` and `npm run build`. Rings follow named rivers, coastlines and fort positions; `ridge(...)` traces a mountain edge along today’s crest (from `data/geo/heights.bin`) and adds a note to `basis`; hand-placed corners of peoples, cultures and Dacian realms are rounded with `curve()`. An edge shared by two areas of different kinds must be curved once where it is defined (see `HELD_102`), or the two sides will not meet. `regions.basis` tells the reader how each was drawn.
 - `src/template.html`: the page (HTML, CSS, JS). The build replaces `/*DATA*/` with the projected data, and `/*SOUND*/` and `/*SHOW*/` with `src/sound.js` (music and effects made in the browser) and `src/show.js` (map effects, marching columns, story mode).
 - `data/march/<name>-east.png`, `-west.png`: strips of 64 x 64 walking frames; who marches in a column is `COLUMN` in `src/show.js`.
-- `data/geo/relief.jpg`, `relief/<col>-<row>.jpg` + `relief.json`: shaded relief from Terrain Tiles (coarse overview plus sharp pieces shown when zoomed in), made by `node scripts/prepare-relief.mjs <folder for raw tiles>` (needs ffmpeg; about 1,400 raw tiles, not committed; keep its projection equal to the build's). `data/geo/names.json`: names of mountains, plains, rivers and passes, placed by hand.
+- `data/geo/relief.jpg`, `relief/<col>-<row>.jpg`, `sea.jpg`, `heights.bin` + `relief.json`, `heights.json`: relief in natural height colours, sea depths and a height grid from Terrain Tiles (coarse overview plus sharp pieces shown when zoomed in), made by `node scripts/prepare-relief.mjs <folder for raw tiles>` (needs ffmpeg; about 1,400 raw tiles, not committed; keep its projection equal to the build's). `data/geo/names.json`: names of mountains, plains, rivers and passes, placed by hand.
 - `scripts/build.mjs`: reads the db, projects coordinates (d3-geo, conic conformal), writes `dist/index.html`, refreshes `data/history.sql`.
 - `scripts/db.mjs`: open/dump/restore helpers. `dump.mjs`, `restore.mjs` are CLI wrappers.
 

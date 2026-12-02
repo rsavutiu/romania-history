@@ -8,8 +8,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: a museum atlas plate — calm, exact, a little monumental.
-   IDEA: the wall map in a history museum with a brass time ruler under it: slide the ruler and the past redraws itself inside today's border.
-   PICTURE: a large map of the Carpathian–Danube region, Black Sea in deep teal, the modern border dashed, ancient territories and numbered finds.
+   IDEA: the wall map in a history museum with a brass time ruler under it: slide the ruler and the past redraws itself on the land.
+   PICTURE: a large map of the Carpathian–Danube region, Black Sea in deep teal, no modern borders, ancient territories and numbered finds.
    COLOUR and TYPE: Black Sea teal ground, limestone land, Dacian gold, Roman crimson, Neolithic green; Cinzel (Roman capitals) + Source Sans 3.
    LAYOUT: title; map with the "now" card beside it; full-width ruler with controls; then the whole chronicle as one continuous list. */
 :root{color-scheme:dark;--bg:#0e3039;--bg2:#13404b;--bg3:#184d59;--ink:#eef2ee;--mute:#a9c0bf;--line:#2c5a64;--land:#cfd3c9;--land2:#f3f2ea;--sea:#164a56;--gold:#e0a62e}
@@ -21,7 +21,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Source Sans 
 h1{font:700 clamp(32px,5vw,52px)/1.05 Cinzel,Georgia,serif;margin:0 0 10px;text-wrap:balance}
 .lede{color:var(--mute);max-width:66ch;margin:0;font-size:17px}
 .lede b{color:var(--ink);font-weight:600}
-.stage{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:22px;align-items:start}
+.stage{display:grid;grid-template-columns:minmax(0,2.3fr) minmax(0,1fr);gap:22px;align-items:start}
 .mapbox{position:relative;border-radius:10px;overflow:hidden;background:var(--sea);aspect-ratio:1000/700;box-shadow:0 18px 40px #00000040}
 .mapbox svg{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
 .mapbox svg.panning,.mapbox svg.panning .mk{cursor:grabbing}
@@ -29,16 +29,28 @@ h1{font:700 clamp(32px,5vw,52px)/1.05 Cinzel,Georgia,serif;margin:0 0 10px;text-
 .zbtns{position:absolute;right:8px;top:8px;display:flex;flex-direction:column;gap:6px}
 .zbtns button{width:44px;height:44px;border-radius:8px;border:1px solid var(--line);background:#0e3039e0;color:var(--ink);font:600 22px/1 "Source Sans 3",sans-serif;cursor:pointer}
 @media(max-width:600px){.zbtns button{width:36px;height:36px;font-size:19px}}
-.nbr{fill:var(--land);stroke:#9aa59f;stroke-width:calc(.7px*var(--k))}
-.ro{fill:var(--land2)}
+/* Land and sea: the terrain picture carries the colour (green plains, brown mountains); the sea shows its depth.
+   Without terrain, the flat colours of a political map. */
+.sea{fill:var(--seac)}
+.seabed,.surf,.wash,.borderline{pointer-events:none}
+.surf{fill:none;stroke:#d6efe9;stroke-opacity:.32;stroke-width:calc(4.5px*var(--k));stroke-linejoin:round}
+.nbr,.ro{fill:var(--landc)}
+/* No modern borders are drawn: they did not exist in the times this map shows. */
+#map.noterrain :is(.nbr,.ro){fill:var(--land2)}
+#map.noterrain .sea{fill:var(--sea)}
+#map.noterrain :is(.seabed,.surf,.wash,.borderline){display:none}
 .roline{fill:none;stroke:#0e3039;stroke-width:calc(2.2px*var(--k));stroke-dasharray:calc(7px*var(--k)) calc(4px*var(--k));stroke-linejoin:round}
-.riv{fill:none;stroke:#5f9fb0;stroke-width:calc(1px*var(--k));stroke-linecap:round}
-.danube{fill:none;stroke:#3d8ba0;stroke-width:calc(2.4px*var(--k));stroke-linecap:round}
-.lake{fill:#5f9fb0;stroke:none}
-.road{fill:none;stroke:#7a3b12;stroke-linecap:round;stroke-linejoin:round;display:none}
-.road.main{stroke-width:calc(2.3px*var(--k))}
-.road.minor{stroke-width:calc(1.1px*var(--k));stroke-opacity:.75}
-.road.certain{stroke:#3d1c05}
+.riv{fill:none;stroke:#3f86a8;stroke-opacity:.85;stroke-width:calc(.8px*var(--k));stroke-linecap:round;stroke-linejoin:round}
+.riv.major{stroke-opacity:1;stroke-width:calc(1.5px*var(--k))}
+.danube{fill:none;stroke:#2f7fa6;stroke-width:calc(2.6px*var(--k));stroke-linecap:round;stroke-linejoin:round}
+.danube.casing{stroke:#e9f4ef;stroke-opacity:.55;stroke-width:calc(4.4px*var(--k))}
+.lake{fill:#4f93b0;stroke:#2f7fa6;stroke-width:calc(.5px*var(--k))}
+/* Roads: thin and warm, like a road on a relief map; the side roads only appear when zoomed in. */
+.road{fill:none;stroke:#6e3812;stroke-opacity:.55;stroke-linecap:round;stroke-linejoin:round;display:none}
+.road.main{stroke-width:calc(1.5px*var(--k))}
+.road.minor{stroke-width:calc(.8px*var(--k));stroke-opacity:.4}
+#map:not(.mid) .road.minor{visibility:hidden}
+.road.certain{stroke:#4a2006;stroke-opacity:.75}
 .road.hypothetical{stroke-dasharray:calc(2px*var(--k)) calc(3px*var(--k))}
 .showdacia .road.dacia,.showempire .road.empire{display:inline}
 .pl{display:none}
@@ -89,31 +101,38 @@ h1{font:700 clamp(32px,5vw,52px)/1.05 Cinzel,Georgia,serif;margin:0 0 10px;text-
 .dot-sw{display:inline-block;width:8px;height:8px;margin-right:6px;background:#b4321f;border:1px solid #f3f2ea}
 .sw.road-sw{border:0;border-top:3px solid #7a3b12;height:0;border-radius:0}
 .sw.road-sw.hyp{border-top-style:dotted}
-.reg{stroke-width:calc(2px*var(--k));stroke-linejoin:round;opacity:0;transition:opacity .45s,fill-opacity .2s;pointer-events:none}
-.reg.on{opacity:1;pointer-events:visiblePainted;cursor:pointer;fill-opacity:.8}
-.reg.on:hover{fill-opacity:1.6;stroke-width:calc(3.5px*var(--k))}
-.reg.on.sel{stroke-width:calc(5px*var(--k));fill-opacity:1.8}
+/* Territories, drawn like a historical atlas: a crisp outline, a light fill and a coloured band along the inside of the edge.
+   The band is narrow and firm for Roman provinces and wide and faint for peoples whose limits nobody knows. Each area's colour is --c. */
+/* Hidden areas are also made invisible, so that the browser does not draw them at all during camera flights. */
+.reg,.edge{opacity:0;visibility:hidden;transition:opacity .45s,visibility .45s;pointer-events:none;stroke-linejoin:round}
+.reg.on,.edge.on{visibility:visible}
+.reg{stroke:var(--c);stroke-width:calc(1.6px*var(--k));fill:color-mix(in srgb,var(--c) 9%,transparent)}
+.reg.on,.edge.on{opacity:1}
+.reg.on{pointer-events:visiblePainted;cursor:pointer}
+.reg.on:hover{fill:color-mix(in srgb,var(--c) 28%,transparent);stroke-width:calc(2.6px*var(--k))}
+.reg.on.sel{fill:color-mix(in srgb,var(--c) 32%,transparent);stroke-width:calc(3.5px*var(--k))}
+.edge{fill:none;stroke:var(--c);stroke-opacity:.34;stroke-width:calc(14px*var(--k))}
+.edge.roman{stroke-opacity:.42;stroke-width:calc(9px*var(--k))}
+.edge.dacian{stroke-opacity:.36;stroke-width:calc(13px*var(--k))}
+.edge.people,.edge.culture,.edge.other{stroke-opacity:.2;stroke-width:calc(26px*var(--k))}
 .road,.work-x,.riv,.danube,.lake,.roline,.nbr+.ro{pointer-events:none}
-.reg.people{fill:#7766aa2c;stroke:#5a4a90;stroke-dasharray:calc(6px*var(--k)) calc(4px*var(--k))}
-.reg[data-r=getae]{fill:#a86e122b;stroke:#a86e12}
-.reg[data-r=agathyrsi]{fill:#7a5a9a2b;stroke:#7a5a9a}
-.reg[data-r=celts]{fill:#1f7a522b;stroke:#1f7a52}
-.reg[data-r=scythians]{fill:#a0452a2b;stroke:#a0452a}
-.reg[data-r=bastarnae]{fill:#4f6a3a2b;stroke:#4f6a3a}
-.reg[data-r=costoboci]{fill:#7a6a2a2b;stroke:#7a6a2a}
-.reg[data-r=carpi]{fill:#c2560f2b;stroke:#c2560f}
-.reg[data-r=iazyges]{fill:#7b34782b;stroke:#7b3478}
-.reg[data-r=roxolani]{fill:#8a3f662b;stroke:#8a3f66}
-.reg[data-r=goths]{fill:#2f5f962b;stroke:#2f5f96}
-.reg[data-r=huns]{fill:#8a2f1e2b;stroke:#8a2f1e}
-.reg[data-r=gepids]{fill:#16707a2b;stroke:#16707a}
-.reg[data-r=avars]{fill:#4a3fa02b;stroke:#4a3fa0}
-.reg[data-r=slavs]{fill:#3f7a1f2b;stroke:#3f7a1f}
-
-.reg.dacian{fill:#e0a62e33;stroke:#b37a0c}
-.reg.roman{fill:#c2312a2e;stroke:#a3231c}
-.reg.culture,.reg.other{fill:#3f9b7f33;stroke:#2c7d64;stroke-dasharray:calc(3px*var(--k)) calc(3px*var(--k))}
-.rlab{font:600 calc(12.5px*var(--k)) Cinzel,Georgia,serif;fill:#3b2a10;paint-order:stroke;stroke:#f3f2eacc;stroke-width:calc(3px*var(--k));text-anchor:middle;opacity:0;transition:opacity .45s;pointer-events:none}
+.people{--c:#5a4a90}
+.reg.people{stroke-dasharray:calc(6px*var(--k)) calc(4px*var(--k))}
+[data-r=getae]{--c:#a86e12}[data-r=agathyrsi]{--c:#7a5a9a}[data-r=celts]{--c:#1f7a52}[data-r=scythians]{--c:#a0452a}[data-r=bastarnae]{--c:#4f6a3a}
+[data-r=costoboci]{--c:#7a6a2a}[data-r=carpi]{--c:#c2560f}[data-r=iazyges],[data-r=iazyges-118]{--c:#7b3478}[data-r=roxolani]{--c:#8a3f66}[data-r=goths]{--c:#2f5f96}
+[data-r=scythia-pontic]{--c:#a0452a}[data-r=sarmatia]{--c:#7b3478}[data-r=neuri]{--c:#4f6f8a}[data-r^=odrysae]{--c:#b0552a}[data-r=lysimachus]{--c:#3a5f9a}[data-r=triballi]{--c:#8a6a2a}[data-r^=scordisci]{--c:#1f6a5a}[data-r=anartes]{--c:#3f7a4a}[data-r=vandals]{--c:#6a4a8a}[data-r=taifali]{--c:#9a5a2a}
+[data-r=huns]{--c:#8a2f1e}[data-r=gepids]{--c:#16707a}[data-r=avars]{--c:#4a3fa0}[data-r=slavs]{--c:#3f7a1f}
+.dacian{--c:#b37a0c}
+.roman{--c:#a3231c}
+.culture,.other{--c:#2c7d64}
+.reg.culture,.reg.other{stroke-dasharray:calc(3px*var(--k)) calc(3px*var(--k))}
+/* A new Roman or Dacian border draws itself, then fills. */
+@media(prefers-reduced-motion:no-preference){
+.reg.drawn.fresh{animation:drawon 2.2s ease-in-out 1}
+.edge.fresh{animation:bandin 2.2s ease-out 1}}
+@keyframes drawon{0%{stroke-dasharray:0 1;fill-opacity:0;stroke-width:calc(3.2px*var(--k))}65%{stroke-dasharray:1 0;fill-opacity:0;stroke-width:calc(3.2px*var(--k))}100%{stroke-dasharray:1 0;fill-opacity:1}}
+@keyframes bandin{0%,40%{stroke-width:0}100%{}}
+.rlab{font:600 calc(12.5px*var(--k)) Cinzel,Georgia,serif;letter-spacing:.14em;fill:#3b2a10;paint-order:stroke;stroke:#f3f2eacc;stroke-width:calc(3px*var(--k));text-anchor:middle;opacity:0;transition:opacity .45s;pointer-events:none}
 .rlab.on{opacity:.9}
 .seal{font:600 calc(15px*var(--k)) Cinzel,Georgia,serif;fill:#8cc3cf;letter-spacing:.08em;text-anchor:middle;opacity:.8}
 .rolab{font:700 calc(19px*var(--k)) Cinzel,Georgia,serif;fill:#0e303926;text-anchor:middle;letter-spacing:.15em}
@@ -198,9 +217,29 @@ body.quizzing .now,body.quizzing .borders{visibility:hidden}
 @media(max-width:600px){.storybtn{min-height:36px;padding:0 12px;font-size:13px}.chapters{grid-template-columns:1fr}.eracard.passing p{display:none}.eracard .head img{width:44px;height:66px}}
 /* The chapter list is taller than a small map, so there it sits below the map. */
 @media(max-width:700px){.eracard.choose{position:static;background:none;padding:8px 0 0}}
+/* The Dacians' panel: who is who among nobles and warriors. */
+.types{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:6px}
+.types figure{margin:0;display:flex;gap:8px;align-items:flex-start;background:var(--bg3);border-radius:8px;padding:6px}
+.types img{width:64px;height:64px;image-rendering:pixelated;background:#e9e4d4;border-radius:6px;flex:none}
+.types figcaption{font-size:13px;line-height:1.35;color:#dce6e4}.types b{display:block;color:var(--ink)}
+/* A Roman standard beside the name of each Roman province. */
+.std{display:none;pointer-events:none}.std.on{display:inline}.std image{image-rendering:pixelated}
+.quiz .std{display:none}
 .walker{pointer-events:none}.wk{transform:scale(var(--k))}
+/* Ships along the coast: they rock a little as they sail. */
+.ship{pointer-events:none}
+.ship .hull{fill:#5a3a1e;stroke:#2a1808;stroke-width:.6}.ship .sail{fill:#f1e7cf;stroke:#6b5a3a;stroke-width:.5}.ship .mast{stroke:#2a1808;stroke-width:.8}
+.ship .wake{fill:none;stroke:#ffffff;stroke-opacity:.55;stroke-width:.9;stroke-linecap:round}
+@media(prefers-reduced-motion:no-preference){.ship .rock{animation:rock 3.4s ease-in-out infinite;transform-origin:0 2px}}
+@keyframes rock{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg) translateY(.6px)}}
+/* The current event's marker drops into place when the camera arrives. */
+@media(prefers-reduced-motion:no-preference){#mk .mk.pop{animation:pop .6s cubic-bezier(.3,1.6,.5,1) 1;transform-box:fill-box;transform-origin:50% 50%}
+.raid.on path{animation:flicker 1.3s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 80%}}
+@keyframes pop{0%{transform:translateY(-14px) scale(.4);opacity:0}60%{opacity:1}100%{transform:none}}
+@keyframes flicker{0%{fill:#e8601c;scale:1}40%{fill:#ffb02e;scale:1.08 1.14}70%{fill:#d9451a;scale:.96 1.02}100%{fill:#f58a22;scale:1.05 1.1}}
+.smoke{fill:#5b5550;pointer-events:none}
 .spr{overflow:hidden}.spr image{image-rendering:pixelated;animation:step calc(var(--f)*.13s) steps(var(--f)) infinite}
-@keyframes step{to{transform:translateX(calc(var(--f)*-64px))}}
+@keyframes step{to{transform:translateX(calc(var(--f)*-1*var(--s,64px)))}}
 .mapbox svg .spr{position:static;width:40px;height:40px}
 .pip{fill:#b3261e;stroke:#fff;stroke-width:2}.pip.dacia{fill:#8a6100}
 .rev{fill:none;stroke:#fff;stroke-width:26;stroke-dasharray:1 1}
@@ -219,8 +258,8 @@ body.quizzing .now,body.quizzing .borders{visibility:hidden}
 .mk.art .dot{r:calc(14px*var(--k));fill:#fbf6e6}
 .mk.act.art .dot{r:calc(20px*var(--k));fill:#fff}
 .mk.art.fut .mkart{filter:grayscale(1);opacity:.7}
-/* Terrain: the relief is multiplied over the land colours, so Romania stays lighter than its neighbours. */
-.relief{mix-blend-mode:multiply;pointer-events:none}
+/* Terrain: the relief picture is drawn over the land. */
+.relief{pointer-events:none}
 .geo{pointer-events:none;text-anchor:middle;paint-order:stroke;stroke:#f3f2eab0;stroke-width:calc(2.6px*var(--k));stroke-linejoin:round}
 .geo.range{font:italic 700 calc(13px*var(--k)) Cinzel,Georgia,serif;fill:#5c4325;letter-spacing:.12em}
 .geo.plain{font:italic 600 calc(12px*var(--k)) "Source Sans 3",sans-serif;fill:#5d6b3d;letter-spacing:.1em}
@@ -266,6 +305,10 @@ body.quizzing .now,body.quizzing .borders{visibility:hidden}
 .sw{display:inline-block;width:22px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:6px;border:2px solid}
 .sw.b{border:0;border-top:3px dashed var(--land2);height:0;border-radius:0}
 .switches{margin:0 0 4px}
+.layers{margin:0 0 8px}
+.layers summary{cursor:pointer;display:inline-flex;align-items:center;min-height:36px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg2);color:var(--mute);font-size:14px}
+.layers[open] summary{color:var(--ink);border-color:var(--gold)}
+.layers .switches{padding:8px 4px 0}
 @media(min-width:901px){.switches label{min-height:26px}}
 .legend label{display:inline-flex;align-items:center;gap:6px;cursor:pointer;min-height:44px}
 @media(min-width:901px){.legend.switches label{min-height:26px}}
@@ -337,13 +380,13 @@ button:focus-visible,.ev:focus-visible{outline:3px solid var(--gold);outline-off
 <body>
 <header class="band" style="padding-bottom:18px"><div class="wrap">
   <h1>Romania, before Romania</h1>
-  <p class="lede">The dashed line is today's border, enclosing <b id="area"></b>. Drag the ruler below the map to move through forty thousand years of what happened inside it, from Europe's first modern humans to the end of antiquity.</p>
+  <p class="lede">The lands between the Tisza, the Carpathians, the Danube and the Black Sea. Drag the ruler below the map to move through forty thousand years of what happened there, from Europe's first modern humans to the end of antiquity.</p>
 </div></header>
 
 <main class="band" style="padding-top:0"><div class="wrap">
   <div class="stage">
     <div>
-      <div class="legend switches">
+      <details class="layers"><summary>Map layers and sound</summary><div class="legend switches">
         <label><input type="checkbox" id="roads" checked> Roman roads</label>
         <label><input type="checkbox" id="forts" checked> Cities, forts &amp; walls</label>
         <label><input type="checkbox" id="areas" checked> Peoples &amp; borders</label>
@@ -357,9 +400,9 @@ button:focus-visible,.ev:focus-visible{outline:3px solid var(--gold);outline-off
         <label><input type="checkbox" id="widerev" checked> Wider empire events</label>
         <label><input type="checkbox" id="music" checked> Music</label>
         <label><input type="checkbox" id="sfx" checked> Sound effects</label>
-      </div>
+      </div></details>
       <div class="mapwrap">
-      <div class="mapbox"><svg id="map" viewBox="0 0 1000 700" preserveAspectRatio="xMidYMid meet" role="img" tabindex="0" aria-label="Map of Romania's modern border with ancient territories and events for the selected year. Arrow keys move it, plus and minus zoom, 0 returns to the event."></svg>
+      <div class="mapbox"><svg id="map" viewBox="0 0 1000 700" preserveAspectRatio="xMidYMid meet" role="img" tabindex="0" aria-label="Map of the Carpathian and lower Danube lands with ancient territories and events for the selected year. Arrow keys move it, plus and minus zoom, 0 returns to the event."></svg>
         <div class="tip" id="tip" role="status" hidden></div>
         <div class="zbtns"><button id="zin" aria-label="Zoom in" title="Zoom in">+</button><button id="zout" aria-label="Zoom out" title="Zoom out">−</button><button id="zhome" aria-label="Back to the event" title="Back to the event">⌖</button><button type="button" id="snd" aria-pressed="false" aria-label="Turn sound on: music and effects" title="Turn sound on: music and effects"></button></div>
         <button type="button" class="storybtn" id="storybtn">▶ Story</button>
@@ -371,7 +414,6 @@ button:focus-visible,.ev:focus-visible{outline:3px solid var(--gold);outline-off
         <p id="bnow" aria-live="polite"></p>
       </div>
       <div class="legend">
-        <span><i class="sw b"></i>Romania today</span>
         <span><i class="sw" style="background:#e0a62e33;border-color:#b37a0c"></i>Dacian realm</span>
         <span><i class="sw" style="background:#c2312a2e;border-color:#a3231c"></i>Roman province</span>
         <span><i class="sw" style="background:#3f9b7f33;border-color:#2c7d64;border-style:dashed"></i>Prehistoric culture</span>
@@ -447,14 +489,14 @@ button:focus-visible,.ev:focus-visible{outline:3px solid var(--gold);outline-off
 </div></section>
 
 <footer class="band foot"><div class="wrap">
-  <p>Ancient frontiers were rarely lines. Each shaded area is a reconstruction made for this page: where a source names a river as a limit the outline follows the river, Roman Dacia is drawn through its surveyed frontier forts, and everything else is an estimate. Borders change on the ruler only where a source gives a dated change; between two changes they are shown as unchanged, which does not mean nothing moved. The two Borders buttons beside the ruler jump from one change to the next, and the line under the map says what changed. Campaign routes join known or proposed stops with straight lines. Tap an area to see how it was drawn. Prehistoric cultures are zones of related finds, not states. The Tisza above Szeged is traced through riverside towns. Also, several dates (Tărtăria, Helis, the early Greek foundations) are still debated. The ruler is stretched where events are dense: the Palaeolithic is compressed, antiquity is spread out. Modern border, rivers, lakes and coastline: Natural Earth.</p>
-  <p>Terrain: shaded relief made for this page from the <a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">Terrain Tiles</a> open dataset (<a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md" target="_blank" rel="noopener">data sources and credits</a>), which for this area draws on EU-DEM, produced using Copernicus data and information funded by the European Union, and on SRTM, GMTED2010 and ETOPO1 data from the US Geological Survey and NOAA. Zoomed in, the main area uses finer data, about 100 m between height points; the margins stay coarser. Heights are exaggerated in the shading. It shows today’s land: rivers, the delta and the coast have moved since antiquity. Names of mountains, plains, rivers and passes are modern ones, placed by hand and approximately.</p>
+  <p>Ancient frontiers were rarely lines. Each shaded area is a reconstruction made for this page: where a source names a river as a limit the outline follows the river, Roman Dacia is drawn through its surveyed frontier forts, and everything else is an estimate. Where a source names a mountain range as the limit, the edge follows today’s main ridge, traced from elevation data; that is an assumption, not a surveyed ancient line. The edges of peoples, cultures and Dacian realms are drawn as smooth curves through estimated points, with a wide faint band to show that nobody knows the line. Borders change on the ruler only where a source gives a dated change; between two changes they are shown as unchanged, which does not mean nothing moved. The two Borders buttons beside the ruler jump from one change to the next, and the line under the map says what changed. Campaign routes join known or proposed stops with straight lines. Tap an area to see how it was drawn. Prehistoric cultures are zones of related finds, not states. The Tisza above Szeged is traced through riverside towns. Also, several dates (Tărtăria, Helis, the early Greek foundations) are still debated. The ruler is stretched where events are dense: the Palaeolithic is compressed, antiquity is spread out. Rivers, lakes and coastline: Natural Earth. Today's borders are not drawn: they did not exist in the times shown.</p>
+  <p>Terrain: shaded relief made for this page from the <a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">Terrain Tiles</a> open dataset (<a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md" target="_blank" rel="noopener">data sources and credits</a>), which for this area draws on EU-DEM, produced using Copernicus data and information funded by the European Union, and on SRTM, GMTED2010 and ETOPO1 data from the US Geological Survey and NOAA. Zoomed in, the main area uses finer data, about 100 m between height points; the margins stay coarser. Colours show height, from green lowland to brown mountain and grey rock; the seas are shaded by depth from the same dataset. Heights are exaggerated in the shading. It shows today’s land: rivers, the delta and the coast have moved since antiquity. Names of mountains, plains, rivers and passes are modern ones, placed by hand and approximately.</p>
   <p>Each event’s longer text was written for this page, mainly from the sources linked under it, many of them Wikipedia articles. The exceptions are the short year-by-year entries, including all those marked as elsewhere in the empire: each rests on a single line of an English Wikipedia page (<a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>), reworded with the help of a small local language model and compared with that line, and was not checked further. Follow the links to check a detail; some pages were only partly read, and the text has not been checked against specialist literature.</p>
   <p>Dacian and Getic sites: positions from <a href="https://www.wikidata.org/" target="_blank" rel="noopener">Wikidata</a>, checked against the <a href="https://ro.wikipedia.org/wiki/List%C4%83_de_cet%C4%83%C8%9Bi_dacice" target="_blank" rel="noopener">Romanian list of Dacian fortresses</a>; Piatra Roșie and Zimnicea from their Wikipedia articles. A few appear from the date a source gives them; the rest are shown from 200 BC to AD 106 as one group, although many were occupied for only part of that time. These are the sites those lists locate, not every Dacian settlement: many ancient names ending in -dava have no agreed place and are left off. A question mark marks a disputed ancient name. Many of these positions, especially those the source gives to only two decimals, mark the village and not the fort, and may be a few kilometres off.</p>
-  <p>Battles: a solid ring means the site is known; a dashed ring means only the area is known, or that the marker is symbolic. Figures: original drawings for this page; the warrior figures on the map, in the panel and in the gallery are pixel art generated with <a href="https://pixellab.ai/" target="_blank" rel="noopener">PixelLab</a> from the original drawings. The coin for the Greek cities and ten other object pictures were also generated with PixelLab, from written descriptions. The soldiers walking along campaign routes were generated and animated with PixelLab too. They are decoration: their dress and gear are not checked reconstructions, and who appears in a column does not say which troops took that road.</p>
+  <p>Battles: a solid ring means the site is known; a dashed ring means only the area is known, or that the marker is symbolic. Figures: original drawings for this page; the warrior figures on the map, in the panel and in the gallery are pixel art generated with <a href="https://pixellab.ai/" target="_blank" rel="noopener">PixelLab</a> from the original drawings. The coin for the Greek cities and ten other object pictures were also generated with PixelLab, from written descriptions. The soldiers walking along campaign routes were generated and animated with PixelLab too. The Dacian nobles and warriors (in the Dacians’ panel and in their marching column), the pictures of the newer peoples and the Roman standard beside each province’s name were generated with PixelLab too; the standard’s SPQR follows the familiar modern image, and how often real standards carried it is uncertain. The ships sailing along the coast are simple drawings made for this page and do not show real voyages. They are decoration: their dress and gear are not checked reconstructions, and who appears in a column does not say which troops took that road.</p>
   <p>Roman roads: <a href="https://zenodo.org/records/17122148" target="_blank" rel="noopener">Itiner-e</a> (de Soto et al. 2025), <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, clipped and simplified. For most roads the exact course is conjectured, and the data does not show how the network changed over time, so which roads appear in which years is a simplification. Forts and most city positions: <a href="https://www.wikidata.org/" target="_blank" rel="noopener">Wikidata</a> (CC0), with Salinae placed by hand. Where no ancient name was found, a fort carries a modern one: from the Romanian historic monuments list, its commune, or, marked “near”, the closest village. They are the sites Wikidata lists with coordinates between 19° and 30° E, not every known site. Their years are generalised: north of the Danube, the time of Roman Dacia. Frontier walls are rough lines through a few named places, and their dates are debated.</p>
   <details class="credits"><summary>Picture credits</summary><ol id="credits"></ol></details>
-  <p>Map: drag to move it; use the mouse wheel, a pinch, a double click or the buttons to zoom. The ⌖ button returns to the current event. Point at or tap anything on the map to see its name; more names appear as you zoom in. A numbered marker moved aside to avoid another has a line back to its true spot.</p>
+  <p>Map: drag to move it; use the mouse wheel, a pinch, a double click or the buttons to zoom. The ⌖ button returns to the current event. Play visits every event in order, including those from elsewhere in the empire; untick “Wider empire events” under Map layers to pass over them. Point at or tap anything on the map to see its name; more names appear as you zoom in. A numbered marker moved aside to avoid another has a line back to its true spot.</p>
   <p>Sound is off until you turn it on with the speaker button or start the story. The music and effects are modern ones, generated by the page itself as it plays; they are not a reconstruction of ancient music. In the story’s map questions, distances are measured to the event’s marker, which is itself sometimes only approximate.</p>
   <p>Keyboard: focus the ruler, then ← → step between events, Page Up / Page Down jump between eras, Shift + ← → move freely.</p>
 </div></footer>
@@ -467,7 +509,6 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">"
 const svg = $("map"), rs = $("rs"), ruler = $("ruler");
 const EV = DATA.events, ERAS = DATA.eras;
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-$("area").textContent = DATA.roArea.toLocaleString("en-US") + " km²";
 
 /* Piecewise time scale: dense periods get more room. */
 const STOPS = [[-38000, 0], [-6000, .035], [-1000, .17], [-700, .19], [-44, .265], [-25, .29], [80, .34], [100, .37], [101, .38], [102, .41], [105, .435], [106, .455], [107, .485], [140, .54], [180, .61], [230, .655], [280, .735], [290, .75], [350, .805], [470, .885], [602, .985], [650, 1]];
@@ -540,15 +581,16 @@ document.querySelectorAll("[data-key]").forEach(el => {
 /* Map: static layers once. */
 svg.innerHTML =
   `<defs>${DATA.peoples.map(p => `<symbol id="fig-${p.id}" viewBox="0 0 100 150">${p.figure}</symbol>`).join("")}<clipPath id="clip-round" clipPathUnits="objectBoundingBox"><circle cx=".5" cy=".5" r=".5"/></clipPath>${["rome", "dacia"].map(s => `<marker id="ahead-${s}" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path class="ahead ${s}" d="M0 0L10 5L0 10Z"/></marker>`).join("")}</defs>
-   <rect x="-4000" y="-3000" width="9000" height="6700" fill="var(--sea)"/><path class="nbr" d="${DATA.land}"/><path class="ro" d="${DATA.ro}"/>
+   <rect class="sea" x="-4000" y="-3000" width="9000" height="6700" style="--seac:rgb(${DATA.relief.sea})"/>
+   <image class="seabed" href="${DATA.relief.seaSrc}" x="${DATA.relief.x}" y="${DATA.relief.y}" width="${DATA.relief.w}" height="${DATA.relief.h}" preserveAspectRatio="none"/>
+   <path class="surf" d="${DATA.land}${DATA.ro}"/>
+   <g style="--landc:rgb(${DATA.relief.land})"><path class="nbr" d="${DATA.land}"/><path class="ro" d="${DATA.ro}"/></g>
    <clipPath id="landclip"><path d="${DATA.land}"/><path d="${DATA.ro}"/></clipPath><g class="relief" clip-path="url(#landclip)"><image href="${DATA.relief.src}" x="${DATA.relief.x}" y="${DATA.relief.y}" width="${DATA.relief.w}" height="${DATA.relief.h}" preserveAspectRatio="none"/><g id="sharp"></g></g>
-   <text class="rolab" x="${DATA.labels.ro[0]}" y="${DATA.labels.ro[1]}">ROMANIA</text>
-   <path class="lake" d="${DATA.lakes}"/><path class="riv" d="${DATA.rivers}"/><path class="danube" d="${DATA.big}"/>
-   ${REGS.map(r => `<path class="reg ${esc(r.kind)}" data-r="${esc(r.id)}" d="${r.d}"/>`).join("")}
+   <path class="lake" d="${DATA.lakes}"/><path class="riv" d="${DATA.rivers}"/><path class="riv major" d="${DATA.rivers2}"/><path class="danube casing" d="${DATA.big}"/><path class="danube" d="${DATA.big}"/>
+   ${REGS.map(r => `<clipPath id="rc-${esc(r.id)}"><path d="${r.d}"/></clipPath><path class="edge ${esc(r.kind)}" data-r="${esc(r.id)}" d="${r.d}" clip-path="url(#rc-${esc(r.id)})"/><path class="reg ${esc(r.kind)}${/roman|dacian/.test(r.kind) ? " drawn" : ""}" data-r="${esc(r.id)}" d="${r.d}"${/roman|dacian/.test(r.kind) ? ' pathLength="1"' : ""}/>`).join("")}
    ${DATA.roads.map(r => `<path class="road ${esc(r.cls)}" d="${r.d}"/>`).join("")}
    ${DATA.works.map((w, i) => `<path class="work" data-w="${i}" d="${w.d}"></path><path id="wkl${i}" d="${w.ld}" fill="none" stroke="none" pointer-events="none"></path>`).join("")}
    ${DATA.routes.map((r, i) => `<path class="route ${r.side} ${r.certainty}" data-m="${i}" d="${r.d}" marker-end="url(#ahead-${r.side})"></path><path id="rtl${i}" d="${r.ld}" fill="none" stroke="none" pointer-events="none"></path>`).join("")}
-   <path class="roline" d="${DATA.ro}"/>
    <text class="seal" x="${DATA.labels.sea[0]}" y="${DATA.labels.sea[1]}">PONTUS EUXINUS</text>
    ${DATA.works.map((w, i) => `<text class="wlab" data-w="${i}" data-line="wkl${i}" dy="-0.45em" text-anchor="middle"><textPath href="#wkl${i}" startOffset="50%">${esc(w.label)}</textPath></text>`).join("")}
    ${DATA.works.map((w, i) => `<text class="wlab flat" data-w="${i}" data-flat="wkl${i}" text-anchor="middle">${esc(w.label)}</text>`).join("")}
@@ -560,6 +602,7 @@ svg.innerHTML =
    ${DATA.places.map((p, i) => `<g class="pl ${esc(p.kind)}${p.major ? " major" : ""}${p.info ? " has" : ""}" data-p="${i}"><g ${at2(p.xy)}>${SITE[p.kind] || SITE.city}</g><text x="${p.xy[0] + 5}" y="${p.xy[1] + 11}">${esc(p.n.replace(/, Greek city$/, ""))}</text></g>`).join("")}
    ${DATA.raids.map((r, i) => `<g class="raid" data-a="${i}"><path d="M0,-9 L2.6,-2.8 9,-2.8 3.8,1.3 5.8,8 0,4 -5.8,8 -3.8,1.3 -9,-2.8 -2.6,-2.8Z" style="transform:translate(${r.xy[0]}px,${r.xy[1]}px) scale(var(--k))"/><text x="${r.xy[0]}" y="${r.xy[1] - 12}">${esc(r.n)}</text></g>`).join("")}
    ${DATA.regions.map(r => `<text class="rlab" data-r="${esc(r.id)}" x="${r.c[0]}" y="${r.c[1]}">${esc(r.short)}</text>`).join("")}
+   ${DATA.standard ? DATA.regions.filter(r => r.kind === "roman").map(r => `<g class="std" data-r="${esc(r.id)}" ${at2(r.c)}><image href="${DATA.standard}" x="${-r.short.length * 4.9 - 25}" y="-19" width="22" height="22"/></g>`).join("") : ""}
    <text class="seal" x="${DATA.labels.rome[0]}" y="${DATA.labels.rome[1] + 34}" style="fill:#0e3039;opacity:1;paint-order:stroke;stroke:#f3f2ea;stroke-width:calc(4px*var(--k))">ROMA</text>
    ${DATA.battles.map((b, i) => `<g class="bt${b.certainty === "site" ? "" : " vague"}" data-b="${i}"><g ${at2(b.xy)}><circle r="9"/>${glyph("battle", .85)}${CLANK}</g></g>`).join("")}
    <g id="figures">${REGS.map(r => WHO[r.who] ? `<g class="fig" data-r="${esc(r.id)}" data-fig="${esc(r.id)}"><g ${at2(r.c)}><rect class="fb" x="-17" y="-60" width="34" height="48" rx="6"/>${mapFig(r.who)}</g></g>` : "").join("")}</g>
@@ -584,7 +627,7 @@ function sharpRelief() {
     g.insertAdjacentHTML("beforeend", `<image href="${DATA.relief.pieces[key]}" x="${c * d.size - d.pad}" y="${r * d.size - d.pad}" width="${d.size + 2 * d.pad}" height="${d.size + 2 * d.pad}" preserveAspectRatio="none"/>`);
   }
 }
-const applyView = () => { sharpRelief(); svg.setAttribute("viewBox", `${view.x} ${view.y} ${view.w} ${view.w * .7}`); svg.classList.toggle("near", view.w < 520); fitMap(); askLabels(); hideTip(); };
+const applyView = () => { sharpRelief(); svg.setAttribute("viewBox", `${view.x} ${view.y} ${view.w} ${view.w * .7}`); svg.classList.toggle("near", view.w < 520); svg.classList.toggle("mid", view.w < 700); fitMap(); askLabels(); hideTip(); };
 const frame = (cx, cy, w) => { w = Math.min(1000, w); return { w, x: Math.min(1000 - w, Math.max(0, cx - w / 2)), y: Math.min(700 - w * .7, Math.max(0, cy - w * .35)) }; };
 /* Off-map places (Rome) are framed without the home-map limits, whatever the zoom checkbox says: it is the only way to see them. */
 const OFF_W = 560;
@@ -598,23 +641,34 @@ function viewFor(v) {
   const [x0, y0, x1, y1] = r.box;
   return frame((x0 + x1) / 2, (y0 + y1) / 2, Math.max(POINT_W, (x1 - x0) * 1.15, (y1 - y0) * 1.15 / .7));
 }
+/* The camera's path between two views (van Wijk and Nuij's smooth zoom, as in d3's interpolateZoom): a short hop is a
+   plain pan, a long one pulls back just enough to keep both places in sight, glides, and settles. p = [cx, cy, w]. */
+function zoomPath(p0, p1) {
+  const R = Math.SQRT2, [x0, y0, w0] = p0, [x1, y1, w1] = p1, dx = x1 - x0, dy = y1 - y0, d2 = dx * dx + dy * dy;
+  if (d2 < 1e-9) { const S = Math.log(w1 / w0) / R; return { S: Math.abs(S), at: t => [x0, y0, w0 * Math.exp(R * t * S)] }; }
+  const d1 = Math.sqrt(d2), b0 = (w1 * w1 - w0 * w0 + 4 * d2) / (2 * w0 * 2 * d1), b1 = (w1 * w1 - w0 * w0 - 4 * d2) / (2 * w1 * 2 * d1);
+  const r0 = Math.log(Math.sqrt(b0 * b0 + 1) - b0), r1 = Math.log(Math.sqrt(b1 * b1 + 1) - b1), S = (r1 - r0) / R;
+  return { S, at: t => { const s = t * S, c = Math.cosh(r0), u = w0 / (2 * d1) * (c * Math.tanh(R * s + r0) - Math.sinh(r0)); return [x0 + u * dx, y0 + u * dy, w0 * c / Math.cosh(R * s + r0)]; } };
+}
+/* How long the current flight takes, so that Play can wait for it; and whether one is under way. */
+let flightMs = 0, flying = false;
 function zoomTo(to) {
-  if (to.x === goal.x && to.y === goal.y && to.w === goal.w) return;
+  if (to.x === goal.x && to.y === goal.y && to.w === goal.w) return flightMs = 0;
   goal = to; cancelAnimationFrame(zoomAnim);
-  const from = { ...view }, t0 = performance.now(), far = Math.abs(to.x - view.x) > 600;
-  const fromC = [from.x + from.w / 2, from.y + from.w * .35], toC = [to.x + to.w / 2, to.y + to.w * .35], dist = Math.hypot(toC[0] - fromC[0], toC[1] - fromC[1]);
-  /* A longer hop pulls back on the way, so the reader sees where the map is going. */
-  const lift = Math.max(0, Math.min(1000, dist * 1.8) - (from.w + to.w) / 2) * .85;
-  const dur = reduce ? 0 : far ? 2400 : Math.min(1900, 900 + dist * 3);
-  if (dur && lift > 60) Sound.play("whoosh");
+  const t0 = performance.now(), path = zoomPath([view.x + view.w / 2, view.y + view.w * .35, view.w], [to.x + to.w / 2, to.y + to.w * .35, to.w]);
+  const dur = flightMs = reduce ? 0 : Math.min(3200, Math.max(700, path.S * 1050));
+  if (dur && path.S > 1.3) Sound.play("whoosh");
+  flying = dur > 0;
+  const ease = k => k < .5 ? 4 * k ** 3 : 1 - (2 - 2 * k) ** 3 / 2;
   const step = now => {
-    const k = dur ? Math.min(1, Math.max(0, (now - t0) / dur)) : 1, e = k < .5 ? 4 * k ** 3 : 1 - (2 - 2 * k) ** 3 / 2;
-    const w = from.w + (to.w - from.w) * e + lift * Math.sin(Math.PI * e);
-    view = { w, x: fromC[0] + (toC[0] - fromC[0]) * e - w / 2, y: fromC[1] + (toC[1] - fromC[1]) * e - w * .35 };
+    const k = dur ? Math.min(1, Math.max(0, (now - t0) / dur)) : 1;
+    const [cx, cy, w] = k >= 1 ? [to.x + to.w / 2, to.y + to.w * .35, to.w] : path.at(ease(k));
+    view = { w, x: cx - w / 2, y: cy - w * .35 };
     applyView();
-    if (k < 1) zoomAnim = requestAnimationFrame(step);
+    if (k < 1) zoomAnim = requestAnimationFrame(step); else flying = false;
   };
   zoomAnim = requestAnimationFrame(step);
+  return dur;
 }
 
 /* The map moves to each event; from there the reader can zoom and pan. Any manual move cancels the flight. */
@@ -971,6 +1025,16 @@ function closePanel() {
   svg.querySelectorAll(".reg.sel").forEach(el => el.classList.remove("sel"));
   askFit();
 }
+/* Kinds of Dacian fighters, as the sources describe them. */
+const DACIAN_TYPES = [
+  ["tarabostes", "Nobleman (tarabostes)", "Only the nobles had the right to cover their heads, with a felt cap. Shown with a sword and a painted oval shield."],
+  ["noble", "Nobleman with a sica", "Felt cap, the short curved one-handed blade (sica) and javelins."],
+  ["chieftain", "Chieftain", "A crested bronze helmet, iron scale armour, a decorated oval shield and a sword, as a 2nd-century chieftain is described."],
+  ["spearman", "Long-haired warrior (comatus)", "The common people went bareheaded; most fought in everyday clothes, with only an oval shield for defence."],
+  ["falxman", "Warrior with a two-handed falx", "The long curved blade on a shaft, the weapon Trajan's Column made famous."],
+  ["draco", "Standard bearer", "The draco: a wolf's head with a cloth tail, carried on a pole."],
+  ["axeman", "Warrior with an axe", "One-sided battle axes are among the Dacian weapons named."],
+];
 function openPanel(who, region, also = []) {
   const p = WHO[who]; if (!p) return;
   stop(); hideTip();
@@ -988,6 +1052,8 @@ function openPanel(who, region, also = []) {
     ${paras(p.about)}
     <h3>${p.kind === "people" || p.id.startsWith("rome-d") || p.id === "rome-moesia" ? "Warriors: the evidence" : "What the evidence shows"}</h3>${paras(p.warrior)}
     <p class="note"><b>About the drawing:</b> ${esc(p.caption)}</p>
+    ${p.id === "dacians" && Object.keys(DATA.dacianArt).length ? `<h3>Who is who: nobles and warriors</h3><div class="types">${DACIAN_TYPES.filter(([k]) => DATA.dacianArt[k]).map(([k, n, t]) => `<figure><img src="${DATA.dacianArt[k]}" alt=""><figcaption><b>${esc(n)}</b>${esc(t)}</figcaption></figure>`).join("")}</div>
+      <p class="note">Pixel art generated with PixelLab from these descriptions, which follow the written sources and Trajan's Column; faces, colours and the finer details are invented.</p>` : ""}
     ${fights.length ? `<h3>Battles inside ${spans.length > 1 ? "the province, in any of its stages" : "this outline"}</h3>${fights.map(b => `<p><b>${esc(b.date)}: ${esc(b.n)}.</b> ${esc(b.note)} <span class="note">${SURE[b.certainty]}.</span> ${link(b.source, "Source")}</p>`).join("")}` : ""}
     ${evs.length ? `<h3>Events inside ${spans.length > 1 ? "the province, in any of its stages" : "this outline"}</h3><div class="chips">${evs.map(([v, i]) => `<button type="button" data-ev="${i}">${esc(v.date)}: ${esc(v.title)}</button>`).join("")}</div>` : ""}
     <div class="srcs">Read more: ${p.sources.map(u => link(u, sourceName(u))).join(" ")}</div>`;
@@ -1082,7 +1148,8 @@ $("gal").addEventListener("click", ev => {
 /* Movement */
 /* The next event in a direction, passing over the wider-empire ones when they are switched off. */
 const step = (i, dir) => { if (!$("widerev").checked) while (EV[i]?.wider) i += dir; return EV[i] ? i : cur; };
-function setYear(y) { zoomTo({ ...FULL }); Y = Math.min(MAXY, Math.max(MINY, y)); cur = curFor(Y); render(); }
+/* Moving the year by hand leaves the map where it is; the flight starts when the ruler settles on an event. */
+function setYear(y) { Y = Math.min(MAXY, Math.max(MINY, y)); cur = curFor(Y); render(); }
 function goTo(i, instant) {
   i = Math.max(0, Math.min(EV.length - 1, i));
   closePanel();
@@ -1104,13 +1171,21 @@ function snap() {
   EV.forEach((v, i) => { const d = Math.abs(X(pos(v.y)) - X(pos(Y))); if (d < bd) { bd = d; best = i; } });
   if (best >= 0) goTo(best); else { zoomTo(viewFor(EV[cur])); render(); history.replaceState(null, "", "#ev-" + EV[cur].id); }
 }
-const stop = () => { if (playing) { clearInterval(playing); playing = null; $("play").textContent = "Play"; } holdStory(); };
+const stop = () => { if (playing) { clearTimeout(playing); playing = null; $("play").textContent = "Play"; } holdStory(); };
+/* Play visits every event in order (the wider-empire ones too, unless they are switched off), and stays at each
+   for a while after the camera has arrived. */
 function play() {
   if (playing) return stop();
-  if (cur >= EV.length - 1) goTo(0);
   $("play").textContent = "Pause";
-  playing = setInterval(() => { const n = step(cur + 1, 1); if (n <= cur) return stop(); goTo(n); }, 3800);
-  if (cur < EV.length - 1 && Math.abs(Y - EV[cur].y) < 1e-6) goTo(step(cur + 1, 1));
+  const local = i => { if (!$("widerev").checked) while (EV[i]?.wider) i++; return EV[i] ? i : -1; };
+  const tick = () => {
+    const n = local(cur + 1);
+    if (n < 0) return stop();
+    goTo(n);
+    playing = setTimeout(tick, flightMs + 3400);
+  };
+  if (Math.abs(Y - EV[cur].y) > 1e-6 || EV[cur].wider || cur >= EV.length - 1) { goTo(cur >= EV.length - 1 ? 0 : Math.max(0, local(cur))); playing = setTimeout(tick, flightMs + 3400); }
+  else tick();
 }
 
 /* Ruler interaction: drag anywhere, release snaps to a nearby event. */
