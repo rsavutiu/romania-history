@@ -438,6 +438,25 @@ add("dacii-liberi", "dacian", 107, 271, "FREE DACIANS", "'Free Dacians' outside 
 add("dacians-siret", "dacian", -43, 139, "DACIANS", "Dacians between the Siret and the Prut (after Burebista – c. 140)", [27.3, 46.95], "dacians",
   "Ptolemy names Dacian towns along the Siret, such as Zargidava, Tamasidava and Piroboridava, and Dacian hill forts stood between the Siret and the Prut, at Cotnari, Stâncești and Poiana cu Cetate. Who ruled them after Burebista is not known, and the kingdoms of Decebalus' time are usually drawn only to the Siret, so this land is shown on its own. The Prut as the eastern limit, against the Bastarnae, is an estimate. From about 140 Ptolemy puts the Carpi here.",
   [river("Siret", [26.2, 47.75], [28.0, 45.45]), river("Prut", [28.2, 45.5], [26.9, 48.1]), [26.35, 48.0]]);
+/* The free Dacians outside the province, after the Romanian article's division: Getae in Muntenia, Carpi in Moldavia,
+   Costoboci in the northern Carpathians and "Great Dacians" in the north-west. */
+const FREE_NOTE = " The Romanian Wikipedia article divides the free Dacians into the Getae of Muntenia, the Carpi of Moldavia, the Costoboci of the northern Carpathians and the 'Great Dacians' of the north-west; the English article adds that in Muntenia a Sarmatian (Roxolani) minority probably ruled a Geto-Dacian majority, so the two areas overlap on the Bărăgan. Some of these Dacians may have been Rome's clients. The outline is an estimate.";
+/* The northern edge of Muntenia: the Barrington line of Roman Dacia's frontier east of the Olt gorge, then to the Siret. */
+const MUNT_N = [...aw("ad200", 31, [24.78, 45.56], [26.12, 45.9]), [26.25, 45.85]];
+const MUNT_SE = [river("Siret", [26.95, 46.1], [28.0, 45.45]), river(D, [28.0, 45.32], [24.85, 43.72])];
+add("getae-muntenia", "dacian", 118, 199, "FREE GETAE", "Free Getae and Dacians of Muntenia (c. 118 – c. 200)", [25.9, 44.85], "dacians",
+  "After Hadrian gave up the lands north of the lower Danube east of the Olt, Muntenia, with Buzău and the hills below the Carpathians, lay outside the empire, facing the Roman frontier on the Olt." + FREE_NOTE,
+  [...MUNT_N, ...MUNT_SE, river("Olt", [24.85, 43.75], [24.3, 45.62]), ...FAGARAS]);
+add("getae-muntenia-sev", "dacian", 200, 245, "FREE GETAE", "Free Getae and Dacians of Muntenia, beyond the Limes Transalutanus (c. 200 – c. 245)", [25.9, 44.85], "dacians",
+  "While the Romans held the strip east of the Olt behind the Limes Transalutanus, the free Getae of Muntenia began at that line. It was probably given up after Carpic attacks, about 245." + FREE_NOTE,
+  [...aw("ad200", 31, [25.5, 45.66], [26.12, 45.9]), [26.25, 45.85], ...MUNT_SE.slice(0, 1), river(D, [28.0, 45.32], [24.97, 43.72]), fort(...TRANSALUTAN.slice().reverse())]);
+add("getae-muntenia-late", "dacian", 246, 270, "FREE GETAE", "Free Getae and Dacians of Muntenia (c. 246 – 270)", [25.9, 44.85], "dacians",
+  "With the Limes Transalutanus given up, the frontier was the Olt again until Rome left Dacia; the Goths then came to dominate these lands." + FREE_NOTE,
+  [...MUNT_N, ...MUNT_SE, river("Olt", [24.85, 43.75], [24.3, 45.62]), ...FAGARAS]);
+add("dacii-mari", "dacian", 107, 270, "GREAT DACIANS", "The 'Great Dacians' of the north-west, outside the province (107 – 270)", [21.6, 47.1], "dacians",
+  "North-west of the province, in Crișana, Satu Mare and Zarand, between the Roman frontier on the Meseș and the Tisza." + FREE_NOTE,
+  [...aw("ad200", 31, [22.94, 46.6], [23.93, 47.72]), ...TISZA_UP.slice(0, 7), river("Tisa", [20.18, 46.26], [20.28, 46.2]), river("Mures", [20.3, 46.2], [22.35, 45.98]), ...WEST_N]);
+
 add("anartes", "people", 107, 200, "ANARTES & TAURISCI", "Anartes and Taurisci in the northern Carpathians (Ptolemy, 2nd c. AD)", [24.4, 48.05], "anartes",
   "Ptolemy places them in the northernmost part of Decebalus' former kingdom, the northern Carpathians and Bukovina; they were probably Celtic. No source gives their limits: the outline only marks that area.",
   [[23.0, 47.95], [23.9, 48.35], [25.0, 48.4], [25.9, 48.05], [25.4, 47.7], [24.3, 47.75], [23.4, 47.7]]);
