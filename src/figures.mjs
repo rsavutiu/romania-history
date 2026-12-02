@@ -89,6 +89,36 @@ const warrior = parts => ground + parts.join("");
 const emblem = parts => `<ellipse cx="50" cy="128" rx="38" ry="6" fill="#000" opacity=".22"/>` + parts.join("");
 const pot = (fill, deco) => s("M30 52 H70 L66 60 Q86 74 80 98 Q74 120 62 126 H38 Q26 120 20 98 Q14 74 34 60 Z", fill) + s("M28 48 H72 V54 H28 Z", fill) + deco;
 
+
+/* ---------- simple emblems for the cultures and peoples that fill every period ---------- */
+const MARK = {
+  flint: c => emblem([s("M50 22 Q66 40 64 78 Q60 112 50 128 Q40 112 36 78 Q34 40 50 22 Z", c), line("M50 30 L46 60 M54 46 L50 90 M44 80 L50 118", "#00000055", 1.2)]),
+  venus: c => emblem([circ(50, 34, 9, c), s("M40 48 Q30 70 34 88 Q30 104 40 118 H60 Q70 104 66 88 Q70 70 60 48 Z", c), line("M38 72 Q50 80 62 72", "#00000055", 1.4)]),
+  pot: c => emblem([pot(c, line("M26 80 H74 M24 92 H76", "#00000040", 1.4))]),
+  painted: c => emblem([pot(c, line("M26 76 q8 -10 16 0 t16 0 t16 0 M24 96 q9 10 18 0 t18 0 t18 0", "#5a2410", 2.2))]),
+  cup: c => emblem([s("M30 60 H70 L64 110 Q50 118 36 110 Z", c), line("M70 66 Q90 70 84 92 Q80 102 66 100", c, 5)]),
+  kurgan: c => emblem([s("M8 122 Q50 50 92 122 Z", c), s("M44 90 H56 V122 H44 Z", "#3a2a18")]),
+  horse: c => emblem([s("M28 118 L34 78 Q30 56 44 38 L46 26 L52 36 Q70 38 76 56 L72 62 Q64 58 58 62 Q62 80 58 118 Z", c), line("M40 52 Q56 56 66 54", LEATHER, 2), circ(62, 48, 1.8, INK)]),
+  gold: c => emblem([circ(50, 76, 30, GOLD), circ(50, 76, 18, "none"), circ(50, 76, 6, "#8a6410")]),
+  dagger: c => emblem([s("M46 20 L54 20 L56 96 L50 110 L44 96 Z", GOLD), s("M34 96 H66 V104 H34 Z", "#8a6410"), s("M46 104 H54 V126 H46 Z", WOOD)]),
+  shield: c => emblem([circ(50, 76, 34, c), circ(50, 76, 28, "none"), circ(50, 76, 8, IRON)]),
+  pelte: c => emblem([s("M14 60 Q50 30 86 60 Q70 76 86 100 Q50 128 14 100 Q30 76 14 60 Z", c), line("M60 20 L74 130 M68 22 L82 128", WOOD, 2.4)]),
+  helmet: c => emblem([s("M24 96 Q24 40 50 36 Q76 40 76 96 L66 96 L64 74 Q50 66 36 74 L34 96 Z", BRONZE), line("M50 36 V70", "#7a531c", 2)]),
+  fort: c => emblem([s("M10 120 Q50 52 90 120 Z", c), line("M16 112 Q50 64 84 112", "#00000055", 2), s("M40 74 H60 V96 H40 Z", WOOD)]),
+  wheat: c => emblem([line("M50 126 V40 M38 126 Q40 80 34 48 M62 126 Q60 80 66 48", "#b08a2a", 2.4), ...[40, 52, 64, 76].map(y => s(`M50 ${y} q8 -6 6 -14 q-8 4 -6 14 Z M50 ${y} q-8 -6 -6 -14 q8 4 6 14 Z`, GOLD))]),
+  iron: c => emblem([s("M30 96 Q30 72 50 70 Q70 72 70 96 Q50 106 30 96 Z", "#5a5a5a"), line("M20 50 L48 78 M28 44 L54 74", IRON, 4)]),
+  urn: c => emblem([pot(c, circ(50, 84, 6, "none"))]),
+  boulder: c => emblem([s("M22 118 Q16 70 40 46 Q60 34 76 52 Q90 76 80 118 Z", "#9a9488"), circ(42, 72, 5, "#4a463e"), circ(60, 72, 5, "#4a463e"), line("M40 96 Q50 104 60 96", "#4a463e", 3)]),
+};
+const FILL = { aurignacian: ["flint", "#b9ab90"], gravettian: ["venus", "#cdb48a"], epigravettian: ["flint", "#a89a7e"], "iron-gates": ["boulder"], karanovo: ["painted", "#c4834a"],
+  "bug-dniester": ["pot", "#8a6a4a"], dudesti: ["pot", "#7a5a40"], lbk: ["painted", "#9a7a50"], vinca: ["pot", "#3a3330"], tisza: ["painted", "#a86a3a"], iclod: ["painted", "#b8743e"],
+  tiszapolgar: ["pot", "#8a6040"], varna: ["gold"], cernavoda: ["pot", "#6a5040"], bodrogkeresztur: ["cup", "#8a6a48"], petresti: ["painted", "#c0623a"], usatovo: ["kurgan", "#8a7a4a"],
+  baden: ["cup", "#5a4a40"], yamnaya: ["kurgan", "#9a8a52"], ezero: ["pot", "#7a5a44"], glina: ["cup", "#7a6048"], catacomb: ["kurgan", "#8a7848"], babyne: ["pot", "#6a5644"],
+  verbicioara: ["pot", "#7a5a40"], tei: ["dagger"], vatin: ["cup", "#4a4038"], thracians: ["pelte", "#9a6a3a"], srubnaya: ["kurgan", "#7a6a42"], tumulus: ["kurgan", "#6a7a4a"],
+  komarov: ["kurgan", "#7a8a52"], noua: ["cup", "#8a6a50"], lusatian: ["urn", "#7a6a5a"], gava: ["pot", "#2e2a28"], bilozerka: ["pot", "#7a6448"], chernoles: ["fort", "#6a7a4a"],
+  illyrians: ["helmet"], cimmerians: ["horse", "#6a4a30"], sigynnae: ["horse", "#8a6a40"], ploughmen: ["wheat"], puchov: ["fort", "#6a6a58"], quadi: ["shield", "#6a4a2a"],
+  cotini: ["iron"], przeworsk: ["iron"], lengyel: ["painted", "#a8603a"], butmir: ["venus", "#b8865a"], vucedol: ["painted", "#3a3330"], vatya: ["fort", "#7a6a4a"], maros: ["pot", "#7a5a40"],
+  "garla-mare": ["venus", "#8a7a6a"], bosut: ["fort", "#6a6450"], wielbark: ["gold"], "old-europe": ["painted", "#b8743e"], "bronze-age": ["dagger"], "iron-age": ["iron"], bulgars: ["horse", "#5a3a26"], antes: ["pot", "#6a5040"], korchak: ["pot", "#7a6450"], lombards: ["shield", "#4a5a6a"] };
 export const FIGURES = {
   dacians: warrior([draco(), cloak("#5c3b24", BRONZE), legs({ trousers: "#b79d6b" }), tunic("#7a5230", 104), arms("#7a5230"), face("#4a2f1a"), hair("#4a2f1a", true), falxBig(), circ(72, 82, 3.6, SKIN), circ(69, 96, 3.4, SKIN)]),
   getae: warrior([cloak("#7b2d20"), legs({ trousers: "#8d7350", greaves: IRON }), tunic("#c9a86a", 100), scales(48, 84, BRONZE), arms("#c9a86a"), face("#5a3a20"), hair("#5a3a20", true), eyeHelmet(), roundShield("#7a4a22", 16, BRONZE), spear()]),
@@ -151,4 +181,5 @@ export const FIGURES = {
   zarubintsy: emblem([line("M30 120 L46 92", WOOD, 5), s("M44 96 Q40 60 70 46 Q86 42 84 54 Q66 54 56 74 Q52 86 50 96 Z", IRON)]),
   "kiev-culture": emblem([s("M14 110 L50 62 L86 110 Z", "#9a7a3e"), s("M34 110 V92 H66 V110 Z", WOOD), s("M8 112 H92 V118 H8 Z", "#5a4326")]),
   chernyakhov: emblem([s("M18 92 Q50 40 82 92 Z", "#d9c8a0"), line(Array.from({ length: 16 }, (_, i) => "M" + (22 + i * 3.8) + " 92 V112").join(" "), "#bba77c", 2.4), circ(40, 80, 3, "none"), circ(60, 80, 3, "none")]),
+  ...Object.fromEntries(Object.entries(FILL).map(([id, [m, c]]) => [id, MARK[m](c)])),
 };

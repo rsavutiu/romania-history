@@ -247,8 +247,8 @@ const MAC_W = aw("ad200", 79, [19.95, 42.0], [22.17, 42.06]), MAC_E = aw("ad200"
 const DAL_EN = aw("ad200", 78, [20.31, 44.7], [19.97, 42.02]), DAL_ES = aw("ad200", 78, [19.97, 42.02], [19.59, 41.64]);
 const MOESIA_S = [...MAC_W.slice().reverse(), ...DAL_EN.slice().reverse()];
 const AWMC_NOTE = " Inland borders after the Barrington Atlas, as published by the Ancient World Mapping Center (ODbL); along the Danube and the coast the outline follows this map's river and coastline.";
-add("moesia-early", "roman", 46, 85, "MOESIA", "Roman province of Moesia, before Domitian divided it (46 – c. 86)", [24.3, 43.85], "rome-moesia",
-  "One province along the lower Danube until Domitian split it into an Upper and a Lower Moesia during the Dacian war of the 80s. Its border with Thracia first ran north of the Haemus, with Nicopolis ad Istrum and Marcianopolis on the Thracian side; that part is an estimate. The date from which it held all of the Dobruja is simplified." + AWMC_NOTE,
+add("moesia-early", "roman", 14, 85, "MOESIA", "Roman province of Moesia, before Domitian divided it (under Augustus – c. 86)", [24.3, 43.85], "rome-moesia",
+  "Organised under Augustus, before his death in AD 14 (the ruler starts it in AD 14), and one province along the lower Danube until Domitian split it into an Upper and a Lower Moesia during the Dacian war of the 80s. Its border with Thracia first ran north of the Haemus, with Nicopolis ad Istrum and Marcianopolis on the Thracian side; that part is an estimate. The date from which it held all of the Dobruja is simplified." + AWMC_NOTE,
   [river(D, [20.45, 44.83], [28.2, 45.4]), river(D + "+Bratul Sfintu Gheorghe", [28.2, 45.4], [29.6, 44.9]), coast("Romania", [29.6, 44.85], [28.58, 43.74]), coast("Bulgaria", [28.58, 43.74], [28.0, 43.05]),
    ...THRACE_N.slice().reverse(), ...MS_E_LOW.slice().reverse(), ...MOESIA_S]);
 add("moesia", "roman", 86, 199, "MOESIA INFERIOR", "Roman province of Moesia Inferior (86 – late 2nd c.)", [26.1, 43.95], "rome-moesia",
@@ -344,10 +344,10 @@ late("savia", "SAVIA", "Savia, on the Sava (c. 293 – 5th c.)", [16.8, 45.5], "
 /* Peoples */
 add("getae", "people", -650, -61, "GETAE", "Lands of the Getae (approximate)", [26.0, 44.35], "getae",
   "Ancient writers place the Getae on both banks of the lower Danube; Strabo says exact limits were unknown.",
-  [[23.6, 43.85], [24.2, 44.6], [25.4, 45.0], [26.5, 45.35], [27.4, 45.75], river("Siret", [27.9, 45.55], [28.0, 45.4]), river(D, [28.2, 45.4], [28.7, 45.25]), [29.1, 44.9], coast("Romania", [28.9, 44.6], [28.58, 43.74]), [27.2, 43.2], [25.2, 43.2], [23.7, 43.35]]);
-add("agathyrsi", "people", -600, -401, "AGATHYRSI", "Agathyrsi, described by Herodotus (approximate; their extent is unknown)", [24.1, 46.35], "agathyrsi",
-  "No ancient writer gives a boundary; the outline marks the Mureș valley region usually associated with them.",
-  [[22.6, 45.9], [23.2, 46.7], [24.6, 47.1], [25.4, 46.7], [25.3, 46.1], [24.2, 45.8]]);
+  [[23.6, 43.85], [23.9, 44.9], [24.6, 45.25], [25.5, 45.35], [26.5, 45.55], [27.4, 45.75], river("Siret", [27.9, 45.55], [28.0, 45.4]), river(D, [28.2, 45.4], [28.7, 45.25]), [29.1, 44.9], coast("Romania", [28.9, 44.6], [28.58, 43.74]), [27.2, 43.2], [25.2, 43.2], [23.7, 43.35]]);
+add("agathyrsi", "people", -700, -381, "AGATHYRSI", "Agathyrsi, described by Herodotus (approximate; their extent is unknown)", [24.1, 46.35], "agathyrsi",
+  "After the Scythians pushed them off the steppe in the 8th – 7th centuries BC, the Agathyrsi settled in Transylvania; No ancient writer gives a boundary; the outline marks the Transylvanian basin.",
+  [[22.4, 45.9], [22.8, 46.9], [23.8, 47.4], [25.0, 47.3], [25.8, 46.6], [25.7, 45.9], [24.4, 45.7]]);
 add("celts", "people", -380, -150, "CELTS", "Celtic settlement in Transylvania and the north-west (4th – 2nd c. BC)", [23.55, 47.05], "celts",
   "Between the Someș and Mureș and out into the north-western plain; approximate.",
   [[21.9, 47.75], [22.9, 47.85], [24.2, 47.4], [24.9, 46.9], river("Mures", [24.6, 46.5], [23.3, 45.95]), [22.9, 46.5], [22.2, 46.9], [21.6, 47.3]]);
@@ -356,7 +356,7 @@ add("scythians", "people", -400, -100, "SCYTHIANS", "'Little Scythia' by the Dan
   [river(D, [28.0, 44.5], [28.2, 45.4]), river(D + "+Bratul Sfintu Gheorghe", [28.2, 45.4], [29.6, 44.9]), coast("Romania", [29.6, 44.85], [28.8, 44.35]), [28.2, 44.35]]);
 add("bastarnae", "people", -230, 250, "BASTARNAE", "Bastarnae, north and east of the Carpathians (approximate)", [27.9, 47.75], "bastarnae",
   "Placed from the Carpathians eastwards and down towards the delta; no firm limits, and no site is securely theirs.",
-  [[25.6, 48.5], river("Dniester", [26.6, 48.5], [29.6, 46.8]), [29.4, 45.9], [28.5, 45.8], river("Prut", [28.2, 46.1], [26.9, 48.2]), [26.0, 48.0]]);
+  [[24.8, 48.6], [25.4, 49.3], [26.8, 49.2], river("Dniester", [26.6, 48.5], [29.6, 46.8]), [29.4, 45.9], [28.5, 45.8], river("Prut", [28.2, 46.1], [26.9, 48.2]), [26.0, 48.0]]);
 add("costoboci", "people", 100, 200, "COSTOBOCI", "Costoboci, between the Carpathians and the Dniester (approximate)", [26.2, 48.45], "costoboci",
   "Ancient writers disagree; a position north or north-east of Roman Dacia is the usual view.",
   [[24.2, 48.2], [24.8, 48.85], river("Dniester", [25.4, 48.9], [28.0, 48.4]), [27.3, 47.9], [25.9, 47.75], [24.9, 47.85]]);
@@ -393,13 +393,13 @@ add("goths", "people", 270, 376, "GOTHS (Tervingi)", "Gothic Tervingi north of t
   [river("Olt", [24.4, 44.6], [24.85, 43.75]), river(D, [24.9, 43.75], [28.05, 45.3]), river("Prut", [28.2, 45.5], [26.9, 48.1]), [26.1, 47.9], ...ridge([25.7, 47.0], [26.1, 46.0], [25.4, 45.45]), [24.3, 45.2]]);
 add("huns", "people", 376, 454, "HUNS", "Lands under Hunnic power north of the Danube (very approximate)", [22.3, 46.9], "huns",
   "A steppe empire without fixed borders; its base on the Hungarian plain is shown with the lands along the Danube.",
-  [[18.6, 47.8], [20.5, 48.6], [23.5, 48.4], [26.0, 48.3], river("Prut", [27.0, 48.0], [28.2, 45.5]), river(D, [28.05, 45.3], [19.0, 47.75])]);
+  [[18.6, 48.3], [20.5, 49.1], [23.5, 49.3], [26.0, 49.0], [28.6, 48.6], [33.5, 48.6], [33.5, 46.7], coast("Ukraine", [31.6, 46.6], [29.75, 45.6]), [29.7, 45.3], river(D, [28.2, 45.4], [19.0, 47.75])]);
 add("gepids", "people", 454, 567, "GEPIDS", "Gepid kingdom (454 – 567), approximate", [22.4, 46.55], "gepids",
   "Roughly between the Tisza, the Sava and the Carpathians.",
   [[22.32, 48.13], ...TISZA_UP.slice(3), river("Tisa", [20.18, 46.26], [20.28, 45.14]), river(D, [20.5, 44.85], [22.4, 44.7]), ...ridge([22.9, 45.35], [24.4, 45.55], [25.7, 45.8], [25.8, 46.7]), [24.9, 47.5], [23.6, 47.9]]);
 add("avars", "people", 567, 650, "AVARS", "Avar power in the Carpathian Basin (approximate)", [19.9, 46.9], "avars",
   "Centred on the middle Danube and the Tisza; very few Avar finds come from east of the Carpathians.",
-  [river(D, [17.7, 47.75], [19.05, 47.5]), [18.3, 46.2], river(D, [19.4, 45.25], [22.4, 44.7]), [23.0, 45.6], [24.9, 46.1], [24.7, 47.3], [22.8, 48.0], [20.4, 48.4], [18.2, 48.2]]);
+  [river(D, [17.7, 47.75], [19.05, 47.5]), [18.3, 46.2], river(D, [19.4, 45.25], [22.4, 44.7]), [23.0, 45.6], [24.6, 45.6], [25.9, 46.0], [25.6, 47.3], [22.8, 48.0], [20.4, 48.4], [18.2, 48.2]]);
 add("slavs", "people", 500, 650, "SCLAVENI", "Sclaveni north and north-east of the lower Danube (approximate)", [26.9, 46.2], "slavs",
   "Sixth-century writers place them north of the Danube and towards the Dniester, with no exact limits.",
   [river(D, [23.0, 43.95], [28.05, 45.3]), river(D, [28.2, 45.4], [28.8, 45.3]), [29.5, 45.9], river("Dniester", [29.9, 46.5], [26.5, 48.5]), [25.7, 47.8], [25.6, 46.6], [26.0, 45.75], [24.5, 45.15], [23.1, 44.85]]);
@@ -409,8 +409,8 @@ add("scythia-pontic", "people", -650, -270, "SCYTHIA", "The Scythian kingdom on 
   "Ancient writers put Scythia between the Danube and the Don; only its western end is on this map. The coast is real; the north-western edge, against the forest steppe, is an estimate. The kingdom collapsed in the early 3rd century BC under Sarmatian pressure.",
   [[29.7, 45.35], coast("Ukraine", [29.75, 45.6], [31.6, 46.6]), [33.0, 46.7], [33.0, 48.4], [30.8, 48.5], [29.4, 48.1], [28.6, 47.4], river("Prut", [28.15, 46.5], [28.2, 45.5]), [28.6, 45.3], [29.2, 45.42]]);
 add("sarmatia", "people", -200, 250, "SARMATIANS", "Sarmatians on the steppe north of the Black Sea (2nd c. BC – 3rd c. AD)", [31.0, 47.4], "sarmatians",
-  "From the 2nd century BC Sarmatian groups took over the steppe of the Scythians, who were absorbed rather than driven out. Only the western end is on this map; the Dniester as their western limit, towards the Bastarnae, is an estimate. In the 3rd century AD the Goths broke their power here.",
-  [river("Dniester", [29.6, 46.8], [28.9, 47.95]), [30.5, 48.4], [33.0, 48.4], [33.0, 46.7], coast("Ukraine", [31.6, 46.6], [30.3, 46.1])]);
+  "From the 2nd century BC Sarmatian groups took over the steppe of the Scythians, who were absorbed rather than driven out. Only the western end is on this map; it is drawn east of the Dniester and over the Bugeac steppe towards the Danube, which is an estimate. In the 3rd century AD the Goths broke their power here.",
+  [river("Dniester", [29.6, 46.8], [28.9, 47.95]), [30.0, 48.8], [33.0, 48.8], [33.0, 46.7], coast("Ukraine", [31.6, 46.6], [29.75, 45.6]), [29.7, 45.3], [28.9, 45.4], [28.5, 45.8], [29.4, 45.9]]);
 add("neuri", "people", -550, -400, "NEURI", "Neuri, as Herodotus describes them (5th c. BC)", [28.9, 49.15], "neuri",
   "Herodotus places the Neuri north of the Scythians; modern writers put them in today's Belarus, reaching south to the upper Southern Bug, and link them with the Milograd culture. Only their southern edge comes onto this map. The outline is an estimate.",
   [[27.2, 49.6], [28.2, 49.05], [29.2, 48.95], [30.3, 49.2], [31.2, 49.9], [30.8, 51.5], [27.6, 51.5]]);
@@ -429,8 +429,8 @@ add("triballi", "people", -430, -280, "TRIBALLI", "Triballi, between the Morava 
 add("scordisci", "people", -278, -150, "SCORDISCI", "Scordisci around the Sava and the Danube (from c. 279 BC)", [20.1, 44.75], "scordisci",
   "After the Celtic attack on Delphi in 279 BC part of the host is said to have settled at the meeting of the Sava and the Danube, with Singidunum (Belgrade) as its main place; their core was Srem, between the two rivers. The outline follows the wider description of their land: settlements densest in Srem, eastern Slavonia and southern Bačka, the lower Bosna and Drina, and the Great Morava valley to some way above Niš, with the Illyrian-held mountains as the southern limit. All edges except the Danube are estimates.",
   [[18.3, 45.6], [19.2, 45.72], [19.9, 45.45], river(D, [20.05, 45.2], [21.05, 44.66]), [21.3, 44.3], [21.55, 43.85], [21.95, 43.4], [21.75, 43.15], [21.2, 43.4], [20.4, 43.75], [19.45, 44.0], [18.7, 44.45], [18.2, 44.75], [17.95, 45.2]]);
-add("scordisci-great", "people", -149, -15, "SCORDISCI", "Scordisci at their height (2nd – 1st c. BC)", [21.2, 43.95], "scordisci",
-  "In the 2nd century BC they held much of what became Moesia Superior. The 'Lesser Scordisci' lived downstream along the Danube, around Vidin and Vratsa in today's Bulgaria; Strabo puts the line between the two groups at the Danube. Some modern accounts also place Lesser Scordisci north of the river, in Oltenia; that is not drawn here. Burebista later subdued them, and Tiberius defeated them about 14 BC. The outline is an estimate built on those descriptions.",
+add("scordisci-great", "people", -149, 13, "SCORDISCI", "Scordisci at their height (2nd – 1st c. BC)", [21.2, 43.95], "scordisci",
+  "In the 2nd century BC they held much of what became Moesia Superior. The 'Lesser Scordisci' lived downstream along the Danube, around Vidin and Vratsa in today's Bulgaria; Strabo puts the line between the two groups at the Danube. Some modern accounts also place Lesser Scordisci north of the river, in Oltenia; that is not drawn here. Burebista later subdued them, and Tiberius defeated them, probably in 14 BC; after that they appear only as allies of Rome, until Moesia was organised. The outline is an estimate built on those descriptions.",
   [[18.3, 45.6], [19.2, 45.72], [19.9, 45.45], river(D, [20.05, 45.2], [24.45, 43.72]), [24.0, 43.2], [22.6, 42.5], [21.4, 42.1], [20.5, 42.6], [19.45, 43.7], [18.7, 44.45], [18.2, 44.75], [17.95, 45.2]]);
 add("dacii-liberi", "dacian", 107, 271, "FREE DACIANS", "'Free Dacians' outside the Roman province (107 – 271)", [25.75, 46.85], "dacians",
   "Dacians outside the province, called 'neighbouring Dacians' by Dio Cassius, raided it between about 120 and 272. They were most likely concentrated in the valleys and foothills of the Eastern Carpathians, between the Roman frontier in Transylvania and the Siret, where no Sarmatian rule is reported. How Romanised or how hostile to Rome they were is debated.",
@@ -483,6 +483,208 @@ add("chernyakhov", "culture", 230, 400, "Chernyakhov culture", "Chernyakhov (Sâ
 add("greuthungi", "people", 290, 376, "GREUTHUNGI", "Greuthungi Goths on the steppe east of the Dniester (3rd – 4th c.)", [31.0, 46.95], "goths",
   "A Gothic people of the Pontic steppe between the Dniester and the Don; the Tervingi lived west of the Dniester, the Alans east of them. They are securely recorded only from Valens' war of 369; the date drawn here, from about 290, is a convenience. Only their western part is on this map, and the northern edge is an estimate.",
   [river("Dniester", [29.6, 46.8], [28.9, 47.95]), [30.5, 48.2], [33.2, 48.2], [33.2, 46.7], coast("Ukraine", [31.6, 46.6], [30.3, 46.1])]);
+
+/* ----- Filling every period: archaeological cultures and peoples so that no part of the map is left blank. -----
+   Most are broad zones of related finds; their outlines are rough and say so. */
+/* The land of the map, for the Palaeolithic zones that spread over all of it. */
+const LANDZONE = [[17.5, 50.4], [33.5, 50.4], [33.5, 46.7], coast("Ukraine", [31.6, 46.6], [29.75, 45.6]), [29.7, 45.3], coast("Romania", [29.65, 45.0], [28.58, 43.74]), coast("Bulgaria", [28.58, 43.74], [27.98, 42.0]), [28.2, 41.3], [17.5, 41.3]];
+/* The steppe north-west of the Black Sea, for its nomad and herder cultures. */
+const STEPPE = [[28.3, 45.4], [28.6, 46.6], [29.4, 47.3], [30.6, 47.8], [33.5, 48.0], [33.5, 46.7], coast("Ukraine", [31.6, 46.6], [30.3, 46.1]), [29.75, 45.5]];
+/* The Great Hungarian Plain east of the Danube (the Alföld) and the Tisza lands. */
+const TISZA_ZONE = [[19.8, 46.0], [19.9, 47.2], [20.6, 47.9], [21.6, 48.6], [22.6, 48.4], [22.9, 47.8], [22.4, 47.2], [21.9, 46.5], [21.4, 46.0], [20.6, 45.9]];
+/* The Carpathian Basin around the middle Danube. */
+const BASIN = [[17.5, 46.0], [17.7, 47.9], [19.5, 48.5], [21.4, 48.5], [22.1, 47.6], [21.5, 46.4], [20.4, 45.9], [19.0, 45.5]];
+const ZONE = "A broad zone of related finds, outlined from the regions the source lists; not a political border.";
+const OLD = " Drawn over today's land and coast; in the Ice Age the coast and rivers were different.";
+
+add("aurignacian", "culture", -38000, -31001, "Aurignacian", "Aurignacian: the first culture of modern humans in Europe", [25.0, 46.4], "aurignacian",
+  "An Upper Palaeolithic industry of the first modern humans in Europe, 43,000 to 26,000 years ago in most areas; it was found across Europe, so it is drawn over the whole map." + OLD, LANDZONE);
+add("gravettian", "culture", -31000, -19051, "Gravettian", "Gravettian hunters (c. 33,000 – 22,000 years ago)", [25.0, 46.4], "gravettian",
+  "The Upper Palaeolithic culture that followed the Aurignacian across Europe, known for its Venus figurines; drawn over the whole map." + OLD, LANDZONE);
+add("epigravettian", "culture", -19050, -5501, "Epigravettian", "Epigravettian hunter-gatherers, after the last glacial maximum", [25.0, 46.4], "epigravettian",
+  "After the coldest part of the last Ice Age the Gravettian was followed in the Balkans, Ukraine and Italy by the Epigravettian, which lasted into the Mesolithic. Drawn over the whole map until about 5500 BC: hunter-gatherers lived on wherever farming had not yet arrived." + OLD, LANDZONE);
+add("iron-gates", "culture", -9500, -5501, "Lepenski Vir", "Iron Gates hunter-gatherers (Lepenski Vir – Schela Cladovei)", [22.2, 44.62], "iron-gates",
+  "Settlements of Mesolithic hunter-gatherers in the Danube gorge of the Iron Gates, on both banks, with the first farmers coming in later. Drawn as the gorge.",
+  [[21.6, 44.75], [22.2, 44.82], [22.75, 44.72], [22.8, 44.45], [22.3, 44.38], [21.7, 44.55]]);
+add("karanovo", "culture", -6200, -5501, "Karanovo", "Karanovo culture, first farmers of Thrace (c. 6200 – 5500 BC)", [25.4, 42.35], "karanovo", ZONE,
+  [[23.3, 42.2], [23.6, 42.6], [24.6, 42.75], [26.0, 42.85], [27.3, 42.75], [27.6, 42.3], [26.6, 41.9], [25.0, 41.85], [23.8, 41.9]]);
+add("bug-dniester", "culture", -6300, -5001, "Bug–Dniester", "Bug–Dniester culture (c. 6300 – 5000 BC)", [29.2, 48.2], "bug-dniester", ZONE,
+  [[27.2, 48.7], [28.6, 49.2], [30.2, 49.0], [31.0, 48.2], [30.6, 47.3], [29.6, 46.9], [28.6, 47.2], [27.6, 47.9]]);
+add("dudesti", "culture", -5900, -5201, "Dudești", "Dudești culture in Wallachia (6th millennium BC)", [25.6, 44.35], "dudesti",
+  ZONE + " The source gives only 'the 6th millennium BC'; the years on the ruler are a simplification.",
+  [[24.2, 44.0], [24.6, 44.6], [25.6, 44.95], [26.8, 44.85], [27.3, 44.4], [26.8, 44.05], [25.6, 43.75], [24.8, 43.75]]);
+add("lbk", "culture", -5500, -4501, "Linear Pottery", "Linear Pottery culture in the north (c. 5500 – 4500 BC)", [23.3, 48.6], "lbk",
+  ZONE + " Drawn here for the Alföld and the eastern variants: from northern Hungary and Slovakia to western Ukraine and northern Moldavia.",
+  [[18.4, 47.6], [18.6, 48.6], [20.5, 48.9], [22.5, 49.3], [24.6, 49.6], [26.5, 49.4], [27.4, 48.8], [27.3, 47.9], [26.6, 47.4], [25.8, 47.2], [25.3, 47.6], [24.2, 47.9], [22.6, 48.0], [21.4, 47.7], [20.3, 47.3], [19.3, 47.3]]);
+add("vinca", "culture", -5400, -4501, "Vinča", "Vinča (Turdaș) culture (c. 5400 – 4500 BC)", [21.0, 44.5], "vinca", ZONE,
+  [[19.2, 45.5], [20.6, 46.1], [22.0, 46.3], [23.3, 46.0], [23.6, 45.75], [22.9, 45.2], [22.6, 44.6], [23.0, 43.9], [22.7, 43.0], [22.2, 42.3], [21.2, 42.1], [20.2, 42.6], [19.4, 43.4], [18.9, 44.4]]);
+add("tisza", "culture", -5400, -4451, "Tisza", "Tisza culture on the Alföld (c. 5400 – 4450 BC)", [21.0, 47.1], "tisza", ZONE, TISZA_ZONE);
+add("iclod", "culture", -5300, -4001, "Iclod group", "Developed Neolithic of Transylvania (Cluj – Cheile Turzii – Lumea Nouă – Iclod)", [24.0, 46.6], "iclod",
+  ZONE + " The survey names this cultural complex for the Developed Neolithic (c. 5500 – 4000 BC) on the eastern side of the Western Carpathians; it is drawn over central Transylvania.",
+  [[22.9, 46.2], [23.2, 47.1], [24.2, 47.4], [25.3, 47.0], [25.6, 46.2], [24.8, 45.8], [23.6, 45.9]]);
+add("tiszapolgar", "culture", -4500, -4001, "Tiszapolgár", "Tiszapolgár culture (c. 4500 – 4000 BC)", [21.0, 47.1], "tiszapolgar", ZONE, TISZA_ZONE);
+add("varna", "culture", -4500, -4101, "Varna", "Varna culture on the Black Sea coast (c. 4500 BC)", [27.75, 43.25], "varna", ZONE,
+  [[27.1, 43.0], [27.3, 43.6], [27.9, 44.0], [28.55, 43.75], [28.1, 42.95], [27.6, 42.75]]);
+add("cernavoda", "culture", -4000, -3201, "Cernavodă", "Cernavodă culture on the lower Danube (c. 4000 – 3200 BC)", [27.0, 44.3], "cernavoda", ZONE,
+  [[24.5, 43.6], [24.8, 44.4], [26.0, 44.8], [27.6, 45.3], [28.9, 45.3], [29.4, 44.8], [28.7, 43.9], [28.3, 43.1], [27.0, 43.0], [25.6, 43.2]]);
+add("bodrogkeresztur", "culture", -4000, -3601, "Bodrogkeresztúr", "Bodrogkeresztúr culture (c. 4000 – 3600 BC)", [21.0, 47.1], "bodrogkeresztur", ZONE, TISZA_ZONE);
+add("petresti", "culture", -4000, -3501, "Petrești", "Petrești culture of Transylvania (Copper Age)", [24.0, 46.4], "petresti",
+  ZONE + " The survey puts its beginning at the end of the Developed Neolithic, about 4000 BC, and the end of the Neolithic and Copper Age in Romania by 3500 BC at the latest.",
+  [[22.7, 46.1], [23.0, 47.1], [24.2, 47.5], [25.4, 47.0], [25.7, 46.2], [24.9, 45.75], [23.6, 45.8]]);
+add("usatovo", "culture", -3650, -2741, "Usatove", "Usatove culture north-west of the Black Sea (c. 3650 – 2740 BC)", [29.6, 46.6], "usatovo", ZONE,
+  [[27.8, 44.2], [28.0, 45.3], [28.2, 46.4], [28.9, 47.3], [30.0, 47.6], [31.0, 47.2], [31.5, 46.6], [30.4, 46.2], [29.8, 45.6], [29.6, 44.9], [28.8, 44.0], [28.4, 43.8]]);
+add("baden", "culture", -3520, -2691, "Baden", "Baden culture in the Carpathian Basin (c. 3500 – 2700 BC)", [19.8, 47.0], "baden", ZONE,
+  [[17.6, 46.0], [17.8, 47.9], [19.5, 48.6], [21.3, 48.7], [22.3, 48.2], [22.4, 47.3], [21.6, 46.3], [21.2, 45.4], [20.2, 44.9], [18.8, 45.2]]);
+add("yamnaya", "culture", -3300, -2601, "Yamnaya", "Yamnaya (Pit Grave) culture of the steppe (c. 3300 – 2600 BC)", [31.4, 47.1], "yamnaya",
+  ZONE + " Its core was the steppe between the Southern Bug, the Dniester and the Ural; its people also moved west towards the Danube (the Vučedol article links that culture with Yamnaya migrations), so it is drawn here from the Siret eastwards.", [[26.9, 45.6], [27.4, 46.8], [28.6, 47.6], [30.6, 47.8], [33.5, 48.0], [33.5, 46.7], coast("Ukraine", [31.6, 46.6], [30.3, 46.1]), [29.75, 45.5], [28.2, 45.3]]);
+add("ezero", "culture", -3300, -2701, "Ezero", "Ezero culture of Bulgaria (c. 3300 – 2700 BC)", [25.3, 42.7], "ezero", ZONE,
+  [[22.8, 42.2], [23.0, 43.3], [24.0, 43.65], [26.0, 43.6], [27.8, 43.4], [27.7, 42.3], [26.5, 41.9], [24.5, 41.8]]);
+add("glina", "culture", -2600, -2001, "Glina–Schneckenberg", "Glina – Schneckenberg culture (Early Bronze Age)", [25.3, 44.6], "glina",
+  ZONE + " The survey places it in the Early Bronze Age and before the Tei culture, which began about 2000 BC; its start on the ruler is approximate.",
+  [[24.4, 44.0], [24.4, 45.0], [25.0, 45.6], [25.8, 45.8], [26.3, 45.5], [26.6, 44.9], [26.3, 44.1], [25.2, 43.75]]);
+add("catacomb", "culture", -2500, -1951, "Catacomb", "Catacomb culture of the steppe (c. 2500 – 1950 BC)", [31.4, 47.1], "catacomb", ZONE, STEPPE);
+add("babyne", "culture", -2200, -1701, "Babyne", "Babyne (Multi-cordoned Ware) culture (22nd – 18th c. BC)", [30.2, 47.6], "babyne",
+  ZONE + " It reached from the Don to Moldavia.",
+  [[27.0, 46.6], [27.4, 48.0], [28.6, 48.9], [30.6, 48.9], [33.5, 48.8], [33.5, 46.7], [31.5, 46.6], [30.2, 46.2], [29.2, 45.6], [28.2, 45.6]]);
+add("verbicioara", "culture", -2200, -1501, "Verbicioara", "Verbicioara culture of Oltenia (Middle Bronze Age)", [23.5, 44.6], "verbicioara",
+  ZONE + " The survey groups it with the Middle Bronze Age of southern Romania (c. 2200 – 1600/1500 BC).",
+  [[22.4, 44.7], [22.7, 45.15], [23.6, 45.35], [24.3, 45.3], [24.45, 44.5], [24.4, 43.8], [23.5, 43.8], [22.8, 44.2]]);
+add("tei", "culture", -2000, -1301, "Tei", "Tei culture of southern Romania and northern Bulgaria (c. 2000 – 14th c. BC)", [25.5, 44.2], "tei", ZONE,
+  [[23.8, 43.4], [24.2, 44.4], [25.2, 45.0], [26.3, 45.2], [26.9, 44.8], [27.2, 44.2], [26.6, 43.6], [25.2, 43.3]]);
+add("vatin", "culture", -2000, -1501, "Vatin", "Vatin culture of Vojvodina and the Banat (c. 2000 – 1500 BC)", [20.2, 45.0], "vatin", ZONE,
+  [[18.6, 45.5], [19.6, 46.0], [21.0, 46.0], [21.8, 45.5], [22.0, 44.9], [21.5, 44.0], [20.6, 43.6], [19.6, 44.1], [18.8, 44.8]]);
+add("thracians-early", "people", -2000, -651, "THRACIANS", "Thracian peoples south of the Danube (2nd millennium BC – 7th c. BC)", [25.0, 43.0], "thracians",
+  "Thracians had settled in this region by the 2nd millennium BC; written sources name their tribes only later. Drawn over today's Bulgaria as a broad zone.",
+  [[22.4, 43.8], [22.8, 44.2], [24.0, 43.75], [25.6, 43.65], [27.0, 44.05], [28.0, 43.9], [28.55, 43.75], [28.0, 42.9], [27.9, 42.0], [26.0, 41.6], [24.0, 41.6], [22.6, 42.1]]);
+add("srubnaya", "culture", -1700, -1201, "Srubnaya", "Srubnaya (Timber-grave) culture (c. 1900 – 1200 BC)", [31.4, 47.1], "srubnaya",
+  ZONE + " Its heartland was the eastern steppe; the source says it displaced the Babyne culture, which had reached Moldavia, so it is drawn on the western steppe too.", STEPPE);
+add("tumulus", "culture", -1600, -1301, "Tumulus", "Tumulus culture in the Carpathian Basin (c. 1600 – 1300 BC)", [19.6, 47.2], "tumulus", ZONE, BASIN);
+add("komarov", "culture", -1500, -1201, "Komarov", "Komarov culture on the middle Dniester (c. 1500 – 1200 BC)", [26.0, 48.85], "komarov", ZONE,
+  [[24.4, 48.6], [24.6, 49.4], [26.0, 49.6], [27.4, 49.2], [27.6, 48.6], [26.6, 48.2], [25.4, 48.2]]);
+add("noua", "culture", -1400, -1151, "Noua", "Noua culture and related groups (Late Bronze Age)", [27.4, 46.8], "noua",
+  ZONE + " The Romanian article dates it to the end of the Late Bronze Age; the Tei article says Tei was followed by the Noua–Coslogeni culture. The years and the eastern reach are approximate.",
+  [[23.4, 46.6], [24.4, 47.4], [25.6, 47.8], [27.0, 48.4], [28.6, 48.6], [30.6, 48.4], [33.5, 48.0], [33.5, 46.7], [31.5, 46.6], [30.3, 46.1], [29.7, 45.3], [29.2, 44.5], [28.4, 43.8], [26.6, 43.7], [24.6, 43.7], [23.6, 44.2], [24.2, 45.3], [23.6, 46.0]]);
+add("lusatian", "culture", -1300, -501, "Lusatian", "Lusatian culture north of the Carpathians (1300 – 500 BC)", [20.2, 49.1], "lusatian",
+  ZONE + " Most of it lay in Poland; on this map it reaches into Slovakia and western Ukraine, as the source lists them.",
+  [[18.0, 48.4], [19.5, 48.6], [21.5, 48.9], [23.0, 48.6], [24.5, 48.6], [26.0, 49.0], [26.5, 50.6], [17.4, 50.6]]);
+add("gava", "culture", -1200, -801, "Gáva–Holihrady", "Gáva – Holihrady culture (Late Bronze Age)", [24.5, 47.6], "gava",
+  ZONE + " The source lists eastern Slovakia, western Ukraine (Transcarpathia and the Dniester basin), north-western Romania, Moldova and north-eastern Hungary, and hill forts in the Transylvanian uplands; it began in the early 12th century BC.",
+  [[19.5, 48.3], [20.5, 48.8], [22.5, 49.2], [24.8, 49.6], [26.8, 49.4], [28.4, 48.8], [28.6, 47.6], [28.0, 46.6], [27.4, 46.0], [26.0, 45.9], [25.0, 45.8], [23.6, 45.9], [22.4, 46.4], [21.6, 47.2], [20.4, 47.6]]);
+add("bilozerka", "culture", -1150, -901, "Bilozerka", "Bilozerka culture of the steppe (12th – 10th c. BC)", [31.4, 47.1], "bilozerka", ZONE, STEPPE);
+add("chernoles", "culture", -1025, -701, "Chernoles", "Chernoles culture of the forest-steppe (c. 1025 – 700 BC)", [30.4, 48.8], "chernoles", ZONE,
+  [[27.6, 48.6], [28.0, 49.4], [30.0, 49.6], [33.0, 49.4], [33.0, 48.2], [31.0, 48.0], [29.0, 48.0]]);
+add("illyrians", "people", -1000, 9, "ILLYRIANS", "Illyrian peoples of the western Balkans", [19.0, 43.6], "illyrians",
+  "Ancient writers called the peoples of the western Balkans Illyrians: most of today's Albania, Montenegro, Kosovo, much of Croatia and Bosnia and Herzegovina, and western and central Serbia. The name may never have been one people's own. Drawn as a broad zone until Rome's provinces.",
+  [[15.5, 45.4], [17.8, 45.2], [19.2, 44.9], [20.6, 44.3], [21.0, 43.2], [20.8, 42.2], [19.8, 41.5], [18.5, 42.2], [17.0, 43.0], [15.4, 44.0]]);
+add("cimmerians", "people", -900, -651, "CIMMERIANS", "Cimmerian nomads of the steppe (9th – 7th c. BC)", [31.4, 47.1], "cimmerians",
+  "Iranic nomads of the Pontic–Caspian steppe, known from Assyrian records and Greek writers; the Scythians displaced them. Drawn on the western steppe; their limits are unknown.", STEPPE);
+add("sigynnae", "people", -800, -401, "SIGYNNAE", "Sigynnae on the Hungarian plain (9th – 5th c. BC)", [20.3, 46.9], "sigynnae",
+  "An obscure nomadic people of the Scythian cultures who settled on the Pannonian steppe in the 9th – 8th centuries BC; Herodotus says they called themselves colonists from Media. Their limits are unknown.",
+  [[19.0, 45.6], [18.9, 46.8], [19.4, 47.7], [20.6, 48.1], [21.6, 47.8], [22.0, 47.2], [21.4, 46.3], [20.4, 45.8]]);
+add("thracians-south", "people", -650, -471, "THRACIANS", "Thracian tribes south of the Getae (7th – 5th c. BC)", [24.8, 42.6], "thracians",
+  "Before the Odrysian kingdom, the Thracians were divided into many tribes whose political history is almost unknown. Drawn over the land south and west of the Getae.",
+  [[22.4, 43.8], [23.5, 43.8], [23.7, 43.35], [25.2, 43.2], [27.2, 43.2], [27.8, 42.7], [27.6, 42.0], [26.0, 41.6], [24.0, 41.6], [22.6, 42.1]]);
+add("ploughmen", "people", -650, -231, "SCYTHIAN FARMERS", "Farming peoples of the forest-steppe (Herodotus' 'Scythian ploughmen')", [30.3, 48.8], "ploughmen",
+  "Herodotus places farming 'Scythians' in the forest-steppe north of the nomads, between the Dniester and the Dnieper; the Chernoles culture lay where he later put his Scythian ploughmen. The outline is an estimate.",
+  [[26.3, 48.4], [26.6, 49.3], [28.0, 49.5], [30.0, 49.5], [33.0, 49.3], [33.0, 48.3], [30.8, 48.3], [29.0, 47.9], [27.6, 48.2]]);
+add("celts-plain", "people", -400, 20, "CELTS", "Celts in the Carpathian Basin (4th c. BC – early 1st c. AD)", [19.3, 47.4], "celts",
+  "The La Tène culture of the Celts spread in the 4th century BC into the Carpathian Basin; oppida appear as far east as Hungary in the 2nd century BC, and the culture reached Slovakia and Serbia. Drawn over the middle Danube, the plain, Slovakia and the Banat; their peoples and limits changed and are not drawn one by one.",
+  [[17.5, 46.0], [17.7, 47.9], [18.6, 49.3], [20.5, 49.4], [21.8, 48.8], [22.1, 47.6], [21.8, 46.4], [21.6, 45.2], [20.6, 44.8], [19.2, 45.2]]);
+add("puchov", "culture", -200, 100, "Púchov", "Púchov culture of northern Slovakia (2nd c. BC – 1st c. AD)", [19.6, 49.0], "puchov",
+  ZONE + " Most likely founded by the Celtic Cotini and/or the Anartes.",
+  [[17.8, 48.6], [18.6, 49.4], [20.0, 49.5], [21.5, 49.3], [21.8, 48.8], [20.6, 48.5], [19.2, 48.4]]);
+add("getae-late", "people", -43, 13, "GETAE & THRACIANS", "Getae and Thracians south of the Danube, after Burebista (44 BC – early 1st c. AD)", [26.0, 43.85], "getae",
+  "After Burebista the lands between the Danube and the Haemus were held by Getic and Thracian rulers; Marcus Licinius Crassus campaigned here in 29 – 27 BC against the Bastarnae and, it is assumed, the Dacians, before Rome organised the province of Moesia under Augustus. The outline is an estimate.",
+  [river(D, [22.5, 44.2], [28.2, 45.4]), river(D + "+Bratul Sfintu Gheorghe", [28.2, 45.4], [29.6, 44.9]), coast("Romania", [29.6, 44.85], [28.58, 43.74]), coast("Bulgaria", [28.58, 43.74], [28.0, 43.05]), ...THRACE_N.slice().reverse(), [22.8, 43.6]]);
+add("thrace-client", "people", -20, 45, "THRACIAN KINGDOM", "Thracian client kingdom of Rome (c. 20 BC – AD 46)", [25.3, 42.45], "odrysians",
+  "The Odrysian kingdom of Thrace became a Roman client kingdom about 20 BC; Claudius annexed it in AD 46 as the province of Thracia. Drawn as the province's first extent.",
+  [...THRACE_N, coast("Bulgaria", [28.0, 43.05], [27.98, 42.0]), [28.3, 41.2], [26.0, 40.6], [24.6, 40.6], [24.0, 41.3], [23.05, 42.0], [23.3, 43.0]]);
+add("quadi", "people", 20, 400, "QUADI", "Quadi north of the Danube (c. AD 20 – 400)", [17.9, 48.6], "quadi",
+  "A Germanic people with a kingdom centred in today's western Slovakia, north of the Roman border on the Danube, from about AD 20; they first lived near the Morava. Only their eastern edge comes onto this map.",
+  [[16.6, 48.2], [16.9, 49.2], [18.2, 49.5], [19.0, 48.9], [18.9, 48.1], [17.9, 47.85], [17.0, 48.0]]);
+add("cotini", "people", 101, 250, "COTINI", "Cotini in the Slovak mountains (to the mid-3rd c.)", [19.6, 49.0], "cotini",
+  "A Celtic-speaking people of the mountains of today's Slovakia, recorded from Augustus to the mid-3rd century, subject to the Quadi and known as ironworkers.",
+  [[17.8, 48.6], [18.6, 49.4], [20.0, 49.5], [21.5, 49.3], [21.8, 48.8], [20.6, 48.5], [19.2, 48.4]]);
+add("przeworsk-south", "culture", 150, 400, "Przeworsk", "Przeworsk culture south of the Vistula (towards the Tisza and Dniester)", [22.9, 48.9], "przeworsk",
+  ZONE + " The source says the culture later spread south beyond the Carpathians towards the headwaters of the Tisza, and east towards the headwaters of the Dniester; it is associated with the Vandals. How far south it reached into northern Hungary is an estimate.",
+  [[19.4, 48.0], [19.6, 49.0], [21.0, 49.6], [23.5, 49.9], [25.6, 49.7], [25.4, 49.0], [24.0, 48.5], [22.8, 48.2], [21.6, 47.9], [20.4, 47.8]]);
+add("santana-ro", "culture", 290, 400, "Sântana de Mureș", "Sântana de Mureș culture in today's Romania (late 3rd – 4th c.)", [24.6, 46.2], "chernyakhov",
+  ZONE + " The Romanian name of the Chernyakhov culture comes from a cemetery at Sântana de Mureș in Transylvania; it is drawn here over Transylvania, Wallachia and Moldavia, for a culture thought to mix Gothic, Geto-Dacian and Sarmatian populations.",
+  [[22.6, 46.2], [23.0, 47.3], [24.0, 47.8], [25.6, 47.9], [27.0, 48.0], [28.2, 45.5], [28.0, 45.3], [26.0, 43.9], [24.0, 43.8], [22.5, 44.6], [22.2, 45.4], [22.0, 46.0]]);
+add("gepids-early", "people", 260, 453, "GEPIDS", "Gepids in the north-east of the Carpathian Basin (3rd – 5th c.)", [23.0, 47.5], "gepids",
+  "The Gepids are first mentioned in the 3rd century. In 291 the Tervingi and Taifals fought the Vandals and Gepids, and finds suggest the Gepids contested the Someș region of Transylvania with them. They then lived under the Huns. The outline is an estimate.",
+  [[21.8, 47.2], [22.0, 48.0], [23.0, 48.3], [24.4, 48.0], [24.6, 47.2], [23.6, 46.6], [22.6, 46.6]]);
+add("gepids-west", "people", 454, 567, "GEPIDS", "Gepid lands between the Danube and the Tisza (454 – 567)", [19.9, 45.9], "gepids",
+  "The Gepid kingdom reached Sirmium between the Danube and the Sava; how far north their rule went between the Danube and the Tisza is not clear.",
+  [[19.05, 45.4], [18.95, 46.6], [19.0, 47.6], [19.6, 48.3], [20.8, 48.3], [20.6, 47.4], [20.2, 46.3], [20.3, 45.4], [20.0, 44.9], [19.2, 44.95]]);
+add("huns-late", "people", 455, 469, "HUNS", "Huns north of the lower Danube after Attila (454 – 469)", [27.0, 46.0], "huns",
+  "After the battle of the Nedao in 454 the Huns lost much of their empire; the western Huns under Attila's son Dengizich attacked the Romans in 467 and were surrounded. After his death the Huns seem to have been absorbed by other groups such as the Bulgars. The end year and the limits are estimates.",
+  [[24.4, 44.0], [24.8, 45.2], [26.0, 45.9], [26.6, 47.6], [28.6, 48.0], [30.6, 47.6], [31.5, 46.6], [30.3, 46.1], [29.6, 45.3], [28.0, 45.3], [26.0, 43.95]]);
+add("bulgars", "people", 470, 602, "BULGARS", "Bulgars and Kutrigurs on the steppe (late 5th – 6th c.)", [31.4, 47.1], "bulgars",
+  "The Bulgars were Turkic semi-nomadic tribes of the Pontic–Caspian steppe in the 5th – 7th centuries. In the 6th century the Kutrigurs held the steppe west of the Utigurs and warred with the Byzantine Empire; late in the century the Avars absorbed them. Only the western steppe is drawn.", STEPPE);
+add("antes", "people", 500, 602, "ANTES", "Antes, Slavs of the north-western Black Sea region (6th c.)", [30.2, 48.3], "antes",
+  "An early Slavic tribal polity of the 6th century on the lower Danube and in the north-western Black Sea region, today's Moldova and central Ukraine; first mentioned in 518, later allies of Byzantium. Associated with the Penkovka culture. The outline is an estimate.",
+  [[27.8, 48.4], [29.0, 49.2], [31.0, 49.4], [33.5, 49.4], [33.5, 47.9], [30.6, 47.8], [29.4, 47.3], [28.6, 46.6], [28.3, 47.3]]);
+add("korchak", "culture", 470, 602, "Prague–Korchak", "Prague – Korchak culture of the early Slavs (late 5th – 6th c.)", [25.3, 49.0], "korchak",
+  ZONE + " Most of its sites date from the late 5th and early 6th century; drawn north of the Carpathians and on the upper Dniester.",
+  [[20.5, 48.6], [21.5, 49.4], [24.0, 49.8], [27.0, 50.0], [28.6, 49.4], [28.0, 48.4], [26.4, 48.0], [24.8, 47.9], [23.0, 48.1], [21.6, 48.3]]);
+add("lombards", "people", 547, 568, "LOMBARDS", "Lombards in Pannonia (c. 547 – 568)", [17.8, 46.6], "lombards",
+  "The Lombards settled in the middle Danube region in the 5th century; King Audoin moved his people further south into Pannonia, and after defeating the Gepids in 567 Alboin led them into Italy in 568. Only the eastern edge of Pannonia is on this map.",
+  [[16.0, 46.2], [16.2, 47.9], [17.9, 47.8], [18.9, 47.8], [18.95, 46.0], [18.9, 45.6], [17.5, 45.6]]);
+
+/* ----- Second round of filling gaps. ----- */
+add("lengyel", "culture", -5000, -4001, "Lengyel", "Lengyel culture on the middle Danube (c. 5000 – 4000 BC)", [17.8, 47.0], "lengyel",
+  ZONE + " It was centred on the middle Danube, with its type site in Tolna county, Hungary; only its eastern part is on this map.",
+  [[16.2, 46.0], [16.5, 48.6], [18.4, 48.7], [19.0, 47.8], [18.95, 46.0], [18.4, 45.7], [17.0, 45.7]]);
+add("butmir", "culture", -5100, -4501, "Butmir", "Butmir culture of central Bosnia (c. 5100 – 4500 BC)", [18.3, 44.05], "butmir",
+  ZONE + " It lay along the Bosna, from Sarajevo to Zavidovići.", [[17.9, 43.7], [17.9, 44.5], [18.4, 44.6], [18.7, 44.1], [18.6, 43.7], [18.2, 43.6]]);
+add("vucedol", "culture", -3000, -2201, "Vučedol", "Vučedol culture (c. 3000 – 2200 BC)", [19.0, 45.3], "vucedol",
+  ZONE + " It was centred in Syrmia and eastern Slavonia, and possibly spread over the Pannonian plain and the western Balkans; only the centre is drawn.",
+  [[17.5, 45.0], [17.6, 46.2], [18.9, 46.6], [20.0, 46.2], [20.5, 45.2], [20.3, 44.4], [19.4, 44.0], [18.2, 44.2]]);
+add("balkan-eba", "culture", -2700, -2001, "Early Bronze Age", "Early Bronze Age of the eastern Balkans (after Ezero)", [25.3, 42.8], "ezero",
+  ZONE + " The Ezero article places that culture in a wider Balkan–Danubian Early Bronze Age horizon; this map has no named culture for Bulgaria between Ezero's end (about 2700 BC) and about 2000 BC, so the horizon is drawn instead.",
+  [[22.8, 42.2], [23.0, 43.3], [24.0, 43.65], [26.0, 43.6], [27.8, 43.4], [27.7, 42.3], [26.5, 41.9], [24.5, 41.8]]);
+add("vatya", "culture", -2000, -1401, "Vatya", "Vatya culture on the middle Danube (c. 2000 – 1400 BC)", [19.0, 46.95], "vatya",
+  ZONE + " Known for fortified settlements such as Százhalombatta-Földvár on the Danube.",
+  [[18.3, 46.3], [18.4, 47.7], [19.4, 47.8], [19.9, 47.3], [19.6, 46.4], [18.9, 46.1]]);
+add("maros", "culture", -2200, -1501, "Mureș", "Mureș (Maros, Periam – Pecica) culture on the lower Mureș", [21.0, 46.2], "maros",
+  ZONE + " A Middle and Late Bronze Age culture of northern Banat, southern Crișana and the south-east of the Great Plain, between the Vatin culture to the south and the Otomani culture to the north. The survey of the Bronze Age in Romania names it in the Middle Bronze Age (c. 2200 – 1600/1500 BC), which the ruler uses.",
+  [[20.2, 45.6], [20.0, 46.5], [20.8, 46.8], [21.8, 46.6], [22.0, 46.0], [21.3, 45.6]]);
+add("garla-mare", "culture", -2200, -1501, "Gârla Mare", "Gârla Mare (Žuto Brdo) culture on the Danube", [23.4, 44.05], "garla-mare",
+  ZONE + " Known for its clay figurines and cremation cemeteries along the Danube; the survey of the Bronze Age in Romania names it in the Middle Bronze Age (c. 2200 – 1600/1500 BC), which the ruler uses.",
+  [[22.4, 44.75], [23.0, 44.4], [24.0, 43.95], [24.6, 43.75], [24.2, 43.55], [23.0, 43.75], [22.3, 44.3]]);
+add("bosut", "culture", -1000, -501, "Bosut", "Bosut culture of Vojvodina and northern Serbia (early Iron Age)", [20.2, 45.0], "bosut",
+  ZONE + " It flourished in the first half of the 1st millennium BC, until the Scythians arrived, with fortified settlements on Fruška Gora, the Vršac hills and the Titel plateau; its people are thought by some to be Triballi, by others Daco-Getae.",
+  [[18.9, 45.0], [19.1, 45.9], [20.4, 46.1], [21.5, 45.6], [21.5, 44.6], [20.7, 43.9], [19.6, 44.2]]);
+add("getae-north", "people", -600, -71, "GETAE", "Getic hill forts of Moldavia (6th – 1st c. BC)", [27.4, 47.4], "getae",
+  "North of the Danube plain the Getae built hill forts in Moldavia and on the Dniester, such as Stâncești, Cotnari and Butuceni, shown on this map. Who ruled them, and how far north they reached, is not known; the outline is an estimate.",
+  [[25.8, 47.9], [27.0, 48.4], [28.3, 48.3], [29.3, 47.6], [29.0, 46.8], [28.0, 46.4], [27.2, 45.8], [26.4, 45.8], [26.0, 46.6]]);
+add("dacians-early", "dacian", -300, -71, "DACIANS", "Dacians before Burebista (c. 300 – 71 BC)", [24.4, 46.3], "dacians",
+  "Most Dacian fortified towns (davae) and citadels on this map date from the 2nd century BC, a few from earlier. By about 300 BC the Getae had formed a state, and Celts came into the region in the 3rd century BC; before Burebista united them, the Dacians formed several groups whose limits are not known. The outline is an estimate.",
+  [[22.3, 47.6], [23.6, 47.95], [25.2, 47.9], [26.3, 47.7], [26.9, 46.2], [26.4, 45.4], [25.0, 45.2], [23.5, 45.2], [22.4, 45.6], [21.8, 46.3]]);
+add("thracians-late", "people", -280, -21, "THRACIANS", "Thracian kingdoms south of the Haemus (3rd – 1st c. BC)", [24.8, 42.4], "thracians",
+  "After Lysimachus and Seuthes III, Thracian kings still ruled south of the Haemus; Philip V of Macedon fought the Odrysians in the 180s BC, and a Thracian king Cotys fought for Perseus against Rome in 171 – 168 BC. Who ruled where is mostly unknown.",
+  [[22.4, 43.8], [23.25, 43.82], [23.35, 43.25], [24.65, 43.2], [27.2, 43.2], [27.6, 42.75], [27.9, 42.0], [26.0, 41.6], [24.0, 41.6], [22.6, 42.1]]);
+add("triballi-late", "people", -279, 13, "TRIBALLI", "Triballi between the Ciabrus and the Utus (after 279 BC)", [23.95, 43.5], "triballi",
+  "Pushed east by the Scordisci about 279 BC, the Triballi went on troubling the Roman governors of Macedonia; in Ptolemy's time they held only the land between the Ciabrus (Tsibritsa) and the Utus (Vit), with Oescus as their chief town. The outline is that land, roughly.",
+  [[23.25, 43.82], [24.6, 43.72], [24.65, 43.2], [23.35, 43.25]]);
+add("wielbark", "culture", 230, 400, "Wielbark", "Wielbark culture expanding towards the upper Dniester (3rd – 4th c.)", [26.0, 49.4], "wielbark",
+  ZONE + " A culture of today's Poland linked with the Gutones, possible ancestors of the Goths; in the first half of the 3rd century it expanded south along the Vistula and the Bug towards the upper Dniester. Only its southern edge is on this map.",
+  [[24.6, 48.6], [24.0, 50.5], [27.5, 50.5], [28.0, 49.2], [27.0, 48.5], [25.6, 48.4]]);
+
+/* ----- Background horizons: they mark that the land was settled where no named culture is drawn. ----- */
+add("old-europe", "culture", -6000, -3501, "Old Europe", "Old Europe, the Neolithic and Copper Age farming world of the Danube", [22.0, 43.2], "old-europe",
+  "A background zone. Archaeologists call the Neolithic and Copper Age of south-eastern Europe, centred on the lower Danube, 'Old Europe' or the Danube civilisation; at its peak, about 5000 – 3500 BC, some villages were larger than the first cities of Mesopotamia. The named cultures drawn on top of it are its local groups; the outline is rough.",
+  [[17.5, 43.0], [17.5, 45.0], [17.8, 47.8], [18.4, 49.4], [21.0, 49.6], [23.5, 49.0], [26.5, 48.6], [30.0, 48.8], [31.0, 47.5], [30.3, 46.2], [29.7, 45.3], coast("Romania", [29.65, 45.0], [28.58, 43.74]), coast("Bulgaria", [28.58, 43.74], [27.98, 42.0]), [27.9, 41.5], [23.0, 41.0], [19.5, 41.5]]);
+add("bronze-europe", "culture", -3500, -801, "Bronze Age", "Bronze Age Europe (c. 3500 – 800 BC)", [21.2, 43.0], "bronze-age",
+  "A background zone. The European Bronze Age began with the Maykop culture of the North Caucasus about 3500 BC and the Aegean Bronze Age about 3200 BC and lasted until about 800 BC in central Europe; the named cultures drawn on top of it are its local groups. Where none is drawn, this map has no named culture for the place and time, not an empty land.", LANDZONE);
+
+add("iron-europe", "culture", -800, -1, "Iron Age", "Iron Age Europe before Rome (from c. 800 BC)", [21.2, 43.0], "iron-age",
+  "A background zone. Ironworking reached Europe in the late 11th century BC, probably from the Caucasus, and slowly spread north and west over the next 500 years; the period ended with the Roman conquest in much of Europe. The peoples and cultures drawn on top of it are its local groups. Where none is drawn, this map has no named people for the place and time, not an empty land.", LANDZONE);
+
+add("iron-europe-north", "culture", 1, 602, "Iron Age", "Iron Age peoples beyond the Roman frontier (to the Migration Period)", [27.0, 49.0], "iron-age",
+  "A background zone north of the Danube. Outside the lands Rome conquered, the Iron Age lasted into the early centuries AD, until Christianisation or the Migration Period. The peoples and cultures drawn on top of it are its local groups; where none is drawn, this map has no named people for the place and time.",
+  [[17.5, 50.4], [33.5, 50.4], [33.5, 46.7], coast("Ukraine", [31.6, 46.6], [29.75, 45.6]), [29.7, 45.3], river(D, [28.2, 45.4], [17.94, 47.76]), [17.5, 47.8]]);
 
 /* Prehistoric cultures: broad zones of related finds, not states. */
 const Z = "A broad zone of related finds, outlined from the regions the sources list; not a political border.";
