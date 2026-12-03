@@ -53,14 +53,17 @@ h1{font:700 clamp(32px,5vw,52px)/1.05 Cinzel,Georgia,serif;margin:0 0 10px;text-
 .road.certain{stroke:#4a2006;stroke-opacity:.75}
 .road.hypothetical{stroke-dasharray:calc(2px*var(--k)) calc(3px*var(--k))}
 .showdacia .road.dacia,.showempire .road.empire{display:inline}
-.pl{display:none}
-.pl.on{display:inline}
+/* Detail comes with the zoom: from far off only the main sites, then towns and strongholds, and close in every fort. */
+.pl{opacity:0;visibility:hidden;transition:opacity .6s,visibility .6s}
+.pl:not(.on){display:none}
+.pl.on.major,.pl.on.here,#map.z2 .pl.on:is(.city,.citadel,.greek,.fortress),#map.z3 .pl.on{opacity:1;visibility:visible}
 .pl .sym{stroke:#f3f2ea;stroke-width:.9;stroke-linejoin:round}
 .pl.fort .sym{fill:#2b2b2b}.pl.fortress .sym{fill:#8c1d10;stroke:#1c0603;stroke-width:1}.pl.city .sym{fill:#b4321f}
 .pl.citadel .sym{fill:#a86a06;stroke:#2e1b00}.pl.dava .sym{fill:#e0a62e;stroke:#4a2f00}.pl.greek .sym{fill:#2f6fb0;stroke:#fff}
 .pl.citadel text,.pl.dava text{fill:#4a2f00}.pl.greek text{fill:#123f6b}
 .pl text{display:none;pointer-events:none}
-.pl.lab text{display:inline}
+.pl.lab text{display:inline;animation:namein .5s ease-out}
+@keyframes namein{from{opacity:0}}
 .pl.has{cursor:pointer}
 .pl.has .sym{stroke:#fff;stroke-width:1.3}
 .pl,.work,.raid{cursor:help}
@@ -112,12 +115,28 @@ h1{font:700 clamp(32px,5vw,52px)/1.05 Cinzel,Georgia,serif;margin:0 0 10px;text-
 .reg.on:hover{fill:color-mix(in srgb,var(--c) 28%,transparent);stroke-width:calc(2.6px*var(--k))}
 .reg.on.sel{fill:color-mix(in srgb,var(--c) 32%,transparent);stroke-width:calc(3.5px*var(--k))}
 .edge{fill:none;stroke:var(--c);stroke-opacity:.34;stroke-width:calc(14px*var(--k))}
-.edge.roman{stroke-opacity:.42;stroke-width:calc(9px*var(--k))}
+.edge.roman{stroke-opacity:.2;stroke-width:calc(5px*var(--k))}
+.reg.roman{stroke-width:calc(.8px*var(--k));stroke-opacity:.75}
+/* The edge of the empire as a whole, far heavier than the lines between its provinces. */
+#limes,#limes *{pointer-events:none}
+#inside path{fill:#000;stroke:#000;stroke-width:1.2;stroke-linejoin:round}
+#limes .front{fill:none;stroke-linejoin:round;stroke-linecap:round}
+#limes .front.glow{stroke:#ffd45e;stroke-opacity:.45;stroke-width:calc(19px*var(--k))}
+#limes .front.case{stroke:#fff1c9;stroke-width:calc(12.5px*var(--k))}
+#limes .front.line{stroke:#9c140d;stroke-width:calc(9px*var(--k))}
+/* While it marches, the moving shape stands in for the provinces' own fills. */
+#marching{display:none}.advancing #marching{display:inline}.advancing #rest{display:none}
+#marching .taken{fill:#c2312a;fill-opacity:.2;stroke:none}
+#marching .front.glow{stroke-width:calc(15px*var(--k));stroke-opacity:.75}#marching .front.case{stroke-width:calc(8px*var(--k))}#marching .front.line{stroke-width:calc(4.8px*var(--k))}
+.advancing path.reg.roman,.advancing path.edge.roman{opacity:0!important;transition:none}
+.reg.roman,.edge.roman{transition:opacity .8s,visibility .8s}
+.quiz #limes{display:none}
 .edge.dacian{stroke-opacity:.36;stroke-width:calc(13px*var(--k))}
 .edge.people,.edge.culture,.edge.other{stroke-opacity:.2;stroke-width:calc(26px*var(--k))}
 .road,.work-x,.riv,.danube,.lake,.roline,.nbr+.ro{pointer-events:none}
 .people{--c:#5a4a90}
-.reg.people{stroke-dasharray:calc(6px*var(--k)) calc(4px*var(--k))}
+.reg.people{stroke-dasharray:calc(6px*var(--k)) calc(4px*var(--k));fill:color-mix(in srgb,var(--c) 19%,transparent)}
+[data-r=dacia-goths]{--c:#2f5f96}[data-r=dacia-left]{--c:#7a6248}[data-r=gepids-early],[data-r=gepids-west]{--c:#16707a}
 [data-r=getae]{--c:#a86e12}[data-r=agathyrsi]{--c:#7a5a9a}[data-r=celts]{--c:#1f7a52}[data-r=scythians]{--c:#a0452a}[data-r=bastarnae]{--c:#4f6a3a}
 [data-r=costoboci]{--c:#7a6a2a}[data-r=carpi]{--c:#c2560f}[data-r=iazyges],[data-r=iazyges-118]{--c:#7b3478}[data-r=roxolani]{--c:#8a3f66}[data-r=goths]{--c:#2f5f96}
 [data-r=scythia-pontic]{--c:#a0452a}[data-r=sarmatia]{--c:#7b3478}[data-r=neuri]{--c:#4f6f8a}[data-r^=odrysae]{--c:#b0552a}[data-r=lysimachus]{--c:#3a5f9a}[data-r=triballi]{--c:#8a6a2a}[data-r^=scordisci]{--c:#1f6a5a}[data-r=anartes]{--c:#3f7a4a}[data-r=vandals]{--c:#6a4a8a}[data-r=taifali]{--c:#9a5a2a}
@@ -150,7 +169,7 @@ h1{font:700 clamp(32px,5vw,52px)/1.05 Cinzel,Georgia,serif;margin:0 0 10px;text-
 .badge circle{fill:var(--gold);stroke:#0e3039;stroke-width:1}
 .badge .glyph{color:#0e3039}
 .bt{display:none;cursor:help}.bt.on{display:inline}
-.bt circle{fill:#fff4ec;stroke:#8c1d10;stroke-width:1.6}
+.bt circle{fill:#fff4ec99;stroke:#8c1d10;stroke-width:1.2}
 .bt.vague circle{stroke-dasharray:2.5 2}
 .bt .glyph{color:#8c1d10}
 /* Sword strike, once: on the hovered battle marker, and when a battle becomes the current event. The swords part, meet and give off a ring. */
@@ -164,7 +183,7 @@ h1{font:700 clamp(32px,5vw,52px)/1.05 Cinzel,Georgia,serif;margin:0 0 10px;text-
 @keyframes strike-b{0%{transform:none;animation-timing-function:ease-out}40%{transform:rotate(22deg);animation-timing-function:cubic-bezier(.6,0,1,.6)}56%{transform:rotate(-7deg)}70%{transform:rotate(9deg)}84%{transform:rotate(-2deg)}100%{transform:none}}
 @keyframes clank{0%,55%{opacity:0;transform:scale(.4)}57%{opacity:1;transform:scale(.8)}100%{opacity:0;transform:scale(3.2)}}
 .fig{display:none;cursor:pointer}.fig.on{display:inline}
-.fig .fb{fill:#f3f2eacc;stroke:#0e3039;stroke-width:1}
+.fig .fb{fill:transparent;stroke:transparent;stroke-width:1}.fig.cur .fb{fill:#f3f2ea99}
 .fig:hover .fb{fill:#fff;stroke:var(--gold);stroke-width:2.5}
 /* The Dacian standard's tail flutters on the hovered or current figure. The drawing is reached through <use>, so the switch is an inherited variable. */
 .tail{transform-origin:20px 18px;animation:var(--sway,none) 1.2s ease-in-out infinite}
@@ -220,7 +239,7 @@ body.quizzing .now,body.quizzing .borders{visibility:hidden}
 /* The Dacians' panel: who is who among nobles and warriors. */
 .types{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:6px}
 .types figure{margin:0;display:flex;gap:8px;align-items:flex-start;background:var(--bg3);border-radius:8px;padding:6px}
-.types img{width:64px;height:64px;image-rendering:pixelated;background:#e9e4d4;border-radius:6px;flex:none}
+.types img{width:72px;height:72px;object-fit:contain;image-rendering:pixelated;background:#e9e4d4;border-radius:6px;flex:none}
 .types figcaption{font-size:13px;line-height:1.35;color:#dce6e4}.types b{display:block;color:var(--ink)}
 /* A Roman standard beside the name of each Roman province. */
 .std{display:none;pointer-events:none}.std.on{display:inline}.std image{image-rendering:pixelated}
@@ -234,13 +253,34 @@ body.quizzing .now,body.quizzing .borders{visibility:hidden}
 @keyframes rock{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg) translateY(.6px)}}
 /* The current event's marker drops into place when the camera arrives. */
 @media(prefers-reduced-motion:no-preference){#mk .mk.pop{animation:pop .6s cubic-bezier(.3,1.6,.5,1) 1;transform-box:fill-box;transform-origin:50% 50%}
-.raid.on path{animation:flicker 1.3s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 80%}}
+}
 @keyframes pop{0%{transform:translateY(-14px) scale(.4);opacity:0}60%{opacity:1}100%{transform:none}}
 @keyframes flicker{0%{fill:#e8601c;scale:1}40%{fill:#ffb02e;scale:1.08 1.14}70%{fill:#d9451a;scale:.96 1.02}100%{fill:#f58a22;scale:1.05 1.1}}
 .smoke{fill:#5b5550;pointer-events:none}
+/* Peoples on the move: the way still ahead faintly, the way covered strongly, with light running along it. */
+.move path{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.move .ahead{stroke:#a3004f;stroke-opacity:.4;stroke-width:calc(2px*var(--k));stroke-dasharray:calc(2px*var(--k)) calc(7px*var(--k))}
+.move .trail{stroke:#d0146a;stroke-opacity:.8;stroke-width:calc(4px*var(--k))}
+.move .flow{stroke:#fff0f6;stroke-width:calc(1.6px*var(--k));stroke-dasharray:calc(4px*var(--k)) calc(10px*var(--k));animation:flow 1.1s linear infinite;pointer-events:none}
+/* As on campaign routes, a dashed line is a modern reconstruction. */
+.move.proposed .trail{stroke-dasharray:calc(9px*var(--k)) calc(7px*var(--k));animation:ants 1.4s linear infinite}
+.move.proposed .flow{display:none}
+@keyframes ants{from{stroke-dashoffset:calc(16px*var(--k))}to{stroke-dashoffset:0}}
+.move .grab{stroke:transparent;stroke-width:calc(14px*var(--k));cursor:pointer}
+@keyframes flow{from{stroke-dashoffset:calc(14px*var(--k))}to{stroke-dashoffset:0}}
+.mlab{font:600 13px "Source Sans 3",sans-serif;fill:#fff;paint-order:stroke;stroke:#7a0a3d;stroke-width:3.5px;stroke-linejoin:round}
+.token{animation:bob .62s ease-in-out infinite alternate}
+.mover.still .token{animation:none}
+@keyframes bob{from{transform:translateY(0) rotate(-3deg)}to{transform:translateY(-4px) rotate(3deg)}}
+.movebar{position:absolute;left:128px;right:56px;top:10px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px;pointer-events:none;z-index:3}
+.movebar b{color:#fff;text-shadow:0 0 4px #000,0 0 2px #000}
+.movebar[hidden]{display:none}
+.mapbox svg.quiz~.movebar{display:none}
+.movebar button{pointer-events:auto;border:1px solid #ffd0e5;background:#a50f55e6;color:#fff;border-radius:999px;padding:3px 10px;font:inherit;cursor:pointer}
+.movebar button::after{content:" ➜"}
 .spr{overflow:hidden}.spr image{image-rendering:pixelated;animation:step calc(var(--f)*.13s) steps(var(--f)) infinite}
 @keyframes step{to{transform:translateX(calc(var(--f)*-1*var(--s,64px)))}}
-.mapbox svg .spr{position:static;width:40px;height:40px}
+.mapbox svg .spr{position:static}
 .pip{fill:#b3261e;stroke:#fff;stroke-width:2}.pip.dacia{fill:#8a6100}
 .rev{fill:none;stroke:#fff;stroke-width:26;stroke-dasharray:1 1}
 .wave{fill:none;stroke:#ffcf3f;stroke-width:2.5}
@@ -249,7 +289,7 @@ body.quizzing .now,body.quizzing .borders{visibility:hidden}
 #mk.newera{animation:newera 1.1s ease-out 1}
 @keyframes newera{from{opacity:0}to{opacity:1}}
 .mapbox svg.quiz{cursor:crosshair}
-.quiz #mk,.quiz .pl,.quiz .bt,.quiz .raid,.quiz .route,.quiz .wlab,.quiz .work,.quiz .fig,.quiz .rlab,.quiz #walk{display:none}
+.quiz #moves,.quiz #mk,.quiz .pl,.quiz .bt,.quiz .raid,.quiz .route,.quiz .wlab,.quiz .work,.quiz .fig,.quiz .rlab,.quiz #walk{display:none}
 .quiz .reg{pointer-events:none}
 .qline{stroke:#0e3039;stroke-width:calc(2.5px*var(--k));stroke-dasharray:calc(6px*var(--k)) calc(4px*var(--k))}
 .qguess{fill:#fff;stroke:#8c1d10;stroke-width:3}.qtrue{fill:var(--gold);stroke:#0e3039;stroke-width:2.5}
@@ -258,6 +298,15 @@ body.quizzing .now,body.quizzing .borders{visibility:hidden}
 .mk.art .dot{r:calc(14px*var(--k));fill:#fbf6e6}
 .mk.act.art .dot{r:calc(20px*var(--k));fill:#fff}
 .mk.art.fut .mkart{filter:grayscale(1);opacity:.7}
+#deeds{pointer-events:none}#deeds image{image-rendering:pixelated}.quiz #deeds{display:none}
+.bt image,.raid image{image-rendering:pixelated}
+@media(prefers-reduced-motion:no-preference){
+#deeds .strip,.raid .strip{animation:strip .8s steps(8) infinite}
+#deeds .sway{animation:sway64 1.6s ease-in-out infinite alternate;transform-origin:32px 62px}
+.deed{animation:plant .7s cubic-bezier(.3,1.5,.5,1)}}
+@keyframes strip{to{transform:translateX(-512px)}}
+@keyframes sway64{from{transform:skewX(-4deg)}to{transform:skewX(4deg)}}
+@keyframes plant{from{opacity:0;transform:translateY(-26px) scale(.6)}}
 /* Terrain: the relief picture is drawn over the land. */
 .relief{pointer-events:none}
 .geo{pointer-events:none;text-anchor:middle;paint-order:stroke;stroke:#f3f2eab0;stroke-width:calc(2.6px*var(--k));stroke-linejoin:round}
@@ -295,6 +344,10 @@ body.quizzing .now,body.quizzing .borders{visibility:hidden}
 .gal b{font-size:15px;line-height:1.25}.gal small{font-size:12.5px;color:var(--mute);line-height:1.3}
 .mk text{font:700 calc(11.5px*var(--k)) "Source Sans 3",sans-serif;fill:#0e3039;text-anchor:middle;dominant-baseline:central;pointer-events:none}
 .mk.fut .dot{fill:#f3f2ea;stroke:#9aa8a4}
+/* The events before and after the current one are only small beads. */
+.mk.quiet .dot{r:calc(5.5px*var(--k))}.mk.quiet{opacity:.9}.mk.quiet.fut{opacity:.5}
+/* With a picture of its own, a small marker needs no bead: the circle only takes the taps. */
+.mk.quiet.art .dot{r:calc(11px*var(--k));fill:transparent;stroke:transparent}.mk.quiet.art:hover .dot{fill:#fbf6e6;stroke:#0e3039}
 .mk.fut{opacity:.62}
 .mk.fut text{fill:#7d8f8b}
 .mk.act .dot{r:calc(15px*var(--k));fill:#fff;stroke:var(--gold);stroke-width:calc(3px*var(--k))}
@@ -342,6 +395,21 @@ body.quizzing .now,body.quizzing .borders{visibility:hidden}
 .ctl button.play{background:var(--gold);color:#0e3039;border-color:var(--gold);min-width:92px}
 .ctl button:disabled{opacity:.35;cursor:default}
 .yr{margin-left:auto;font:700 clamp(24px,3vw,34px)/1 Cinzel,Georgia,serif;white-space:nowrap;font-variant-numeric:tabular-nums}
+.reigns{margin-top:8px}.reigns[hidden]{display:none}
+.rrow{display:flex;align-items:center;gap:10px;min-width:0}
+.rlbl{flex:none;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+#rnow{display:flex;gap:6px;overflow-x:auto;min-height:44px;align-items:center;scrollbar-width:thin;flex:1;min-width:0}
+#rnow button{flex:none;display:flex;align-items:center;gap:7px;min-height:40px;padding:3px 11px 3px 6px;border-radius:22px;border:1px solid #b8433a;background:#5a201f;color:var(--ink);font:600 14px/1.15 "Source Sans 3",sans-serif;cursor:pointer;text-align:left}
+#rnow button.junior{border-color:#8a5a52;background:#3d2b2e}#rnow button.claimant{border-style:dashed;border-color:var(--gold);background:var(--bg)}
+#rnow img{width:32px;height:32px;border-radius:50%;object-fit:cover}#rnow span{display:block;padding-left:3px}#rnow b,#rnow small{display:block;white-space:nowrap}#rnow small{font-weight:400;font-size:12px;color:#d9c9c4}
+#lanes{display:block;width:100%;overflow:visible;margin-top:5px}
+#lanes rect{fill:#a8473f;opacity:.5;cursor:pointer}#lanes rect.alt{fill:#d27a62}#lanes rect.junior{opacity:.35}#lanes rect.claimant{fill:var(--gold)}#lanes rect.on{opacity:1;stroke:#fff1c9;stroke-width:.8}
+.rulers summary{cursor:pointer;font-weight:600;min-height:40px}
+#allrulers{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:6px}
+#allrulers button{min-height:44px;padding:5px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg2);color:var(--ink);font:600 14px/1.2 "Source Sans 3",sans-serif;cursor:pointer;text-align:left}
+#allrulers button.claimant{border-style:dashed;border-color:var(--gold)}#allrulers small{display:block;font-weight:400;color:var(--mute)}
+.pics.coinpic img{width:96px;height:96px;max-width:96px;object-fit:contain;margin:0 auto}
+@media(max-width:600px){.rlbl,#lanes{display:none}}
 .ruler{position:relative;height:104px;margin-top:6px;touch-action:none;cursor:ew-resize;outline:none;border-radius:6px}
 .ruler:focus-visible{box-shadow:0 0 0 3px var(--gold)}
 .ruler svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
@@ -394,6 +462,7 @@ button:focus-visible,.ev:focus-visible{outline:3px solid var(--gold);outline-off
         <label><input type="checkbox" id="pix" checked> Pictures on map</label>
         <label><input type="checkbox" id="battles" checked> Battles</label>
         <label><input type="checkbox" id="march" checked> Campaign routes</label>
+        <label><input type="checkbox" id="mig" checked> Peoples on the move</label>
         <label><input type="checkbox" id="zoom" checked> Zoom to event</label>
         <label><input type="checkbox" id="towns" checked> Modern cities</label>
         <label><input type="checkbox" id="terrain" checked> Terrain</label>
@@ -416,6 +485,7 @@ button:focus-visible,.ev:focus-visible{outline:3px solid var(--gold);outline-off
       <div class="legend">
         <span><i class="sw" style="background:#e0a62e33;border-color:#b37a0c"></i>Dacian realm</span>
         <span><i class="sw" style="background:#c2312a2e;border-color:#a3231c"></i>Roman province</span>
+        <span><i class="sw" style="background:none;border:3px solid #9c140d"></i>Edge of the Roman empire</span>
         <span><i class="sw" style="background:#3f9b7f33;border-color:#2c7d64;border-style:dashed"></i>Prehistoric culture</span>
         <span><i class="sw" style="background:#7766aa2c;border-color:#5a4a90;border-style:dashed"></i>A people or tribe (one colour each)</span>
         <span class="rk"><i class="sw road-sw"></i>Roman road (certain or conjectured course)</span>
@@ -460,6 +530,10 @@ button:focus-visible,.ev:focus-visible{outline:3px solid var(--gold);outline-off
       <button type="button" id="bnext" aria-label="Later border change" title="Later border change">Borders ›</button>
       <div class="yr" id="yr"></div>
     </div>
+    <div class="reigns" id="reigns" hidden>
+      <div class="rrow"><span class="rlbl">Rules in Rome</span><div id="rnow" aria-label="Emperors in this year"></div></div>
+      <svg id="lanes" role="img" aria-label="Every reign on the same scale as the time ruler"></svg>
+    </div>
     <div class="ruler" id="ruler" tabindex="0" role="slider" aria-label="Year"><svg id="rs"></svg></div>
   </div>
 </div></main>
@@ -483,15 +557,25 @@ button:focus-visible,.ev:focus-visible{outline:3px solid var(--gold);outline-off
 </div></section>
 
 <section class="band chron" style="padding-top:8px"><div class="wrap">
+  <h2>Who ruled in Rome</h2>
+  <p class="sub">The emperors from Augustus to Phocas, co-emperors among them, and the claimants who held or fought for the Danube lands. Pick one to read how the reign ended.</p>
+  <details class="rulers"><summary>Show the list</summary><div id="allrulers"></div></details>
+</div></section>
+
+<section class="band chron" style="padding-top:8px"><div class="wrap">
   <h2>The whole chronicle</h2>
   <p class="sub">Every event on the ruler, in order. Pick one to jump there.</p>
   <div id="chron"></div>
 </div></section>
 
 <footer class="band foot"><div class="wrap">
+  <p>Pink lines are peoples on the move: the strong part is how far they have come by the year on the ruler. A solid line means the accounts name the places along it, a dashed one is a modern reconstruction; in both the way between points is guessed, and most single years are placed by hand. Only peoples that a source read for this page describes as moving have a line. Tap a line, or its name above the map, to read what is known.</p>
+  <p>The flags, flames and small pictures that mark events were generated with <a href="https://pixellab.ai/" target="_blank" rel="noopener">PixelLab</a> from written descriptions. They are signs for the eye: no flag here is a record of a real standard (the Dacian draco is the one with ancient pictures behind it), and flames mark a raid, sack or siege the event tells of, not proof of burning at that spot.</p>
+  <p>The heavy red line is the outer edge of all the Roman provinces as drawn here; it is not a separate record of a frontier, and client kingdoms are outside it. When the extent changes, the line marches from the old shape to the new: that is an animation, not evidence of how or how fast the border moved.</p>
+  <p>The names and bars above the time ruler follow the tables of Wikipedia’s <a href="https://en.wikipedia.org/wiki/List_of_Roman_emperors" target="_blank" rel="noopener">List of Roman emperors</a> (<a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>), shortened; who counts as emperor is a matter of judgement. Reigns are shown by whole years, so a year of change shows everyone who ruled during it. The claimants were chosen for this page.</p>
   <p>Ancient frontiers were rarely lines. Each shaded area is a reconstruction made for this page: where a source names a river as a limit the outline follows the river, Roman Dacia is drawn through its surveyed frontier forts, and everything else is an estimate. Where a source names a mountain range as the limit, the edge follows today’s main ridge, traced from elevation data; that is an assumption, not a surveyed ancient line. The edges of peoples, cultures and Dacian realms are drawn as smooth curves through estimated points, with a wide faint band to show that nobody knows the line. Borders change on the ruler only where a source gives a dated change; between two changes they are shown as unchanged, which does not mean nothing moved. The two Borders buttons beside the ruler jump from one change to the next, and the line under the map says what changed. Campaign routes join known or proposed stops with straight lines. Tap an area to see how it was drawn. Prehistoric cultures are zones of related finds, not states. The Tisza above Szeged is traced through riverside towns. Also, several dates (Tărtăria, Helis, the early Greek foundations) are still debated. The ruler is stretched where events are dense: the Palaeolithic is compressed, antiquity is spread out. Rivers, lakes and coastline: Natural Earth. The inland borders of the Roman provinces south of the Danube and in Pannonia, and the outer frontier of Roman Dacia, follow the Barrington Atlas of the Greek and Roman World as published by the <a href="https://github.com/AWMC/geodata" target="_blank" rel="noopener">Ancient World Mapping Center</a> (provinces c. AD 200 and after Diocletian), under the <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">Open Database License</a>; the outlines made from them are under the same licence. Along the Danube and the coast they follow the Natural Earth river and coastline instead, and the late provinces are shown unchanged from about 293 to 602, which simplifies. Today's borders are not drawn: they did not exist in the times shown.</p>
   <p>Terrain: shaded relief made for this page from the <a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">Terrain Tiles</a> open dataset (<a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md" target="_blank" rel="noopener">data sources and credits</a>), which for this area draws on EU-DEM, produced using Copernicus data and information funded by the European Union, and on SRTM, GMTED2010 and ETOPO1 data from the US Geological Survey and NOAA. Zoomed in, the main area uses finer data, about 100 m between height points; the margins stay coarser. Colours show height, from green lowland to brown mountain and grey rock; the seas are shaded by depth from the same dataset. Heights are exaggerated in the shading. It shows today’s land: rivers, the delta and the coast have moved since antiquity. Names of mountains, plains, rivers and passes are modern ones, placed by hand and approximately.</p>
-  <p>Each event’s longer text was written for this page, mainly from the sources linked under it, many of them Wikipedia articles. The exceptions are the short year-by-year entries, including all those marked as elsewhere in the empire: each rests on a single line of an English Wikipedia page (<a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>), reworded with the help of a small local language model and compared with that line, and was not checked further. Follow the links to check a detail; some pages were only partly read, and the text has not been checked against specialist literature.</p>
+  <p>Each event’s longer text was written for this page, mainly from the sources linked under it, many of them Wikipedia articles. The exceptions are the older short year-by-year entries, including most of those marked as elsewhere in the empire: each rests on a single line of an English Wikipedia page (<a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>), reworded with the help of a small local language model and compared with that line, and was not checked further. Follow the links to check a detail; some pages were only partly read, and the text has not been checked against specialist literature.</p>
   <p>Dacian and Getic sites: positions from <a href="https://www.wikidata.org/" target="_blank" rel="noopener">Wikidata</a>, checked against the <a href="https://ro.wikipedia.org/wiki/List%C4%83_de_cet%C4%83%C8%9Bi_dacice" target="_blank" rel="noopener">Romanian list of Dacian fortresses</a>; Piatra Roșie and Zimnicea from their Wikipedia articles. A few appear from the date a source gives them; the rest are shown from 200 BC to AD 106 as one group, although many were occupied for only part of that time. These are the sites those lists locate, not every Dacian settlement: many ancient names ending in -dava have no agreed place and are left off. A question mark marks a disputed ancient name. Many of these positions, especially those the source gives to only two decimals, mark the village and not the fort, and may be a few kilometres off.</p>
   <p>Battles: a solid ring means the site is known; a dashed ring means only the area is known, or that the marker is symbolic. Figures: original drawings for this page; the warrior figures on the map, in the panel and in the gallery are pixel art generated with <a href="https://pixellab.ai/" target="_blank" rel="noopener">PixelLab</a> from the original drawings. The coin for the Greek cities and ten other object pictures were also generated with PixelLab, from written descriptions. The soldiers walking along campaign routes were generated and animated with PixelLab too. The Dacian nobles and warriors (in the Dacians’ panel and in their marching column), the pictures of the newer peoples and the Roman standard beside each province’s name were generated with PixelLab too; the standard’s SPQR follows the familiar modern image, and how often real standards carried it is uncertain. The ships sailing along the coast are simple drawings made for this page and do not show real voyages. They are decoration: their dress and gear are not checked reconstructions, and who appears in a column does not say which troops took that road.</p>
   <p>Roman roads: <a href="https://zenodo.org/records/17122148" target="_blank" rel="noopener">Itiner-e</a> (de Soto et al. 2025), <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, clipped and simplified. For most roads the exact course is conjectured, and the data does not show how the network changed over time, so which roads appear in which years is a simplification. Forts and most city positions: <a href="https://www.wikidata.org/" target="_blank" rel="noopener">Wikidata</a> (CC0), with Salinae placed by hand. Where no ancient name was found, a fort carries a modern one: from the Romanian historic monuments list, its commune, or, marked “near”, the closest village. They are the sites Wikidata lists with coordinates between 19° and 30° E, not every known site. Their years are generalised: north of the Danube, the time of Roman Dacia. Frontier walls are rough lines through a few named places, and their dates are debated.</p>
@@ -563,6 +647,8 @@ const portrait = (p, attrs, cls = "", box = "-8 -12 128 192") => p.art
   ? `<svg class="${cls}" viewBox="${box}" ${attrs}><image href="${p.art}" width="112" height="168"/></svg>`
   : `<svg class="${cls}" viewBox="-4 -2 108 156" ${attrs}>${figSym(p.id)}</svg>`;
 /* The small card on the map. The pictures of people are cropped to trim their empty margins; square ones are shown whole. The pixel art is scaled smoothly because it is shown below its own size. */
+/* A raided place burns. */
+const sprite64Raid = n => `<svg x="-17" y="-26" width="34" height="34" viewBox="0 0 64 64"><image class="strip" href="${DATA.icons["fire-anim"]}" width="512" height="64" style="animation-delay:-${n * .31}s"/></svg>`;
 const mapFig = id => WHO[id].art
   ? `<svg x="-15" y="-59" width="30" height="45" viewBox="${WHO[id].artSquare ? "0 0 112 168" : "11 6 100 150"}"><image href="${WHO[id].art}" width="112" height="168"/></svg>`
   : `<svg x="-15" y="-59" width="30" height="45" viewBox="0 0 100 150">${figSym(id)}</svg>`;
@@ -600,16 +686,16 @@ svg.innerHTML =
        : `<text class="geo ${g.kind}" x="${g.xy[0]}" y="${g.xy[1]}" transform="rotate(${g.rot} ${g.xy[0]} ${g.xy[1]})">${esc(g.n)}</text>`).join("")}
    ${DATA.towns.map(t => `<g class="town"><circle cx="${t.xy[0]}" cy="${t.xy[1]}"/><text x="${t.xy[0] + 6}" y="${t.xy[1] - 5}">${esc(t.n)}</text></g>`).join("")}
    ${DATA.places.map((p, i) => `<g class="pl ${esc(p.kind)}${p.major ? " major" : ""}${p.info ? " has" : ""}" data-p="${i}"><g ${at2(p.xy)}>${SITE[p.kind] || SITE.city}</g><text x="${p.xy[0] + 5}" y="${p.xy[1] + 11}">${esc(p.n.replace(/, Greek city$/, ""))}</text></g>`).join("")}
-   ${DATA.raids.map((r, i) => `<g class="raid" data-a="${i}"><path d="M0,-9 L2.6,-2.8 9,-2.8 3.8,1.3 5.8,8 0,4 -5.8,8 -3.8,1.3 -9,-2.8 -2.6,-2.8Z" style="transform:translate(${r.xy[0]}px,${r.xy[1]}px) scale(var(--k))"/><text x="${r.xy[0]}" y="${r.xy[1] - 12}">${esc(r.n)}</text></g>`).join("")}
+   ${DATA.raids.map((r, i) => `<g class="raid" data-a="${i}"><g style="transform:translate(${r.xy[0]}px,${r.xy[1]}px) scale(var(--k))">${sprite64Raid(i)}</g><text x="${r.xy[0]}" y="${r.xy[1] - 12}">${esc(r.n)}</text></g>`).join("")}
    ${DATA.regions.map(r => `<text class="rlab" data-r="${esc(r.id)}" x="${r.c[0]}" y="${r.c[1]}">${esc(r.short)}</text>`).join("")}
    ${DATA.standard ? DATA.regions.filter(r => r.kind === "roman").map(r => `<g class="std" data-r="${esc(r.id)}" ${at2(r.c)}><image href="${DATA.standard}" x="${-r.short.length * 4.9 - 25}" y="-19" width="22" height="22"/></g>`).join("") : ""}
    <text class="seal" x="${DATA.labels.rome[0]}" y="${DATA.labels.rome[1] + 34}" style="fill:#0e3039;opacity:1;paint-order:stroke;stroke:#f3f2ea;stroke-width:calc(4px*var(--k))">ROMA</text>
-   ${DATA.battles.map((b, i) => `<g class="bt${b.certainty === "site" ? "" : " vague"}" data-b="${i}"><g ${at2(b.xy)}><circle r="9"/>${glyph("battle", .85)}${CLANK}</g></g>`).join("")}
-   <g id="figures">${REGS.map(r => WHO[r.who] ? `<g class="fig" data-r="${esc(r.id)}" data-fig="${esc(r.id)}"><g ${at2(r.c)}><rect class="fb" x="-17" y="-60" width="34" height="48" rx="6"/>${mapFig(r.who)}</g></g>` : "").join("")}</g>
+   ${DATA.battles.map((b, i) => `<g class="bt${b.certainty === "site" ? "" : " vague"}" data-b="${i}"><g ${at2(b.xy)}><circle r="9"/>${DATA.icons.battle ? `<image href="${DATA.icons.battle}" x="-14" y="-19" width="28" height="28"/>` : glyph("battle", .85) + CLANK}</g></g>`).join("")}
+   <g id="figures">${REGS.map(r => WHO[r.who] && r.id !== "dacia-left" ? `<g class="fig" data-r="${esc(r.id)}" data-fig="${esc(r.id)}"><g ${at2(r.c)}><rect class="fb" x="-17" y="-60" width="34" height="48" rx="6"/>${mapFig(r.who)}</g></g>` : "").join("")}</g>
    <g id="mk"></g>`;
 const mkG = $("mk");
 /* Zoom: the viewBox keeps the map's 10:7 shape; --k keeps markers and labels the same size on screen. */
-const FULL = { x: 0, y: 0, w: 1000 }, POINT_W = 360;
+const FULL = { x: 0, y: 0, w: 1000 }, POINT_W = 470;
 let view = { ...FULL }, goal = { ...FULL }, zoomAnim = null;
 const baseK = () => Math.min(2.1, Math.max(1, 1000 / (svg.clientWidth || 1000)));
 const fitMap = () => svg.style.setProperty("--k", (baseK() * view.w / 1000).toFixed(3));
@@ -627,7 +713,7 @@ function sharpRelief() {
     g.insertAdjacentHTML("beforeend", `<image href="${DATA.relief.pieces[key]}" x="${c * d.size - d.pad}" y="${r * d.size - d.pad}" width="${d.size + 2 * d.pad}" height="${d.size + 2 * d.pad}" preserveAspectRatio="none"/>`);
   }
 }
-const applyView = () => { sharpRelief(); svg.setAttribute("viewBox", `${view.x} ${view.y} ${view.w} ${view.w * .7}`); svg.classList.toggle("near", view.w < 520); svg.classList.toggle("mid", view.w < 700); fitMap(); askLabels(); hideTip(); };
+const applyView = () => { sharpRelief(); svg.setAttribute("viewBox", `${view.x} ${view.y} ${view.w} ${view.w * .7}`); svg.classList.toggle("near", view.w < 520); svg.classList.toggle("mid", view.w < 700); svg.classList.toggle("z2", view.w < 300); svg.classList.toggle("z3", view.w < 180); fitMap(); askLabels(); hideTip(); };
 const frame = (cx, cy, w) => { w = Math.min(1000, w); return { w, x: Math.min(1000 - w, Math.max(0, cx - w / 2)), y: Math.min(700 - w * .7, Math.max(0, cy - w * .35)) }; };
 /* Off-map places (Rome) are framed without the home-map limits, whatever the zoom checkbox says: it is the only way to see them. */
 const OFF_W = 560;
@@ -637,8 +723,9 @@ function viewFor(v) {
   if (v.off) return { w: OFF_W, x: v.xy[0] - OFF_W / 2, y: v.xy[1] - OFF_W * .35 };
   if (!$("zoom").checked) return { ...FULL };
   const r = v.view && DATA.regions.find(r => r.id === v.view);
-  if (!r) return frame(v.xy[0], v.xy[1], POINT_W);
-  const [x0, y0, x1, y1] = r.box;
+  const m = v.move && DATA.moves.find(m => m.id === v.move);
+  if (!r && !m) return frame(v.xy[0], v.xy[1], POINT_W);
+  const [x0, y0, x1, y1] = m ? [0, 1].map(k => Math.min(...m.pts.map(p => p[k]))).concat([0, 1].map(k => Math.max(...m.pts.map(p => p[k])))) : r.box;
   return frame((x0 + x1) / 2, (y0 + y1) / 2, Math.max(POINT_W, (x1 - x0) * 1.15, (y1 - y0) * 1.15 / .7));
 }
 /* The camera's path between two views (van Wijk and Nuij's smooth zoom, as in d3's interpolateZoom): a short hop is a
@@ -656,10 +743,12 @@ function zoomTo(to) {
   if (to.x === goal.x && to.y === goal.y && to.w === goal.w) return flightMs = 0;
   goal = to; cancelAnimationFrame(zoomAnim);
   const t0 = performance.now(), path = zoomPath([view.x + view.w / 2, view.y + view.w * .35, view.w], [to.x + to.w / 2, to.y + to.w * .35, to.w]);
-  const dur = flightMs = reduce ? 0 : Math.min(3200, Math.max(700, path.S * 1050));
+  const dur = flightMs = reduce ? 0 : Math.min(3800, Math.max(1100, path.S * 1350));
   if (dur && path.S > 1.3) Sound.play("whoosh");
   flying = dur > 0;
-  const ease = k => k < .5 ? 4 * k ** 3 : 1 - (2 - 2 * k) ** 3 / 2;
+  /* Eases in and out with no jolt at either end. */
+  const ease = k => k * k * k * (k * (6 * k - 15) + 10);
+  cancelAnimationFrame(glideAnim); glideAnim = 0; coasting = false;
   const step = now => {
     const k = dur ? Math.min(1, Math.max(0, (now - t0) / dur)) : 1;
     const [cx, cy, w] = k >= 1 ? [to.x + to.w / 2, to.y + to.w * .35, to.w] : path.at(ease(k));
@@ -674,19 +763,56 @@ function zoomTo(to) {
 /* The map moves to each event; from there the reader can zoom and pan. Any manual move cancels the flight. */
 const MIN_W = 50, MAX_W = 2400, clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 let redraw = 0;
-function userView(w, cx, cy) {
-  cancelAnimationFrame(zoomAnim); stop();
+/* Everything the reader does by hand goes through here: it ends any flight and any glide. */
+function takeOver() { cancelAnimationFrame(zoomAnim); cancelAnimationFrame(glideAnim); glideAnim = 0; coasting = false; stop(); flying = false; }
+function place(w, cx, cy) {
   cx = clamp(cx, -900, 1700); cy = clamp(cy, -500, 1300);
-  view = { w, x: cx - w / 2, y: cy - w * .35 }; goal = { ...view };
-  applyView();
-  clearTimeout(redraw); redraw = setTimeout(render, 120); /* marker spacing depends on the zoom */
+  return { w, x: cx - w / 2, y: cy - w * .35 };
 }
-/* Zoom by `f` (>1 is closer), keeping the point under (px, py) still; px and py run 0..1 across the map. */
-function zoomBy(f, px = .5, py = .5) {
-  const w = clamp(view.w / f, MIN_W, MAX_W), ax = view.x + px * view.w, ay = view.y + py * view.w * .7;
-  userView(w, ax + (.5 - px) * w, ay + (.5 - py) * w * .7);
+const settle = () => { clearTimeout(redraw); redraw = setTimeout(render, 160); }; /* marker spacing depends on the zoom */
+function userView(w, cx, cy) {
+  takeOver();
+  view = place(w, cx, cy); goal = { ...view };
+  applyView(); settle();
+}
+let glideAnim = 0, anchor = null, coasting = false;
+/* Zoom by `f` (>1 is closer), keeping the point under (px, py) still; px and py run 0..1 across the map.
+   The map does not jump there: it closes the distance a little with every frame, and further turns of the wheel add up. */
+function zoomBy(f, px = .5, py = .5, direct = false) {
+  if (coasting) takeOver(); /* a zoom ends a slide */
+  const from = glideAnim ? goal.w : view.w, w = clamp(from / f, MIN_W, MAX_W);
+  const ax = view.x + px * view.w, ay = view.y + py * view.w * .7;
+  if (direct || reduce) return userView(w, ax + (.5 - px) * w, ay + (.5 - py) * w * .7);
+  const running = glideAnim;
+  cancelAnimationFrame(zoomAnim); stop(); flying = false;
+  anchor = { ax, ay, px, py }; goal = place(w, ax + (.5 - px) * w, ay + (.5 - py) * w * .7);
+  if (running) return;
+  let last = performance.now();
+  const step = now => {
+    const k = 1 - Math.exp(-Math.min(64, now - last) / 110); last = now;
+    let nw = view.w * Math.pow(goal.w / view.w, k);
+    const done = Math.abs(nw / goal.w - 1) < .002; if (done) nw = goal.w;
+    view = place(nw, anchor.ax + (.5 - anchor.px) * nw, anchor.ay + (.5 - anchor.py) * nw * .7);
+    applyView();
+    if (done) { glideAnim = 0; goal = { ...view }; settle(); } else glideAnim = requestAnimationFrame(step);
+  };
+  glideAnim = requestAnimationFrame(step);
 }
 const panBy = (dx, dy) => userView(view.w, view.x + view.w / 2 + dx, view.y + view.w * .35 + dy);
+/* A map let go while moving slides on and comes to rest. Speeds are in map units per millisecond. */
+function coast(vx, vy) {
+  if (reduce) return;
+  takeOver(); coasting = true;
+  let last = performance.now();
+  const step = now => {
+    const dt = Math.min(64, now - last); last = now;
+    const slow = Math.exp(-dt / 280); vx *= slow; vy *= slow;
+    view = place(view.w, view.x + view.w / 2 + vx * dt, view.y + view.w * .35 + vy * dt); goal = { ...view };
+    applyView();
+    if (Math.hypot(vx, vy) > view.w * .00002) glideAnim = requestAnimationFrame(step); else { glideAnim = 0; coasting = false; settle(); }
+  };
+  glideAnim = requestAnimationFrame(step);
+}
 const at = (x, y) => { const r = svg.getBoundingClientRect(); return [(x - r.left) / r.width, (y - r.top) / r.height]; };
 const ptrs = new Map();
 let moved = false;
@@ -697,7 +823,7 @@ svg.addEventListener("wheel", ev => {
 }, { passive: false });
 svg.addEventListener("pointerdown", ev => {
   if (ev.pointerType === "mouse" && ev.button !== 0) return;
-  if (!ptrs.size) moved = false;
+  if (!ptrs.size) { moved = false; trail = []; if (glideAnim) takeOver(); }
   ptrs.set(ev.pointerId, { x: ev.clientX, y: ev.clientY, x0: ev.clientX, y0: ev.clientY });
 });
 svg.addEventListener("pointermove", ev => {
@@ -706,15 +832,24 @@ svg.addEventListener("pointermove", ev => {
   if (!moved) { moved = true; svg.classList.add("panning"); }
   try { svg.setPointerCapture(ev.pointerId); } catch {}
   const other = [...ptrs].find(([id]) => id !== ev.pointerId)?.[1], unit = view.w / svg.getBoundingClientRect().width;
-  if (!other) panBy((p.x - ev.clientX) * unit, (p.y - ev.clientY) * unit);
+  if (!other) { const dx = (p.x - ev.clientX) * unit, dy = (p.y - ev.clientY) * unit; panBy(dx, dy); trail.push([performance.now(), dx, dy]); if (trail.length > 8) trail.shift(); }
   else { /* pinch: follow the midpoint, scale by the change in finger distance */
     const d0 = Math.hypot(p.x - other.x, p.y - other.y), d1 = Math.hypot(ev.clientX - other.x, ev.clientY - other.y);
     panBy((p.x - ev.clientX) / 2 * unit, (p.y - ev.clientY) / 2 * unit);
-    if (d0 > 0 && d1 > 0) zoomBy(d1 / d0, ...at((ev.clientX + other.x) / 2, (ev.clientY + other.y) / 2));
+    trail = [];
+    if (d0 > 0 && d1 > 0) zoomBy(d1 / d0, ...at((ev.clientX + other.x) / 2, (ev.clientY + other.y) / 2), true);
   }
   p.x = ev.clientX; p.y = ev.clientY;
 });
-const lift = ev => { ptrs.delete(ev.pointerId); if (!ptrs.size) svg.classList.remove("panning"); };
+let trail = [];
+const lift = ev => {
+  if (!ptrs.delete(ev.pointerId) || ptrs.size) return;
+  svg.classList.remove("panning");
+  const now = performance.now(), recent = trail.filter(t => now - t[0] < 110); trail = [];
+  if (ev.type !== "pointerup" || !moved || recent.length < 2) return;
+  const span = Math.max(16, now - recent[0][0]);
+  coast(recent.reduce((t, r) => t + r[1], 0) / span, recent.reduce((t, r) => t + r[2], 0) / span);
+};
 addEventListener("pointerup", lift); addEventListener("pointercancel", lift);
 /* A drag that ends on a marker must not jump to that event. */
 svg.addEventListener("click", ev => { if (moved) { ev.stopImmediatePropagation(); moved = false; } }, true);
@@ -777,12 +912,17 @@ function placeLabels() {
     t.setAttribute("x", spot.x); t.setAttribute("y", spot.y); boxes.push(spot.box); lineBoxes.push(spot.box);
   });
   const here = EV[cur].xy, atEvent = p => Math.hypot(p.xy[0] - here[0], p.xy[1] - here[1]) < 3;
-  const shown = els.filter(el => el.classList.contains("on")).map(el => ({ el, p: DATA.places[el.dataset.p] }))
+  els.forEach(el => el.classList.toggle("here", atEvent(DATA.places[el.dataset.p])));
+  const tier = el => el.classList.contains("on") && (el.matches(".major,.here") || view.w < 180 || view.w < 300 && el.matches(".city,.citadel,.greek,.fortress"));
+  const shown = els.filter(tier).map(el => ({ el, p: DATA.places[el.dataset.p] }))
     .filter(({ p }) => p.xy[0] >= view.x && p.xy[0] <= view.x + view.w && p.xy[1] >= view.y && p.xy[1] <= view.y + view.w * .7);
   shown.forEach(({ p }) => boxes.push([p.xy[0] - 3 * k, p.xy[1] - 3 * k, p.xy[0] + 3 * k, p.xy[1] + 3 * k]));
   const rank = p => (p.major ? 0 : 3) + ({ fortress: 0, citadel: .5, greek: .8, city: 1, dava: 1.2 }[p.kind] ?? 2);
   shown.sort((a, b) => atEvent(b.p) - atEvent(a.p) || rank(a.p) - rank(b.p) || a.p.n.localeCompare(b.p.n));
+  /* Few names from far off, more as the reader comes closer. */
+  let room = Math.ceil((view.w < 180 ? 40 : view.w < 300 ? 18 : view.w < 620 ? 9 : 7) * Math.min(1, Math.max(.45, svg.clientWidth / 900)));
   for (const { el, p } of shown) {
+    if (room <= 0) break;
     const text = el.querySelector("text");
     text.style.fontSize = ""; el.classList.add("lab");
     const w = text.getComputedTextLength(), h = 11 * k, [x, y] = p.xy;
@@ -799,6 +939,7 @@ function placeLabels() {
       .map(([tx, ty, a]) => { const x0 = a === "start" ? tx : a === "end" ? tx - w : tx - w / 2; return { tx, ty, a, b: [x0, ty - h, x0 + w, ty + 2 * k] }; })
       .find(s => !hit(s.b));
     if (!spot) { el.classList.remove("lab"); continue; }
+    room--;
     text.setAttribute("x", spot.tx); text.setAttribute("y", spot.ty); text.style.textAnchor = spot.a;
     boxes.push(spot.b);
   }
@@ -835,9 +976,10 @@ svg.addEventListener("click", showTip);
 /* Pictures: every caption says what is shown; "related" and "stand-in" ones are tagged. */
 const TAGS = { related: "Related picture", "stand-in": "Not the subject itself" };
 const link = (url, text) => /^https?:/.test(url || "") ? `<a href="${esc(url)}" target="_blank" rel="noopener">${esc(text)}</a>` : esc(text);
-const credit = p => `${esc(p.author)} · ${link(p.licenseUrl, p.license)} · ${link(p.source, "Wikimedia Commons")}, resized`;
+const credit = p => p.drawn ? `Picture made for this page with ${link("https://pixellab.ai/", "PixelLab")}` : `${esc(p.author)} · ${link(p.licenseUrl, p.license)} · ${link(p.source, "Wikimedia Commons")}, resized`;
 const figure = p => `<figure><img src="${p.src}" alt="${esc(p.caption)}"><figcaption>${TAGS[p.match] ? `<span class="tag">${TAGS[p.match]}</span>` : ""}${esc(p.caption)}<small>${credit(p)}</small></figcaption></figure>`;
-$("credits").innerHTML = [...EV.map(v => [v.title, v.pics]), ...DATA.places.map(p => [p.n, p.pics || []])]
+EV.forEach(v => { const art = v.drawn && WHO[v.drawn]?.art; if (art) v.pics = [{ src: art, caption: v.drawnNote, drawn: true }]; });
+$("credits").innerHTML = [...EV.map(v => [v.title, v.pics.filter(p => !p.drawn)]), ...DATA.places.map(p => [p.n, p.pics || []]), ...[...new Map(DATA.rulers.filter(r => r.coin).map(r => [r.n, [r.n, [r.coin]]])).values()]]
   .flatMap(([name, pics]) => pics.map(p => `<li>${esc(name)}: ${esc(p.caption)}. ${credit(p)}</li>`)).join("");
 
 function sourceName(u) {
@@ -925,6 +1067,203 @@ function toChange(dir) {
 $("bprev").onclick = () => toChange(-1);
 $("bnext").onclick = () => toChange(1);
 
+/* ---- The edge of the empire: one heavy line round all the Roman provinces together, thin lines between them.
+   When the extent changes, the frontier marches from where it was to where it is. ----
+   At rest it is the provinces' own outlines, drawn thick with their insides masked away, so that only the outer edge shows.
+   On the move it is traced anew each frame between two distance fields, one of the old extent and one of the new. */
+const romeAt = y => regionsAt(y).filter(r => r.kind === "roman");
+const GRID = { x: -150, y: -100, s: 2.5, w: 521, h: 361 };
+const limes = document.createElementNS("http://www.w3.org/2000/svg", "g");
+limes.id = "limes";
+limes.innerHTML = `<mask id="outside" maskUnits="userSpaceOnUse" x="-1200" y="-900" width="3400" height="2500"><rect x="-1200" y="-900" width="3400" height="2500" fill="#fff"/><g id="inside"></g><path d="${DATA.beyond}" fill="#000"/></mask>
+  <mask id="home" maskUnits="userSpaceOnUse" x="-1200" y="-900" width="3400" height="2500"><rect x="-1200" y="-900" width="3400" height="2500" fill="#fff"/><path d="${DATA.beyond}" fill="#000"/></mask>
+  <g clip-path="url(#landclip)"><g id="rest" mask="url(#outside)"></g><g id="marching" mask="url(#home)"><path class="taken"/><path class="front glow"/><path class="front case"/><path class="front line"/></g></g>`;
+[...svg.querySelectorAll("path.reg")].at(-1).after(limes);
+const fields = new Map();
+/* Squared distance to the nearest zero, one line at a time (Felzenszwalb and Huttenlocher). */
+function squared(g, w, h) {
+  const n = Math.max(w, h), f = new Float64Array(n), v = new Int32Array(n), z = new Float64Array(n + 1);
+  const pass = (start, step, len) => {
+    for (let i = 0; i < len; i++) f[i] = g[start + i * step];
+    let k = 0; v[0] = 0; z[0] = -Infinity; z[1] = Infinity;
+    for (let q = 1; q < len; q++) {
+      let s;
+      while ((s = (f[q] + q * q - f[v[k]] - v[k] * v[k]) / (2 * q - 2 * v[k])) <= z[k]) k--;
+      v[++k] = q; z[k] = s; z[k + 1] = Infinity;
+    }
+    for (let q = 0, j = 0; q < len; q++) { while (z[j + 1] < q) j++; g[start + q * step] = (q - v[j]) ** 2 + f[v[j]]; }
+  };
+  for (let x = 0; x < w; x++) pass(x, w, h);
+  for (let y = 0; y < h; y++) pass(y * w, 1, w);
+  return g;
+}
+/* Signed distance, in grid cells, to the edge of the union of the provinces: negative inside. */
+function fieldOf(list) {
+  const key = list.map(r => r.id).join();
+  if (fields.has(key)) return fields.get(key);
+  const { x, y, s, w, h } = GRID, c = document.createElement("canvas"); c.width = w; c.height = h;
+  const g = c.getContext("2d", { willReadFrequently: true });
+  g.setTransform(1 / s, 0, 0, 1 / s, -x / s, -y / s); g.lineWidth = s * 1.4; g.lineJoin = "round";
+  list.forEach(r => { const p = new Path2D(r.d); g.fill(p); g.stroke(p); });
+  const a = g.getImageData(0, 0, w, h).data, out = new Float64Array(w * h), into = new Float64Array(w * h);
+  for (let i = 0; i < w * h; i++) { const in_ = a[i * 4 + 3] > 127; out[i] = in_ ? 0 : 1e12; into[i] = in_ ? 1e12 : 0; }
+  squared(out, w, h); squared(into, w, h);
+  const f = new Float32Array(w * h);
+  for (let i = 0; i < w * h; i++) f[i] = Math.max(-400, Math.min(400, out[i] ? Math.sqrt(out[i]) - .5 : .5 - Math.sqrt(into[i])));
+  fields.set(key, f);
+  return f;
+}
+/* The line where the field is zero, as closed loops (marching squares). */
+function contour(f) {
+  const { x, y, s, w, h } = GRID, next = new Map(), at = new Map();
+  const val = (i, j) => i === 0 || j === 0 || i === w - 1 || j === h - 1 ? Math.max(1, f[j * w + i]) : f[j * w + i];
+  for (let j = 0; j < h - 1; j++) for (let i = 0; i < w - 1; i++) {
+    const a = val(i, j), b = val(i + 1, j), c = val(i + 1, j + 1), d = val(i, j + 1);
+    const code = (a < 0) | (b < 0) << 1 | (c < 0) << 2 | (d < 0) << 3;
+    if (code === 0 || code === 15) continue;
+    const cut = (id, i0, j0, p, i1, j1, q) => { if (!at.has(id)) { const t = p / (p - q); at.set(id, (x + (i0 + (i1 - i0) * t + .5) * s).toFixed(1) + "," + (y + (j0 + (j1 - j0) * t + .5) * s).toFixed(1)); } return id; };
+    const top = () => cut(2 * (j * w + i), i, j, a, i + 1, j, b), bottom = () => cut(2 * ((j + 1) * w + i), i, j + 1, d, i + 1, j + 1, c);
+    const left = () => cut(2 * (j * w + i) + 1, i, j, a, i, j + 1, d), right = () => cut(2 * (j * w + i + 1) + 1, i + 1, j, b, i + 1, j + 1, c);
+    const E = [top, right, bottom, left], link = (from, to) => next.set(E[from](), E[to]());
+    /* Each segment runs with the inside on the same hand, so that the ends meet. Sides: 0 top, 1 right, 2 bottom, 3 left. */
+    const SEG = { 1: [[0, 3]], 2: [[1, 0]], 3: [[1, 3]], 4: [[2, 1]], 5: [[0, 3], [2, 1]], 6: [[2, 0]], 7: [[2, 3]], 8: [[3, 2]], 9: [[0, 2]], 10: [[1, 0], [3, 2]], 11: [[1, 2]], 12: [[3, 1]], 13: [[0, 1]], 14: [[3, 0]] };
+    SEG[code].forEach(([p, q]) => link(p, q));
+  }
+  let d = "";
+  while (next.size) {
+    let id = next.keys().next().value; const loop = [];
+    while (next.has(id)) { loop.push(at.get(id)); const to = next.get(id); next.delete(id); id = to; }
+    if (loop.length > 5) d += "M" + loop.join("L") + "Z";
+  }
+  return d;
+}
+let romeKey = null, romeField = null, romeAnim = 0, romeAreas = true;
+function restFrontier(list) {
+  svg.classList.remove("advancing");
+  const paths = list.map(r => `<path d="${r.d}"/>`).join("");
+  $("inside").innerHTML = paths;
+  $("rest").innerHTML = ["glow", "case", "line"].map(c => `<g class="front ${c}">${paths}</g>`).join("");
+}
+function frontier(yr) {
+  const list = $("areas").checked ? romeAt(yr) : [], key = list.map(r => r.id).join();
+  const toggled = $("areas").checked !== romeAreas; romeAreas = $("areas").checked;
+  if (key === romeKey) return;
+  const first = romeKey === null || toggled;
+  romeKey = key; cancelAnimationFrame(romeAnim);
+  if (first || reduce || !$("areas").checked) { romeField = null; restFrontier(list); return; }
+  let from = romeField; const shown = limes.dataset.was ? limes.dataset.was.split(",") : [];
+  if (!from) from = fieldOf(DATA.regions.filter(r => shown.includes(r.id)));
+  const to = fieldOf(list), none = !shown.length && !romeField;
+  /* Out of nothing, or into nothing, the empire swells from its heart or draws back into it. */
+  if (none) from = to.map(v => v + 40);
+  const goal = list.length ? to : from.map(v => v + 40);
+  const start0 = from, mix = new Float32Array(to.length);
+  romeField = from;
+  svg.classList.add("advancing");
+  const [taken, ...lines] = $("marching").children;
+  const draw = k => {
+    for (let i = 0; i < mix.length; i++) mix[i] = start0[i] + (goal[i] - start0[i]) * k;
+    const d = contour(mix); taken.setAttribute("d", d); lines.forEach(l => l.setAttribute("d", d));
+    romeField = mix;
+  };
+  draw(0);
+  let spent = -250, last = 0;
+  const step = now => {
+    const dt = last ? Math.min(64, now - last) : 0; last = now;
+    /* The march begins once the camera has arrived, and stands still while it flies again. */
+    if (flying) { romeAnim = requestAnimationFrame(step); return; }
+    spent += dt;
+    const k = Math.max(0, Math.min(1, spent / 2800));
+    draw(k * k * (3 - 2 * k));
+    if (k < 1) romeAnim = requestAnimationFrame(step); else { romeField = null; restFrontier(list); }
+  };
+  romeAnim = requestAnimationFrame(step);
+}
+/* Each extent's field takes a moment to make: they are made one by one while the page is idle, so that no march starts with a stall. */
+const idle = window.requestIdleCallback || (fn => setTimeout(fn, 60));
+let ahead;
+const prepare = () => { ahead ||= [...new Map(CHANGES.map(c => romeAt(c)).filter(l => l.length).map(l => [l.map(r => r.id).join(), l])).values()];
+  const l = ahead.pop(); if (l) { fieldOf(l); idle(prepare); } };
+setTimeout(() => idle(prepare), 2500);
+/* Which provinces the frontier currently stands for (or is heading to), remembered for the next march. */
+function showFrontier(yr) {
+  const before = romeKey;
+  frontier(yr);
+  if (romeKey !== before) limes.dataset.was = romeKey;
+}
+
+/* ---- Beside the current event: war flags that wave, flames, a burning place. Pixel art from data/icons. ---- */
+const deeds = document.createElementNS("http://www.w3.org/2000/svg", "g");
+deeds.id = "deeds";
+mkG.before(deeds);
+/* One picture, `s` screen units square, standing with its foot at (x, y) from the point. A strip of eight frames plays; a still one sways. */
+function sprite64(name, x, y, s, n) {
+  const strip = DATA.icons[name + "-anim"], src = strip || DATA.icons[name];
+  if (!src) return "";
+  return `<svg x="${x - s / 2}" y="${y - s}" width="${s}" height="${s}" viewBox="0 0 64 64"><image class="${strip ? "strip" : "sway"}" href="${src}" width="${strip ? 512 : 64}" height="64" style="animation-delay:-${n * .23}s"/></svg>`;
+}
+const flames = (n = 0) => sprite64("fire", -34, 34, 40, n) + sprite64("fire", 36, 30, 34, n + 1) + sprite64("fire", 4, 48, 46, n + 2);
+let deedKey = "";
+function showDeeds() {
+  const e = EV[cur], here = e.fx && Math.floor(Y + 1e-6) === e.y;
+  const key = here ? cur + "" : "";
+  if (key === deedKey) return;
+  deedKey = key;
+  if (!here) { deeds.innerHTML = ""; return; }
+  const flags = e.fx.filter(t => t.startsWith("flag:")).map(t => "flag-" + t.slice(5));
+  let h = flags.map((name, n) => sprite64(name, n ? 58 : -58, 26, 76, n)).join("");
+  if (e.fx.includes("burning-fort")) h += sprite64("burning-fort", 0, 82, 84, 0) + sprite64("fire", -44, 62, 34, 3);
+  else if (e.fx.includes("burning-hut")) h += sprite64("burning-hut", 0, 80, 72, 0) + sprite64("fire", 40, 66, 34, 3);
+  else if (e.fx.includes("fire")) h += flames();
+  deeds.innerHTML = h ? `<g style="transform:translate(${e.xy[0]}px,${e.xy[1]}px) scale(var(--k))"><g class="deed">${h}</g></g>` : "";
+}
+/* The small picture that stands for an event on the map. */
+const markIcon = v => { const fx = v.fx || [], t = ["burning-fort", "burning-hut", "fire", "treaty", "wreath"].find(t => fx.includes(t)) || fx.find(t => t.startsWith("flag:"))?.replace(":", "-"); return DATA.icons[t || v.icon]; };
+
+/* ---- Who rules in Rome: names above the time ruler, and thin bars of every reign on the same scale. ---- */
+const RULERS = DATA.rulers, ROLE = { emperor: "Emperor", junior: "Co-emperor", claimant: "Claimant" };
+const rulerTitle = r => [ROLE[r.role] + (r.half ? " in the " + r.half : ""), r.date, r.unsure ? "disputed" : ""].filter(Boolean).join(" · ");
+let rulerYear = null, laneW = 0;
+function drawLanes() {
+  const el = $("lanes"), ends = [], bars = [];
+  laneW = RW;
+  RULERS.forEach((r, i) => {
+    const x = X(pos(r.from)), w = Math.max(2.5, X(pos(Math.max(r.to, r.from + .8))) - x);
+    let lane = ends.findIndex(e => e <= x + .6);
+    if (lane < 0) lane = ends.length;
+    ends[lane] = x + w;
+    bars.push(`<rect class="${r.role}${r.half ? " " + r.half : ""}${i % 2 ? " alt" : ""}" data-ruler="${i}" x="${x}" y="${lane * 4}" width="${Math.max(2, w - .8)}" height="3" rx="1"><title>${esc(r.n + ", " + r.date)}</title></rect>`);
+  });
+  el.style.height = ends.length * 4 + "px";
+  el.innerHTML = bars.join("");
+}
+function showRulers(yr) {
+  const box = $("reigns"), none = yr < RULERS[0].from;
+  if (box.hidden !== none) { box.hidden = none; askFit(); }
+  if (none) { rulerYear = null; return; }
+  if (laneW !== RW) { drawLanes(); rulerYear = null; }
+  if (yr === rulerYear) return;
+  rulerYear = yr;
+  const now = RULERS.map((r, i) => [r, i]).filter(([r]) => r.from <= yr && yr <= r.to);
+  $("rnow").innerHTML = now.map(([r, i]) => `<button type="button" class="${r.role}" data-ruler="${i}" title="${esc(rulerTitle(r))}">${r.coin ? `<img src="${r.coin.src}" alt="">` : ""}<span><b>${esc(r.n)}${r.unsure ? " (?)" : ""}</b><small>${esc((r.half ? (r.half === "east" ? "East · " : "West · ") : "") + (r.role === "claimant" ? "claimant · " : "") + r.date)}</small></span></button>`).join("") || "<small>No emperor listed for this year</small>";
+  $("rnow").scrollLeft = 0;
+  $("lanes").querySelectorAll("rect").forEach(b => { const r = RULERS[b.dataset.ruler]; b.classList.toggle("on", r.from <= yr && yr <= r.to); });
+}
+function openRuler(i) {
+  const r = RULERS[i];
+  stop(); hideTip(); panelFor = "ruler" + i;
+  const el = $("panel");
+  el.innerHTML = `${r.coin ? `<div class="pics coinpic">${figure(r.coin)}</div>` : ""}<h2>${esc(r.n)}</h2><div class="d">${esc(rulerTitle(r))}</div>${r.note ? paras(r.note) : ""}<p><b>The end:</b> ${esc(r.ending)}</p>
+    <p><button type="button" data-ryear="${r.from}">Go to ${esc(fmt(r.from))}</button> <button type="button" data-close>Back to the event</button></p><div class="srcs">Read more: ${r.links.map(u => link(u, sourceName(u))).join(" ")}</div>`;
+  el.hidden = false; $("card").style.display = "none"; el.scrollTop = 0;
+  svg.querySelectorAll(".reg.sel").forEach(x => x.classList.remove("sel"));
+  askFit();
+  if (matchMedia("(max-width: 900px)").matches) el.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "nearest" });
+}
+const toRuler = ev => { const b = ev.target.closest("[data-ruler]"); if (b) openRuler(+b.dataset.ruler); };
+$("rnow").addEventListener("click", toRuler); $("lanes").addEventListener("click", toRuler); $("allrulers").addEventListener("click", toRuler);
+$("allrulers").innerHTML = RULERS.map((r, i) => `<button type="button" class="${r.role}" data-ruler="${i}"><b>${esc(r.n)}${r.unsure ? " (?)" : ""}</b><small>${esc(r.date + (r.half ? " · " + r.half : "") + (r.role === "claimant" ? " · claimant" : ""))}</small></button>`).join("");
+
 /* Render the map + panels for the current Y / cur. */
 let lastEra = null;
 function render() {
@@ -950,6 +1289,9 @@ function render() {
   const marching = $("march").checked && DATA.routes.some(r => r.from <= yr && yr <= r.to);
   document.querySelectorAll(".mc").forEach(el => el.classList.toggle("on", marching));
   showBorders(yr);
+  showFrontier(yr);
+  showDeeds();
+  showRulers(yr);
   const areas = $("areas").checked, eventRegion = e.view && Math.abs(Y - e.y) < 1e-6 ? e.view : "";
   svg.querySelectorAll("[data-r]").forEach(el => el.classList.toggle("on", on.has(el.dataset.r) && (areas || el.dataset.r === eventRegion) && (!el.dataset.fig || $("figs").checked)));
   svg.querySelectorAll(".fig").forEach(g => g.classList.toggle("cur", Math.abs(Y - e.y) < 1e-6 && (g.dataset.fig === e.view || g.dataset.fig === e.region)));
@@ -962,9 +1304,9 @@ function render() {
   svg.querySelectorAll("[data-b]").forEach(el => { const b = DATA.battles[el.dataset.b]; el.classList.toggle("on", showB && b.y <= yr && yr <= b.to); });
   /* Only the events nearest the current one get a marker, so a crowded era stays readable. */
   const shown = EV.map((v, i) => [v, i]).filter(([v]) => v.era === era.id && !v.wider);
-  /* The twelve local events on each side of the current one. */
-  const here = shown.filter(([, i]) => i < cur).length;
-  shown.splice(here + 13); shown.splice(0, Math.max(0, here - 12));
+  /* The current event, the four before it and the two after. */
+  const here = shown.filter(([, i]) => i < cur).length, now = shown.some(([, i]) => i === cur) ? 1 : 0;
+  shown.splice(here + now + 2); shown.splice(0, Math.max(0, here - 4));
   const gap = baseK() * goal.w / 1000, pix = $("pix").checked, many = pix && goal.w < (svg.clientWidth >= 600 ? 240 : 110);
   const key = era.id + "|" + cur + "|" + gap.toFixed(2) + "|" + pix + many + "|" + shown.map(([v]) => v.y <= Y ? 1 : 0).join("");
   if (key !== keyMk) {
@@ -973,7 +1315,7 @@ function render() {
     const free = (x, y, d) => !placed.some(p => Math.hypot(p[0] - x, p[1] - y) < d);
     const order = shown.map(([v, i], n) => ({ v, i, n })).sort((a, b) => (b.i === cur) - (a.i === cur) || a.n - b.n);
     for (const { v, i, n } of order) {
-      const [ax, ay] = v.xy, photo = pix && v.pics[0] && (i === cur || many), R = photo ? (i === cur ? 30 : 19) : 11, d = (R + 11) * gap;
+      const quiet = i !== cur && !many, [ax, ay] = v.xy, photo = pix && v.pics[0] && !quiet, R = photo ? (i === cur ? 30 : 19) : quiet ? 8 : 11, d = (R + (quiet ? 6 : 11)) * gap;
       let x = ax, y = ay;
       for (let ring = 1; ring < 9 && !free(x, y, d); ring++) {
         for (let s = 0; s < 6 * ring; s++) {
@@ -983,14 +1325,14 @@ function render() {
       }
       placed.push([x, y]);
       if (x !== ax || y !== ay) leads.push(`<line class="lead" x1="${ax}" y1="${ay}" x2="${x}" y2="${y}"/><circle class="anchor" cx="${ax}" cy="${ay}"/>`);
-      const cls = (i === cur ? "act" : v.y > Y ? "fut" : "") + (photo ? " pic" : "") + (v.icon === "battle" ? " battle" : "");
+      const cls = (i === cur ? "act" : v.y > Y ? "fut" : "") + (quiet ? " quiet" : "") + (photo ? " pic" : "") + (v.icon === "battle" ? " battle" : "");
       const ring = v.icon === "battle" ? CLANK : "";
       /* Pixel art for the plain markers; battles keep the drawn swords, which strike. */
-      const art = !photo && v.icon !== "battle" && DATA.icons[v.icon], px = (i === cur ? 32 : 23) * gap;
+      const art = !photo && markIcon(v), px = (i === cur ? 36 : quiet ? 22 : 26) * gap;
       const r = (R - 2) * gap;
       const inner = art ? `<image class="mkart" href="${art}" x="${x - px / 2}" y="${y - px / 2}" width="${px}" height="${px}"/>` : photo
         ? `<image class="photo" href="${v.pics[0].src}" x="${x - r}" y="${y - r}" width="${2 * r}" height="${2 * r}" preserveAspectRatio="xMidYMid slice" clip-path="url(#clip-round)"/><g class="badge" style="transform:translate(${x + (R - 5) * gap}px,${y + (R - 5) * gap}px) scale(var(--k))"><circle r="9"/>${glyph(v.icon, .72)}${ring}</g>`
-        : `<g style="transform:translate(${x}px,${y}px) scale(var(--k))">${glyph(v.icon, .9)}${ring}</g>`;
+        : quiet ? "" : `<g style="transform:translate(${x}px,${y}px) scale(var(--k))">${glyph(v.icon, .9)}${ring}</g>`;
       drawn.push(`<g class="mk ${cls}${art ? " art" : ""}" data-i="${i}"><circle class="halo" cx="${x}" cy="${y}"/><circle class="dot" cx="${x}" cy="${y}"/>${inner}</g>`);
     }
     mkG.innerHTML = leads.join("") + drawn.reverse().join("");
@@ -1025,8 +1367,8 @@ function closePanel() {
   svg.querySelectorAll(".reg.sel").forEach(el => el.classList.remove("sel"));
   askFit();
 }
-/* Kinds of Dacian fighters, as the sources describe them. */
-const DACIAN_TYPES = [
+/* Kinds of fighters, as the sources describe them, for the panels of the peoples that have pictures. */
+const TYPES = { dacians: [
   ["tarabostes", "Nobleman (tarabostes)", "Only the nobles had the right to cover their heads, with a felt cap. Shown with a sword and a painted oval shield."],
   ["noble", "Nobleman with a sica", "Felt cap, the short curved one-handed blade (sica) and javelins."],
   ["chieftain", "Chieftain", "A crested bronze helmet, iron scale armour, a decorated oval shield and a sword, as a 2nd-century chieftain is described."],
@@ -1034,7 +1376,41 @@ const DACIAN_TYPES = [
   ["falxman", "Warrior with a two-handed falx", "The long curved blade on a shaft, the weapon Trajan's Column made famous."],
   ["draco", "Standard bearer", "The draco: a wolf's head with a cloth tail, carried on a pole."],
   ["axeman", "Warrior with an axe", "One-sided battle axes are among the Dacian weapons named."],
-];
+  ["dacian-rider", "Horseman", "The Dacians fought mostly on foot; they had few riders, and the heavy cavalry at their side in the wars with Rome was Sarmatian."],
+], sarmatians: [
+  ["iazyx", "Armoured lancer", "Sarmatian nobles fought as heavy cavalry, with a long lance (contus) held in both hands, a pointed helmet and scale armour. Trajan's Column shows scales even on their horses; here only the rider wears them."],
+  ["roxolanus", "Roxolan rider", "Tacitus describes the Roxolani in AD 69 with lances and long swords, the chiefs in armour of iron plates or hardened hide. He says they carried no shields: the shield here is invented."],
+  ["sarmatian", "Horse archer", "Like the other steppe peoples the Sarmatians shot from the saddle; the lancers were the nobles, most riders were lighter armed."],
+], huns: [
+  ["hun", "Long skull", "Many graves of the Hun period hold skulls lengthened by binding the head in infancy (artificial cranial deformation). The shaved head is invented for these pictures; the sources do not describe the Huns' hair."],
+  ["hun-archer", "Horse archer", "Ammianus Marcellinus wrote that the Huns fought on horseback, shooting arrows tipped with sharpened bone from a distance."],
+  ["hun-sword", "Rider with a sword", "In close combat, Ammianus says, they fought with swords, and threw nooses over their enemies while these were warding off the blows."],
+  ["hun-noble", "Nobleman", "Rich graves of the Hun period hold swords, bows and horse gear covered in gold sheet; the clothes are invented."],
+], "rome-dacia": [
+  ["legionary", "Legionary", "A Roman citizen soldier. Two legions held Dacia: XIII Gemina at Apulum, and V Macedonica at Potaissa from about 168."],
+  ["auxiliary", "Auxiliary infantryman", "The auxiliaries were recruited from non-citizens and received citizenship after 25 years of service; most of the soldiers in Dacia's forts were auxiliaries."],
+  ["archer", "Archer from Syria", "Units of archers from Palmyra in Syria served in Dacia, at Porolissum and Tibiscum among other forts."],
+  ["ala", "Auxiliary cavalryman", "Auxiliary horsemen served in units called alae, usually of about 500 riders."],
+] };
+/* One picture each for the peoples that travel the map. */
+Object.assign(TYPES, {
+  cimmerians: [["cimmerian", "Mounted nomad", "The sources used here call them mounted nomads and do not describe their arms: the cap, clothes and bow are invented."]],
+  scythians: [["scythian", "Scythian rider", "Bow case with a recurved bow, trousers, boots, long hair and beard follow finds and figures from far to the east, not from Dobruja; colours are invented."]],
+  scordisci: [["scordiscan", "Scordiscan horseman", "Ancient writers link them with horsemen, but none read for this page describes their arms: helmet, shield, sword and clothes are invented in a Celtic manner."]],
+  celts: [["celt", "Celtic warrior", "Helmet crowned with a bronze bird, mail, greaves and spear follow the warrior graves at Ciumești; the shield, face and colours are invented."]],
+  bastarnae: [["bastarnian", "Bastarnian", "No source read here securely describes their dress or arms. The side knot of hair follows a disputed identification on the Adamclisi trophy; the rest is invented."]],
+  goths: [["goth", "Gothic foot warrior", "Mostly foot soldiers with spears and shields, few with metal armour. The face, hair and clothes are invented."]],
+  slavs: [["sclavene", "Sclavene", "Procopius says they went into battle mostly on foot, with small shields and javelins and no body armour. Face and clothes are invented."]],
+  carpi: [["carpian", "Carpian", "The sources used here say nothing about their weapons or dress: this figure is wholly invented."]],
+  costoboci: [["costobocan", "Costobocan", "The sources used here say nothing about their weapons or dress: this figure is wholly invented."]],
+  vandals: [["vandal", "Vandal rider", "No source used here describes their warriors or dress: horse, arms and clothes are invented."]],
+  taifali: [["taifal", "Taifal horseman", "The sources mention their mounted troops but not their arms or dress, which are invented."]],
+  gepids: [["gepid", "Gepid rider", "Swords, lances and shields with iron bosses come from graves some scholars attribute to Gepids, and gold with garnets from rich graves like Apahida; the horseman as shown is invented."]],
+  lombards: [["lombard", "Lombard rider", "No source used here describes their arms: horse, arms and clothes are invented."]],
+  avars: [["avar", "Avar armoured rider", "Lamellar armour, helmet, lance, bow and stirrups follow the descriptions of Avar warriors and elite graves; the braids, colours and details are invented."]],
+  bulgars: [["kutrigur", "Kutrigur horse archer", "Mounted nomads; no source used here describes their arms in detail, so bow, clothes and hair are invented."]],
+});
+const TYPE_HEAD = { dacians: "Who is who: nobles and warriors", sarmatians: "Who is who: Sarmatian riders", huns: "Who is who: Hun warriors", "rome-dacia": "Who is who: the army in Dacia" };
 function openPanel(who, region, also = []) {
   const p = WHO[who]; if (!p) return;
   stop(); hideTip();
@@ -1052,8 +1428,8 @@ function openPanel(who, region, also = []) {
     ${paras(p.about)}
     <h3>${p.kind === "people" || p.id.startsWith("rome-d") || p.id === "rome-moesia" ? "Warriors: the evidence" : "What the evidence shows"}</h3>${paras(p.warrior)}
     <p class="note"><b>About the drawing:</b> ${esc(p.caption)}</p>
-    ${p.id === "dacians" && Object.keys(DATA.dacianArt).length ? `<h3>Who is who: nobles and warriors</h3><div class="types">${DACIAN_TYPES.filter(([k]) => DATA.dacianArt[k]).map(([k, n, t]) => `<figure><img src="${DATA.dacianArt[k]}" alt=""><figcaption><b>${esc(n)}</b>${esc(t)}</figcaption></figure>`).join("")}</div>
-      <p class="note">Pixel art generated with PixelLab from these descriptions, which follow the written sources and Trajan's Column; faces, colours and the finer details are invented.</p>` : ""}
+    ${(TYPES[p.id] || []).some(([k]) => DATA.dacianArt[k]) ? `<h3>${TYPE_HEAD[p.id] || "As drawn on the move"}</h3><div class="types">${TYPES[p.id].filter(([k]) => DATA.dacianArt[k]).map(([k, n, t]) => `<figure><img src="${DATA.dacianArt[k]}" alt=""><figcaption><b>${esc(n)}</b>${esc(t)}</figcaption></figure>`).join("")}</div>
+      <p class="note">Pixel art generated with PixelLab from written descriptions; each caption says what rests on sources or finds. Faces, colours and the finer details are invented.</p>` : ""}
     ${fights.length ? `<h3>Battles inside ${spans.length > 1 ? "the province, in any of its stages" : "this outline"}</h3>${fights.map(b => `<p><b>${esc(b.date)}: ${esc(b.n)}.</b> ${esc(b.note)} <span class="note">${SURE[b.certainty]}.</span> ${link(b.source, "Source")}</p>`).join("")}` : ""}
     ${evs.length ? `<h3>Events inside ${spans.length > 1 ? "the province, in any of its stages" : "this outline"}</h3><div class="chips">${evs.map(([v, i]) => `<button type="button" data-ev="${i}">${esc(v.date)}: ${esc(v.title)}</button>`).join("")}</div>` : ""}
     <div class="srcs">Read more: ${p.sources.map(u => link(u, sourceName(u))).join(" ")}</div>`;
@@ -1089,6 +1465,25 @@ function openLine(kind, i) {
   svg.querySelectorAll(".reg.sel").forEach(r => r.classList.remove("sel"));
   askFit();
 }
+function openMove(i) {
+  const m = DATA.moves[i];
+  stop(); hideTip(); panelFor = "mv" + i;
+  const when = m.from === m.to ? fmt(m.from) : fmt(m.from) + " – " + fmt(m.to);
+  const el = $("panel");
+  el.innerHTML = `<h2>${esc(m.label)}</h2><div class="d">${esc("A people on the move, " + when + (m.certainty === "attested" ? " · places named in the accounts, the way between them guessed" : " · modern reconstruction"))}</div>${paras(m.note)}
+    <p><button type="button" data-open="${esc(m.region || DATA.regions.find(r => r.who === m.who)?.id || "")}">About this people</button> <button type="button" data-close>Back to the event</button></p><div class="srcs">Read more: ${m.links.map(u => link(u, sourceName(u))).join(" ")}</div>`;
+  el.hidden = false; $("card").style.display = "none"; el.scrollTop = 0;
+  svg.querySelectorAll(".reg.sel").forEach(r => r.classList.remove("sel"));
+  /* The whole line comes into view. */
+  const xs = m.pts.map(p => p[0]), ys = m.pts.map(p => p[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+  zoomTo(frame((x0 + x1) / 2, (y0 + y1) / 2, Math.max(POINT_W, (x1 - x0) * 1.25, (y1 - y0) * 1.25 / .7))); render();
+  askFit();
+}
+svg.addEventListener("click", ev => {
+  const g = ev.target.closest("[data-mv]"); if (!g) return;
+  ev.stopPropagation(); openMove(+g.dataset.mv);
+  if (matchMedia("(max-width: 900px)").matches) $("panel").scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "nearest" });
+}, true);
 svg.addEventListener("click", ev => {
   const g = ev.target.closest("path.work, path.route"); if (!g) return;
   openLine(g.dataset.w !== undefined ? "w" : "m", +(g.dataset.w ?? g.dataset.m));
@@ -1114,6 +1509,7 @@ $("panel").addEventListener("click", ev => {
   if (b.dataset.close !== undefined) closePanel();
   else if (b.dataset.open) openRegion(b.dataset.open);
   else if (b.dataset.ev !== undefined) { closePanel(); goTo(+b.dataset.ev); }
+  else if (b.dataset.ryear !== undefined) { closePanel(); cancelAnimationFrame(anim); setYear(+b.dataset.ryear); }
 });
 addEventListener("keydown", ev => { if (ev.key === "Escape") closePanel(); });
 let areaTap = 0;
@@ -1221,7 +1617,7 @@ $("chron").addEventListener("click", ev => {
   document.querySelector(".stage").scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
 });
 $("towns").onchange = ev => svg.classList.toggle("hidetowns", !ev.target.checked);
-$("roads").onchange = $("forts").onchange = $("areas").onchange = $("figs").onchange = $("battles").onchange = $("march").onchange = () => render();
+$("roads").onchange = $("forts").onchange = $("areas").onchange = $("figs").onchange = $("battles").onchange = $("march").onchange = $("mig").onchange = () => render();
 $("pix").onchange = () => { keyMk = ""; render(); };
 $("terrain").onchange = ev => svg.classList.toggle("noterrain", !ev.target.checked);
 $("zoom").onchange = () => { zoomTo(viewFor(EV[cur])); render(); };

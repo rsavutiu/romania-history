@@ -357,18 +357,21 @@ add("scythians", "people", -400, -100, "SCYTHIANS", "'Little Scythia' by the Dan
 add("bastarnae", "people", -230, 250, "BASTARNAE", "Bastarnae, north and east of the Carpathians (approximate)", [27.9, 47.75], "bastarnae",
   "Placed from the Carpathians eastwards and down towards the delta; no firm limits, and no site is securely theirs.",
   [[24.8, 48.6], [25.4, 49.3], [26.8, 49.2], river("Dniester", [26.6, 48.5], [29.6, 46.8]), [29.4, 45.9], [28.5, 45.8], river("Prut", [28.2, 46.1], [26.9, 48.2]), [26.0, 48.0]]);
-add("costoboci", "people", 100, 200, "COSTOBOCI", "Costoboci, between the Carpathians and the Dniester (approximate)", [26.2, 48.45], "costoboci",
-  "Ancient writers disagree; a position north or north-east of Roman Dacia is the usual view.",
+add("costoboci", "people", 100, 175, "COSTOBOCI", "Costoboci, between the Carpathians and the Dniester (approximate)", [26.2, 48.45], "costoboci",
+  "Ancient writers disagree; a position north or north-east of Roman Dacia is the usual view. The area ends where the Vandal Astingi are said to have taken their land; the year is approximate.",
   [[24.2, 48.2], [24.8, 48.85], river("Dniester", [25.4, 48.9], [28.0, 48.4]), [27.3, 47.9], [25.9, 47.75], [24.9, 47.85]]);
 add("carpi", "people", 140, 318, "CARPI", "Carpi, whom Ptolemy places between the Siret and the Prut", [27.25, 46.8], "carpi",
   "The Siret and the Prut follow Ptolemy's description; the northern end is approximate.",
   [river("Siret", [26.2, 47.75], [28.0, 45.45]), river("Prut", [28.2, 45.5], [26.9, 48.1]), [26.35, 48.0]]);
 add("iazyges", "people", 40, 117, "IAZYGES", "Sarmatian Iazyges on the plain between the Danube and the Tisza", [20.0, 46.55], "sarmatians",
-  "The Danube and the Tisza as the sources describe; in practice they ranged beyond the Tisza too.",
+  "The Danube and the Tisza as the sources describe; in practice they ranged beyond the Tisza too. The Dacians north-east of the river are drawn separately. The rounded outline is an estimate.",
   [river(D, [19.1, 47.55], [20.3, 45.2]), river("Tisa", [20.28, 45.14], [20.18, 46.26]), ...TISZA_UP.slice(5).reverse(), [20.9, 47.4], [20.5, 47.8], [19.4, 47.85]]);
-add("iazyges-118", "people", 118, 375, "IAZYGES", "Sarmatian Iazyges, with most of the Banat after 118", [20.1, 46.4], "sarmatians",
-  "As before, with the Banat lowland added: English Wikipedia says Hadrian conceded most of the Banat to the Iazyges in 118. Other historians dispute how much Rome gave up.",
+add("iazyges-118", "people", 118, 270, "IAZYGES", "Sarmatian Iazyges, with most of the Banat after 118", [20.1, 46.4], "sarmatians",
+  "As before, with the Banat lowland added: English Wikipedia says Hadrian conceded most of the Banat to the Iazyges in 118. Other historians dispute how much Rome gave up. The rounded outline is an estimate.",
   [river(D, [19.1, 47.55], [21.35, 44.84]), [21.4, 45.2], [21.45, 45.6], [21.7, 46.0], river("Mures", [21.5, 46.15], [20.3, 46.2]), ...TISZA_UP.slice(5).reverse(), [20.9, 47.4], [20.5, 47.8], [19.4, 47.85]]);
+add("iazyges-late", "people", 271, 375, "SARMATIANS (Iazyges)", "Sarmatians of the plain (271 – 375)", [20.4, 46.5], "sarmatians",
+  "The Iazyges, whom later writers mostly just call Sarmatians. Eastwards the area is drawn out to, and a little past, the line of the Devil's Dykes, the ramparts round the Sarmatian plain, mostly of Constantine's reign, which run past Debrecen to Viminacium. The year this stage starts is the map's convention. The rounded outline is an estimate.",
+  [river(D, [19.1, 47.55], [21.35, 44.84]), [21.9, 45.1], [22.0, 45.8], [22.1, 46.6], [22.2, 47.4], [21.7, 47.95], [20.7, 48.1], [19.6, 47.95]]);
 add("roxolani", "people", 69, 260, "ROXOLANI", "Sarmatian Roxolani on the eastern Wallachian plain (approximate)", [26.7, 44.65], "sarmatians",
   "Placed on the Bărăgan steppe; only the Danube side is a real line.",
   [[25.2, 44.25], [25.8, 44.8], [26.7, 45.2], river("Siret", [27.5, 45.6], [28.0, 45.4]), river(D, [28.05, 45.3], [26.0, 43.9])]);
@@ -388,9 +391,12 @@ add("decebal-102", "dacian", 102, 106, "Decebalus' Dacia", "Kingdom of Decebalus
   "The kingdom without the lands Rome held after the first war. The southern line is the same estimate as Rome's; the other limits are as before 102 and are debated.",
   [[22.32, 48.13], ...TISZA_UP.slice(3), river("Tisa", [20.18, 46.26], [20.28, 45.14]), river(D, [20.5, 44.85], [21.35, 44.82]), [21.55, 45.0], ...HELD_102, fort("Piroboridava"), river("Siret", [27.3, 45.97], [26.3, 47.7]), [25.2, 47.9], [23.6, 47.95]]);
 
-add("goths", "people", 270, 376, "GOTHS (Tervingi)", "Gothic Tervingi north of the lower Danube (approximate)", [26.7, 45.9], "goths",
-  "One estimate puts them between the Carpathians, the Olt, the Danube and the Prut; other accounts reach the Dniester.",
-  [river("Olt", [24.4, 44.6], [24.85, 43.75]), river(D, [24.9, 43.75], [28.05, 45.3]), river("Prut", [28.2, 45.5], [26.9, 48.1]), [26.1, 47.9], ...ridge([25.7, 47.0], [26.1, 46.0], [25.4, 45.45]), [24.3, 45.2]]);
+add("goths", "people", 270, 318, "GOTHS (Tervingi)", "Gothic Tervingi north of the lower Danube, beside the Carpi (approximate)", [26.4, 44.8], "goths",
+  "One estimate puts them between the Carpathians, the Olt, the Danube and the Prut; other accounts reach the Dniester, and it is drawn out to there. While the Carpi are drawn between the Siret and the Prut, that strip is left to them. The rounded outline is an estimate.",
+  [river("Olt", [24.4, 44.6], [24.85, 43.75]), river(D, [24.9, 43.75], [28.05, 45.3]), [28.9, 45.6], [29.5, 46.4], [29.0, 47.3], [28.0, 48.0], river("Prut", [26.9, 48.1], [28.2, 45.5]), river("Siret", [28.0, 45.45], [26.2, 47.75]), [25.7, 47.4], [25.8, 46.4], [25.3, 45.5], [24.3, 45.2]]);
+add("goths-late", "people", 319, 376, "GOTHS (Tervingi)", "Gothic Tervingi north of the lower Danube (approximate)", [26.9, 45.7], "goths",
+  "One estimate puts them between the Carpathians, the Olt, the Danube and the Prut; other accounts reach the Dniester, and it is drawn out to there. The Carpi are no longer drawn between the Siret and the Prut; the year of this change is the map's convention. The rounded outline is an estimate.",
+  [river("Olt", [24.4, 44.6], [24.85, 43.75]), river(D, [24.9, 43.75], [28.05, 45.3]), [28.9, 45.6], [29.5, 46.4], [29.0, 47.3], [28.0, 48.0], [26.6, 48.2], [25.7, 47.4], [25.8, 46.4], [25.3, 45.5], [24.3, 45.2]]);
 add("huns", "people", 376, 454, "HUNS", "Lands under Hunnic power north of the Danube (very approximate)", [22.3, 46.9], "huns",
   "A steppe empire without fixed borders; its base on the Hungarian plain is shown with the lands along the Danube.",
   [[18.6, 48.3], [20.5, 49.1], [23.5, 49.3], [26.0, 49.0], [28.6, 48.6], [33.5, 48.6], [33.5, 46.7], coast("Ukraine", [31.6, 46.6], [29.75, 45.6]), [29.7, 45.3], river(D, [28.2, 45.4], [19.0, 47.75])]);
@@ -408,7 +414,7 @@ add("slavs", "people", 500, 650, "SCLAVENI", "Sclaveni north and north-east of t
 add("scythia-pontic", "people", -650, -270, "SCYTHIA", "The Scythian kingdom on the steppe north of the Black Sea (7th – early 3rd c. BC)", [30.6, 47.3], "scythians",
   "Ancient writers put Scythia between the Danube and the Don; only its western end is on this map. The coast is real; the north-western edge, against the forest steppe, is an estimate. The kingdom collapsed in the early 3rd century BC under Sarmatian pressure.",
   [[29.7, 45.35], coast("Ukraine", [29.75, 45.6], [31.6, 46.6]), [33.0, 46.7], [33.0, 48.4], [30.8, 48.5], [29.4, 48.1], [28.6, 47.4], river("Prut", [28.15, 46.5], [28.2, 45.5]), [28.6, 45.3], [29.2, 45.42]]);
-add("sarmatia", "people", -200, 250, "SARMATIANS", "Sarmatians on the steppe north of the Black Sea (2nd c. BC – 3rd c. AD)", [31.0, 47.4], "sarmatians",
+add("sarmatia", "people", -200, 289, "SARMATIANS", "Sarmatians on the steppe north of the Black Sea (2nd c. BC – 3rd c. AD)", [31.0, 47.4], "sarmatians",
   "From the 2nd century BC Sarmatian groups took over the steppe of the Scythians, who were absorbed rather than driven out. Only the western end is on this map; it is drawn east of the Dniester and over the Bugeac steppe towards the Danube, which is an estimate. In the 3rd century AD the Goths broke their power here.",
   [river("Dniester", [29.6, 46.8], [28.9, 47.95]), [30.0, 48.8], [33.0, 48.8], [33.0, 46.7], coast("Ukraine", [31.6, 46.6], [29.75, 45.6]), [29.7, 45.3], [28.9, 45.4], [28.5, 45.8], [29.4, 45.9]]);
 add("neuri", "people", -550, -400, "NEURI", "Neuri, as Herodotus describes them (5th c. BC)", [28.9, 49.15], "neuri",
@@ -480,6 +486,17 @@ add("kiev-culture", "culture", 200, 450, "Kiev culture", "Kiev culture on the mi
 add("chernyakhov", "culture", 230, 400, "Chernyakhov culture", "Chernyakhov (Sântana de Mureș) culture in today's Ukraine and Moldova (3rd – 4th c.)", [29.6, 48.1], "chernyakhov",
   "A zone of related finds across today's Ukraine, Moldova and Romania, thought to mix Gothic, Geto-Dacian and Sarmatian populations; it declined with the arrival of the Huns. Drawn here for its Ukrainian and Moldovan part, from the Prut to the Dnieper; west of the Prut the Goths and Carpi are drawn instead. Not a political border.",
   [river("Prut", [27.0, 48.0], [28.2, 45.5]), [28.6, 45.35], [29.65, 45.35], coast("Ukraine", [29.75, 45.6], [31.6, 46.6]), [33.2, 46.7], [33.2, 49.4], [31.0, 49.3], [29.4, 49.1], [27.9, 48.6]]);
+/* After the Roman withdrawal the old province must not read as empty land. */
+add("dacia-left", "people", 272, 290, "FORMER DACIA", "The former Roman province after the withdrawal (c. 271 – 290)", [23.8, 46.4], "rome-late",
+  "Aurelian gave up the province about 271. Who held which part in the next twenty years is not recorded, and how many of the provincials stayed is disputed. The outline only marks the land of the old province.",
+  [[22.2, 47.2], [23.2, 47.7], [24.6, 47.6], [25.6, 46.9], [25.7, 46.0], [24.9, 45.4], [24.2, 44.4], [23.0, 44.2], [22.3, 44.9], [21.9, 45.6], [22.0, 46.4]]);
+add("dacia-goths", "people", 291, 376, "TERVINGI · VICTOHALI", "Former Dacia, held by Tervingi, Taifali and Victohali", [23.9, 46.3], "goths",
+  "From about 291 Goths moved into what had been Roman Dacia, and Eutropius, writing about 360, says the Taifali, Victohali and Tervingi were in possession of Dacia. Which of them held which part is not recorded. The Taifali are drawn separately in Oltenia; the outline is an estimate.",
+  [[22.0, 47.2], [23.0, 47.7], [24.6, 47.7], [25.8, 47.0], [26.0, 46.0], [25.3, 45.4], [24.0, 45.25], [22.9, 45.2], [22.0, 45.4], [21.9, 46.3]]);
+/* The Vandals across the Danube, inside Roman Pannonia: a different land from the Sarmatian plain on the east bank. */
+add("vandals-pannonia", "people", 336, 405, "VANDALS", "Vandals settled in Roman Pannonia (c. 335 – 405)", [18.45, 46.75], "vandals",
+  "Jordanes writes that after the Goths beat them the surviving Vandals asked to settle in Roman Pannonia, across the Danube, and stayed there some sixty years. Where in Pannonia is not known: the outline is a placeholder on the right bank of the river.",
+  [river(D, [18.95, 47.35], [18.85, 46.2]), [18.1, 46.15], [17.75, 46.75], [18.0, 47.4], [18.5, 47.6]]);
 add("greuthungi", "people", 290, 376, "GREUTHUNGI", "Greuthungi Goths on the steppe east of the Dniester (3rd – 4th c.)", [31.0, 46.95], "goths",
   "A Gothic people of the Pontic steppe between the Dniester and the Don; the Tervingi lived west of the Dniester, the Alans east of them. They are securely recorded only from Valens' war of 369; the date drawn here, from about 290, is a convenience. Only their western part is on this map, and the northern edge is an estimate.",
   [river("Dniester", [29.6, 46.8], [28.9, 47.95]), [30.5, 48.2], [33.2, 48.2], [33.2, 46.7], coast("Ukraine", [31.6, 46.6], [30.3, 46.1])]);
@@ -710,14 +727,16 @@ const db = open();
 const cols = db.prepare("PRAGMA table_info(regions)").all().map(c => c.name);
 for (const c of ["people_id", "basis"]) if (!cols.includes(c)) db.exec(`ALTER TABLE regions ADD COLUMN ${c} TEXT`);
 const place = db.prepare("SELECT lon, lat FROM places WHERE name = ?");
-const round = p => [+p[0].toFixed(3), +p[1].toFixed(3)];
+/* A third element, 1, marks a point on a real line (river, coast, fort, crest): the page keeps those exact when it rounds and waves a people's area. */
+const round = p => p.real ? [+p[0].toFixed(3), +p[1].toFixed(3), 1] : [+p[0].toFixed(3), +p[1].toFixed(3)];
+const real = (p, kind) => kind === "people" ? Object.assign([p[0], p[1]], { real: true }) : p;
 function expand(t) {
   const out = [];
   for (const s of t.ring) {
-    if (Array.isArray(s)) out.push(s);
-    else if (s.river) out.push(...riverSlice(s));
-    else if (s.coast) out.push(...coastSlice(s));
-    else for (const n of s.forts) { const p = place.get(n); if (!p) throw new Error(t.id + ": no fort " + n); out.push([p.lon, p.lat]); }
+    if (Array.isArray(s)) out.push(s.fixed ? real(s, t.kind) : s);
+    else if (s.river) out.push(...riverSlice(s).map(p => real(p, t.kind)));
+    else if (s.coast) out.push(...coastSlice(s).map(p => real(p, t.kind)));
+    else for (const n of s.forts) { const p = place.get(n); if (!p) throw new Error(t.id + ": no fort " + n); out.push(real([p.lon, p.lat], t.kind)); }
   }
   /* Drop near-duplicate vertices (river data is dense), then cut out any small loop where two pieces overlap. */
   return unloop(out.map(round).filter((p, i, a) => !i || km(p, a[i - 1]) > 2.5));

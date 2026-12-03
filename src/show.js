@@ -17,9 +17,14 @@ function reveal(i) {
   a.onfinish = () => { line.removeAttribute("mask"); a.cancel(); };
 }
 /* Who marches, front to back. Sprites are strips of walking frames, data/march/<name>-east.png and -west.png. */
-const COLUMN = { rome: ["eagle", "centurion", "legionary", "legionary", "auxiliary", "archer"], dacia: ["draco", "tarabostes", "chieftain", "falxman", "spearman", "noble", "dacian", "axeman"] };
-/* The newer figures fill more of their frame than the Roman ones, so they get a smaller box: everyone walks at about the same height. */
-const box = name => DATA.march[name].size > 64 ? 34 : 40;
+const COLUMN = { rome: ["eagle", "centurion", "legionary", "legionary", "auxiliary", "archer", "ala"], dacia: ["draco", "tarabostes", "chieftain", "falxman", "spearman", "noble", "dacian", "axeman", "dacian-rider"] };
+/* The newer figures fill more of their frame than the first ones, so they are drawn smaller: everyone walks at about the same height, and a rider stands as tall as a horse. */
+const scale = name => DATA.march[name].size === 64 ? 40 / 64 : 34 / 69;
+const spriteW = name => DATA.march[name].w * scale(name);
+function sprite(name) {
+  const m = DATA.march[name], k = scale(name), w = m.w * k, h = m.size * k;
+  return `<svg class="spr" x="${(-w / 2).toFixed(1)}" y="${(6 - h).toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" style="width:${w.toFixed(1)}px;height:${h.toFixed(1)}px" viewBox="0 0 ${m.w} ${m.size}"><image href="${m.east}" width="${m.w * m.frames}" height="${m.size}" style="--f:${m.frames};--s:${m.w}px"/></svg>`;
+}
 const walking = new Map();
 function walker(i) {
   const r = DATA.routes[i], line = svg.querySelector("#rtm" + i);
@@ -27,23 +32,26 @@ function walker(i) {
   const men = (names.length ? names : [null]).map(name => {
     const g = document.createElementNS(NS, "g");
     g.setAttribute("class", "walker");
-    g.innerHTML = `<g class="wk">${name ? `<svg class="spr" x="${-box(name) / 2}" y="${6 - box(name)}" width="${box(name)}" height="${box(name)}" viewBox="0 0 ${DATA.march[name].size} ${DATA.march[name].size}"><image href="${DATA.march[name].east}" width="${DATA.march[name].size * DATA.march[name].frames}" height="${DATA.march[name].size}" style="--f:${DATA.march[name].frames};--s:${DATA.march[name].size}px"/></svg>` : `<circle r="5" class="pip ${r.side}"/>`}</g>`;
+    g.innerHTML = `<g class="wk">${name ? sprite(name) : `<circle r="5" class="pip ${r.side}"/>`}</g>`;
     walkG.appendChild(g);
     return { g, name, img: g.querySelector("image"), facing: "east" };
   });
-  walking.set(i, { line, len: line.getTotalLength(), men, born: performance.now() });
+  /* Each man's distance behind the leader, in screen pixels: riders need more room than men on foot. */
+  let at = 0;
+  const off = men.map((m, n) => n ? (at += Math.max(30, (spriteW(men[n - 1].name || "x") + spriteW(m.name || "x")) / 2 * .8)) : 0);
+  walking.set(i, { line, len: line.getTotalLength(), men, off, born: performance.now() });
   if (walking.size === 1) requestAnimationFrame(stride);
 }
 function unwalk(i) { walking.get(i)?.men.forEach(m => m.g.remove()); walking.delete(i); }
 /* Each man keeps his distance on screen from the one ahead, and faces the way the road goes where he is. */
 function stride(now) {
-  const k = parseFloat(svg.style.getPropertyValue("--k")) || 1, gap = 30 * k, speed = 24 * Math.sqrt(k);
+  const k = parseFloat(svg.style.getPropertyValue("--k")) || 1, speed = 24 * Math.sqrt(k);
   walking.forEach(w => {
     /* One man when the map is far out, the whole column close in. */
     const shown = Math.min(w.men.length, view.w > 700 ? 1 : view.w > 220 ? 3 : 8);
-    const lead = (now - w.born) / 1000 * speed % (w.len + gap * shown);
+    const lead = (now - w.born) / 1000 * speed % (w.len + (w.off[shown - 1] + 30) * k);
     w.men.forEach((m, n) => {
-      const s = lead - n * gap, out = n >= shown || s < 0 || s > w.len;
+      const s = lead - w.off[n] * k, out = n >= shown || s < 0 || s > w.len;
       m.g.style.display = out ? "none" : "";
       if (out) return;
       const p = w.line.getPointAtLength(s), q = w.line.getPointAtLength(Math.min(w.len, s + 2)), back = w.line.getPointAtLength(Math.max(0, s - 2));
@@ -54,6 +62,225 @@ function stride(now) {
   });
   if (walking.size) requestAnimationFrame(stride);
 }
+
+/* ---- Peoples on the move: where the ruler stands decides how far along its line a people has come; the column rides that far again and again. ---- */
+const moveG = document.createElementNS(NS, "g");
+moveG.id = "moves"; /* The lines lie with the campaign routes, under every marker, so they never take a tap meant for an event. */
+svg.insertBefore(moveG, svg.querySelector(":scope > text.seal"));
+const moving = new Map();
+/* The ones on the move this year are named under the map, since the camera is often looking elsewhere. */
+const moveBar = document.createElement("div");
+moveBar.className = "movebar"; moveBar.hidden = true;
+document.querySelector(".mapbox").appendChild(moveBar);
+moveBar.addEventListener("click", ev => { const b = ev.target.closest("button"); if (b) openMove(+b.dataset.go); });
+let barKey = "";
+function moveList(want) {
+  const key = [...want].join();
+  if (key === barKey) return;
+  barKey = key; moveBar.hidden = !want.size;
+  moveBar.innerHTML = "<b>On the move:</b>" + [...want].map(i => `<button type="button" data-go="${i}">${esc(DATA.moves[i].label)}</button>`).join("");
+  askFit();
+}
+let marchingOn = false, lastTick = 0;
+const along = pts => pts.reduce((a, p, i) => (a.push(i ? a[i - 1] + Math.hypot(p[0] - pts[i - 1][0], p[1] - pts[i - 1][1]) : 0), a), []);
+/* A year runs until the next one begins, so by its end the people has reached whatever is dated to it. */
+function wayAt(m, len, year) {
+  const t = year + .999;
+  let k = 0;
+  while (k + 1 < m.years.length && m.years[k + 1] <= t) k++;
+  if (k + 1 === m.years.length) return len[k];
+  const u = Math.max(0, (t - m.years[k]) / (m.years[k + 1] - m.years[k]));
+  return len[k] + u * (len[k + 1] - len[k]);
+}
+function mover(i) {
+  const m = DATA.moves[i], len = along(m.pts), d = "M" + m.pts.map(p => p.join(",")).join("L");
+  const g = document.createElementNS(NS, "g");
+  g.setAttribute("class", "move " + m.certainty); g.dataset.mv = i;
+  g.innerHTML = `<path class="ahead" d="${d}"/><path class="trail" d="${d}"/><path class="flow" d="${d}"/><path class="grab" d="${d}"/>`;
+  moveG.appendChild(g);
+  const names = m.riders.filter(n => DATA.march[n]);
+  const men = (names.length ? names : [null]).map(name => {
+    const el = document.createElementNS(NS, "g");
+    el.setAttribute("class", "walker mover"); el.dataset.mv = i;
+    el.innerHTML = `<g class="wk">${name ? sprite(name) : `<g class="token">${mapFig(m.who)}</g>`}</g>`;
+    return { el, name, img: name ? el.querySelector("image") : null, facing: "east" };
+  });
+  const tag = document.createElementNS(NS, "g");
+  tag.setAttribute("class", "walker mover"); tag.dataset.mv = i;
+  tag.innerHTML = `<g class="wk"><text class="mlab" y="20" text-anchor="middle">${esc(m.label)}</text></g>`;
+  /* The leader goes on top. */
+  men.slice().reverse().forEach(x => walkG.appendChild(x.el));
+  walkG.appendChild(tag);
+  moving.set(i, { m, g, len, line: g.querySelector(".trail"), men, tag, head: 0, born: performance.now() });
+  if (!marchingOn) { marchingOn = true; lastTick = performance.now(); requestAnimationFrame(migrate); }
+}
+function unmove(i) { const v = moving.get(i); if (!v) return; v.g.remove(); v.tag.remove(); v.men.forEach(x => x.el.remove()); moving.delete(i); }
+function movesCheck() {
+  const on = $("mig").checked, want = new Set();
+  if (on) DATA.moves.forEach((m, i) => { if (m.from <= Y && Y <= m.to + .999) want.add(i); });
+  [...moving.keys()].forEach(i => { if (!want.has(i)) unmove(i); });
+  want.forEach(i => { if (!moving.has(i)) mover(i); });
+  moveList(want);
+  return new Set([...want].map(i => DATA.moves[i].region).filter(Boolean));
+}
+function migrate(now) {
+  if (!moving.size) { marchingOn = false; return; }
+  requestAnimationFrame(migrate);
+  const dt = Math.min(.1, Math.max(0, (now - lastTick) / 1000)); lastTick = now;
+  const k = parseFloat(svg.style.getPropertyValue("--k")) || 1;
+  moving.forEach(v => {
+    const target = wayAt(v.m, v.len, Math.floor(Y));
+    v.head = reduce ? target : v.head + (target - v.head) * Math.min(1, dt * 2.2);
+    const total = v.len.at(-1), h = Math.max(.01, v.head);
+    /* The strong line and the light running along it stop where the people is. */
+    const part = partOf(v, h);
+    v.line.setAttribute("d", part); v.g.querySelector(".flow").setAttribute("d", part);
+    const whole = v.g.querySelector(".ahead");
+    const at = s => whole.getPointAtLength(Math.max(0, Math.min(total, s)));
+    /* The column sets out again from far enough back to be seen travelling, pauses where it has got to, and starts over. */
+    const speed = 22 * Math.sqrt(k), run = Math.min(h, speed * 7), rest = 2.2, trip = run / speed + rest;
+    const t = reduce ? trip : (now - v.born) / 1000 % trip, lead = h - run + Math.min(run, t * speed);
+    let back = 0;
+    const shown = view.w > 700 ? Math.min(2, v.men.length) : v.men.length;
+    v.men.forEach((x, n) => {
+      if (n) back += Math.max(24, (spriteW(v.men[n - 1].name || v.men[0].name || "x") || 30) * .7);
+      x.el.style.display = n < shown ? "" : "none";
+      if (n >= shown) return;
+      const s = Math.max(0, lead - back * k), p = at(s), q = at(s + 2), r = at(s - 2);
+      x.el.setAttribute("transform", `translate(${p.x.toFixed(1)} ${(p.y - (s < back * k ? n * 7 * k : 0)).toFixed(1)})`);
+      const facing = q.x - r.x < 0 ? "west" : "east";
+      if (x.img && facing !== x.facing) { x.facing = facing; x.img.setAttribute("href", DATA.march[x.name][facing]); }
+      x.el.classList.toggle("still", t >= run / speed);
+    });
+    const head = at(h);
+    v.tag.setAttribute("transform", `translate(${head.x.toFixed(1)} ${head.y.toFixed(1)})`);
+  });
+}
+function partOf(v, h) {
+  const out = [v.m.pts[0]];
+  for (let i = 1; i < v.m.pts.length; i++) {
+    if (v.len[i] <= h) { out.push(v.m.pts[i]); continue; }
+    const u = (h - v.len[i - 1]) / (v.len[i] - v.len[i - 1]), a = v.m.pts[i - 1], b = v.m.pts[i];
+    out.push([(a[0] + u * (b[0] - a[0])).toFixed(1), (a[1] + u * (b[1] - a[1])).toFixed(1)]);
+    break;
+  }
+  return "M" + out.map(p => p.join(",")).join("L");
+}
+
+/* ---- Horsemen ride to and fro over the lands of the horse peoples, Roman Dacia and the Dacian realms (decoration, like the marchers). ---- */
+const RIDE = { sarmatia: ["sarmatian", "roxolanus"], iazyges: ["iazyx"], "iazyges-118": ["iazyx", "sarmatian"], "iazyges-late": ["iazyx", "sarmatian"], roxolani: ["roxolanus"],
+  huns: ["hun-noble", "hun-archer", "hun-sword"], "huns-late": ["hun-archer", "hun-sword"] };
+const RIDE_WHO = { "rome-dacia": ["ala"], dacians: ["dacian-rider"], cimmerians: ["cimmerian"], scythians: ["scythian"], scordisci: ["scordiscan"], vandals: ["vandal"],
+  taifali: ["taifal"], gepids: ["gepid"], lombards: ["lombard"], avars: ["avar"], bulgars: ["kutrigur"] };
+const riders = new Map();
+let riding = false;
+function ridersCheck(regs) {
+  riders.forEach((v, id) => { if (!regs.has(id)) { v.men.forEach(m => m.g.remove()); riders.delete(id); } });
+  if (reduce) return;
+  regs.forEach(id => {
+    if (riders.has(id)) return;
+    const r = DATA.regions.find(x => x.id === id), names = (RIDE[id] || RIDE_WHO[r?.who] || []).filter(n => DATA.march[n]);
+    if (!names.length) return;
+    const men = names.map((name, n) => {
+      const g = document.createElementNS(NS, "g");
+      g.setAttribute("class", "walker");
+      g.innerHTML = `<g class="wk">${sprite(name)}</g>`;
+      walkG.appendChild(g);
+      return { g, name, img: g.querySelector("image"), facing: "east", phase: n / names.length };
+    });
+    /* They ride along a line under the region's name, a fifth of its width either way. */
+    riders.set(id, { r, half: Math.max(10, Math.min(60, (r.box[2] - r.box[0]) * .2)), men, born: performance.now() });
+  });
+  if (riders.size && !riding) { riding = true; requestAnimationFrame(ride); }
+}
+function ride(now) {
+  if (!riders.size) { riding = false; return; }
+  requestAnimationFrame(ride);
+  if (flying) return;
+  const k = parseFloat(svg.style.getPropertyValue("--k")) || 1, speed = 9 * Math.sqrt(k);
+  riders.forEach(v => {
+    const period = 4 * v.half / speed;
+    v.men.forEach((m, n) => {
+      /* Out and back, each rider at his own point of the round. */
+      const t = ((now - v.born) / 1000 / period + m.phase) % 1, east = t < .5, u = east ? t * 2 : 2 - t * 2;
+      const x = v.r.c[0] + (u * 2 - 1) * v.half, y = v.r.c[1] + (30 + n * 20) * k;
+      m.g.setAttribute("transform", `translate(${x.toFixed(1)} ${y.toFixed(1)})`);
+      const facing = east ? "east" : "west";
+      if (facing !== m.facing) { m.facing = facing; m.img.setAttribute("href", DATA.march[m.name][facing]); }
+    });
+  });
+}
+
+/* ---- Peoples that move have no fixed border: their areas are rounded, swell out of the area they held before, draw in again before they vanish, and never lie quite still. ---- */
+const FLOWING = ["cimmerians", "sigynnae", "scythia-pontic", "scythians", "agathyrsi", "sarmatia", "iazyges", "iazyges-118", "iazyges-late", "vandals-pannonia", "roxolani", "bastarnae", "celts", "celts-plain", "scordisci", "scordisci-great",
+  "costoboci", "carpi", "vandals", "goths", "goths-late", "dacia-left", "dacia-goths", "taifali", "greuthungi", "huns", "huns-late", "gepids-early", "gepids", "gepids-west", "lombards", "avars", "bulgars", "antes", "slavs", "quadi"];
+const CAME_FROM = { "goths-late": "goths", "iazyges-118": "iazyges", "iazyges-late": "iazyges-118", "huns-late": "huns", scythians: "scythia-pontic", gepids: "gepids-early", "scordisci-great": "scordisci", "dacia-goths": "dacia-left" };
+const GOES_ON = new Set(Object.values(CAME_FROM));
+const N = 320;
+/* The outline as N evenly spaced points. Where it runs along a river, a coast or a crest the point is held (1) and stays exact;
+   everywhere else it is softened, so that corners melt into curves. */
+function softRing(d, real = "") {
+  const p = d.slice(1, -1).split("L").map(t => t.split(",").map(Number));
+  const q = [...p, p[0]], len = along(q), total = len.at(-1);
+  let k = 1;
+  let ring = Array.from({ length: N }, (_, i) => {
+    const t = i / N * total; while (len[k] < t) k++;
+    const u = (t - len[k - 1]) / (len[k] - len[k - 1] || 1);
+    const held = real[k - 1] === "1" && real[k % p.length] === "1" ? 1 : 0;
+    return [q[k - 1][0] + u * (q[k][0] - q[k - 1][0]), q[k - 1][1] + u * (q[k][1] - q[k - 1][1]), held];
+  });
+  for (let n = 0; n < 40; n++) ring = ring.map((c, i) => { if (c[2]) return c; const a = ring[(i + N - 1) % N], b = ring[(i + 1) % N]; return [(a[0] + 2 * c[0] + b[0]) / 4, (a[1] + 2 * c[1] + b[1]) / 4, 0]; });
+  /* All outlines run the same way round, so that one can turn into another. */
+  const area = ring.reduce((t, c, i) => { const b = ring[(i + 1) % N]; return t + c[0] * b[1] - b[0] * c[1]; }, 0);
+  return area < 0 ? ring.reverse() : ring;
+}
+const curveD = ring => { const mid = i => { const a = ring[i % N], b = ring[(i + 1) % N]; return [((a[0] + b[0]) / 2).toFixed(1), ((a[1] + b[1]) / 2).toFixed(1)]; };
+  return "M" + mid(N - 1) + ring.map((c, i) => `Q${c[0].toFixed(1)},${c[1].toFixed(1)} ${mid(i)}`).join("") + "Z"; };
+/* Turn ring `a` so that its points pair off with the nearest ones of `b`. */
+function matched(a, b) {
+  let best = 0, score = Infinity;
+  for (let r = 0; r < N; r++) { let t = 0; for (let i = 0; i < N; i += 5) t += (a[(i + r) % N][0] - b[i][0]) ** 2 + (a[(i + r) % N][1] - b[i][1]) ** 2; if (t < score) { score = t; best = r; } }
+  return b.map((_, i) => a[(i + best) % N]);
+}
+const mix = (a, b, k) => a.map((c, i) => [c[0] + (b[i][0] - c[0]) * k, c[1] + (b[i][1] - c[1]) * k, b[i][2]]);
+const flows = new Map();
+for (const r of DATA.regions) if (FLOWING.includes(r.id)) {
+  const base = softRing(r.d, r.real), els = [...svg.querySelectorAll(`path[data-r="${r.id}"].reg, path[data-r="${r.id}"].edge, #rc-${r.id} path`)];
+  r.d = curveD(base); els.forEach(el => el.setAttribute("d", r.d));
+  flows.set(r.id, { r, base, els, cur: null, phase: flows.size * 1.7 });
+}
+/* An area that follows another grows out of it. None shrinks before it goes: that would leave bare land; the fade is enough. */
+flows.forEach(f => { const from = flows.get(CAME_FROM[f.r.id]); f.birth = from ? matched(from.base, f.base) : null; });
+function shapeAt(f, year) {
+  const r = f.r, T = Math.max(2, Math.min(8, (r.to - r.from) * .25)), smooth = k => k * k * (3 - 2 * k);
+  if (f.birth && year < r.from + T) return mix(f.birth, f.base, .5 + .5 * smooth(Math.max(0, Math.min(1, (year - r.from + 1) / (T + 1)))));
+  return f.base;
+}
+let flowTick = 0, flowing = false;
+function flowStep(now) {
+  const shown = mapSeen ? [...flows.values()].filter(f => svg.querySelector(`path.reg.on[data-r="${f.r.id}"]`)) : [];
+  flows.forEach(f => { if (mapSeen && !shown.includes(f)) f.cur = null; });
+  if (!shown.length) { flowing = false; return; }
+  requestAnimationFrame(flowStep);
+  if (flying || now - flowTick < 66) return;
+  flowTick = now;
+  const t = now / 1000, k = Math.min(1.2, parseFloat(svg.style.getPropertyValue("--k")) || 1);
+  shown.forEach(f => {
+    const goal = shapeAt(f, Y);
+    f.cur = f.cur ? mix(f.cur, goal, .12) : f.birth ? mix(f.birth, goal, .3) : goal;
+    /* Two slow waves travel round the free parts of the edge, dying away towards a held point. */
+    const wavy = f.cur.map((c, i) => {
+      if (c[2]) return c;
+      let room = 1; while (room < 8 && !f.cur[(i + room) % N][2] && !f.cur[(i + N - room) % N][2]) room++;
+      const a = f.cur[(i + N - 1) % N], b = f.cur[(i + 1) % N], dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1;
+      const w = k * (room - 1) / 7 * (2.6 * Math.sin(i / N * 2 * Math.PI * 7 + t * .9 + f.phase) + 1.5 * Math.sin(i / N * 2 * Math.PI * 13 - t * .6 + f.phase));
+      return [c[0] + dy / l * w, c[1] - dx / l * w];
+    });
+    const d = curveD(wavy);
+    f.els.forEach(el => el.setAttribute("d", d));
+  });
+}
+function flowCheck() { if (!reduce && !flowing) { flowing = true; requestAnimationFrame(flowStep); } }
 
 /* ---- What changed on the map since the last drawing: new outlines flare up, lost ones fade out. ---- */
 let seenRegs = null, seenRoutes = new Set();
@@ -69,6 +296,9 @@ function watchMap() {
     });
   }
   seenRegs = regs;
+  const taken = movesCheck();
+  ridersCheck(new Set([...regs].filter(id => !taken.has(id))));
+  flowCheck();
   const routes = new Set([...svg.querySelectorAll("path.route.on")].map(el => +el.dataset.m));
   routes.forEach(i => { if (!seenRoutes.has(i)) { reveal(i); if (!reduce) walker(i); } });
   seenRoutes.forEach(i => { if (!routes.has(i)) unwalk(i); });
@@ -109,7 +339,7 @@ const SHIP = `<g class="sk"><path class="wake" d="M-9 3Q-14 2-18 4M-9 4.5Q-13 6-
 const ships = [0, .55].map(phase => { const g = document.createElementNS(NS, "g"); g.setAttribute("class", "ship"); g.innerHTML = SHIP; shipG.appendChild(g); return { g, phase }; });
 let sailing = false, mapSeen = true;
 /* The ships rest while the map is scrolled away, while the camera flies, and while the coast is out of view. */
-new IntersectionObserver(e => { mapSeen = e[0].isIntersecting; if (mapSeen) shipsCheck(); }).observe(svg);
+new IntersectionObserver(e => { mapSeen = e[0].isIntersecting; if (mapSeen) { shipsCheck(); flowCheck(); } }).observe(svg);
 const laneBox = (() => { const b = lane.getBBox(); return [b.x - 20, b.y - 20, b.x + b.width + 20, b.y + b.height + 20]; })();
 function sail(now) {
   const on = Y >= -650 && !reduce && !svg.classList.contains("quiz");

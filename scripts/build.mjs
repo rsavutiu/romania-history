@@ -33,8 +33,9 @@ const inline = f => `data:image/${f.endsWith(".png") ? "png" : "jpeg"};base64,` 
 const pic = i => ({ src: inline(i.file), caption: i.caption, match: i.match,
   author: i.author, license: i.license, licenseUrl: i.license_url, source: i.source_url });
 const picsFor = id => images.filter(i => i.event_id === id).map(pic);
+const captions = new Map(db.prepare("SELECT id, figure_caption c FROM peoples").all().map(p => [p.id, p.c]));
 const placeImages = db.prepare("SELECT * FROM place_images ORDER BY place, sort").all();
-for (const v of events) if (!v.wider && !images.some(i => i.event_id === v.id)) console.warn(`warning: no image for event ${v.id} "${v.title}"`);
+for (const v of events) if (!v.wider && !v.people_id && !images.some(i => i.event_id === v.id)) console.warn(`warning: no image for event ${v.id} "${v.title}"`);
 
 const ro = countries.find(f => f.id === "642");
 const MAJOR = /^(Tisa|Mures|Olt|Siret|Prut|Dniester|Sava|Drau|Morava|Dnipro|Southern Bug|Jiu|Argeș|Ialomi[tț]a|Someș|Crisul|Timiş|Iskar|Levi Iskar|Yantra|Vistula)/;
@@ -62,13 +63,15 @@ const places = db.prepare("SELECT * FROM places ORDER BY major, name").all();
 const iconDir = path.join(root, "data", "icons");
 const icons = Object.fromEntries((fs.existsSync(iconDir) ? fs.readdirSync(iconDir) : []).filter(f => f.endsWith(".png"))
   .map(f => [f.slice(0, -4), "data:image/png;base64," + fs.readFileSync(path.join(iconDir, f)).toString("base64")]));
-// Optional walking figures: strips of 64 x 64 frames, data/march/<name>-east.png and <name>-west.png.
+// Optional walking figures: strips of square frames (64 or 69 px), data/march/<name>-east.png and <name>-west.png.
+// A strip whose width is not a whole number of squares holds riders, in 4:3 frames (128 x 96).
 const marchDir = path.join(root, "data", "march");
 const march = {};
 for (const f of fs.existsSync(marchDir) ? fs.readdirSync(marchDir) : []) {
   const m = /^(.+)-(east|west)\.png$/.exec(f); if (!m) continue;
   const png = fs.readFileSync(path.join(marchDir, f));
-  (march[m[1]] ||= { size: png.readUInt32BE(20), frames: png.readUInt32BE(16) / png.readUInt32BE(20) })[m[2]] = "data:image/png;base64," + png.toString("base64");
+  const w = png.readUInt32BE(16), h = png.readUInt32BE(20), fw = w % h ? h * 4 / 3 : h;
+  (march[m[1]] ||= { size: h, w: fw, frames: w / fw })[m[2]] = "data:image/png;base64," + png.toString("base64");
 }
 // Pixel art of Dacian nobles and warriors for the Dacians' panel (data/dacians/<name>.png), and the Roman standard shown on provinces.
 const png64 = f => "data:image/png;base64," + fs.readFileSync(f).toString("base64");
@@ -99,24 +102,39 @@ const data = {
   works: db.prepare("SELECT * FROM works ORDER BY name").all().map(w => ({ n: w.name, label: w.label || w.name, note: w.note, links: w.source ? w.source.split("\n") : [], from: w.start_year, to: w.end_year, ...lineOf(w.line_json) })),
   routes: db.prepare("SELECT * FROM routes ORDER BY start_year, name").all().map(r => ({ n: r.name, label: r.label, side: r.side, certainty: r.certainty, note: r.note, source: r.source,
     from: r.start_year, to: r.end_year, ...lineOf(r.line_json) })),
+  /* Peoples on the move: the corners of each line and the year the people is at each. */
+  moves: db.prepare("SELECT * FROM moves ORDER BY start_year, id").all().map(m => {
+    const stops = JSON.parse(m.stops_json);
+    return { id: m.id, who: m.people_id, label: m.label, certainty: m.certainty, from: m.start_year, to: m.end_year, note: m.note, links: m.sources.split("\n"),
+      riders: m.riders ? m.riders.split(",") : [], region: m.region_id, years: stops.map(s => s[0]), pts: stops.map(s => xy(s[1], s[2])) };
+  }),
   raids: db.prepare("SELECT * FROM raids ORDER BY year").all().map(r => ({ from: r.year, to: r.end_year, n: r.label, note: r.note, xy: xy(r.lon, r.lat) })),
   labels: { sea: xy(30.2, 43.25), ro: xy(26.9, 46.3), rome: xy(12.4843, 41.8958) },
   /* A sea lane offshore along the western Black Sea coast, from the Dniester mouth past Histria, Tomis and Callatis
      to Mesembria, for the ships that sail on the map (decoration). */
+  /* The empire went on to the south and west of what is drawn here: no frontier is drawn along the cut edges of the outlines there. */
+  beyond: [[[5, 41.2], [40, 41.2], [40, 34], [5, 34]], [[16.9, 34], [16.9, 56], [5, 56], [5, 34]]]
+    .map(ring => toD(ring.flatMap((p, i) => { const q = ring[(i + 1) % ring.length]; return Array.from({ length: 40 }, (_, k) => xy(p[0] + (q[0] - p[0]) * k / 40, p[1] + (q[1] - p[1]) * k / 40)); })) + "Z").join(""),
   lane: [[30.75, 46.05], [30.3, 45.6], [30.0, 45.15], [29.3, 44.6], [28.95, 44.15], [28.85, 43.75], [28.3, 43.15], [28.0, 42.7]].map(p => xy(...p)),
   roArea: 238397,
   eras: eras.map(e => ({ id: e.id, label: e.label, span: e.span, intro: e.intro, start: e.start_year })),
   regions: regions.map(r => {
     const pts = JSON.parse(r.ring_json).map(p => xy(p[0], p[1]));
-    return { id: r.id, name: r.name, short: r.short, kind: r.kind, from: r.start_year, to: r.end_year, who: r.people_id, basis: r.basis || "",
+    const real = JSON.parse(r.ring_json).map(p => p[2] ? 1 : 0);
+    return { id: r.id, name: r.name, short: r.short, kind: r.kind, from: r.start_year, to: r.end_year, who: r.people_id, basis: r.basis || "", ...(real.includes(1) ? { real: real.join("") } : {}),
       d: "M" + pts.map(p => p.join(",")).join("L") + "Z",
       box: [0, 1].map(k => Math.min(...pts.map(p => p[k]))).concat([0, 1].map(k => Math.max(...pts.map(p => p[k])))), c: xy(r.label_lon, r.label_lat) };
   }),
   events: events.map(v => ({ id: v.id, era: v.era_id, y: v.start_year, y2: v.end_year, date: v.date_label, details: v.details || "", sources: v.sources ? v.sources.split("\n") : [],
-    title: v.title, place: v.place, body: v.body, icon: v.icon || "village", wider: !!v.wider, region: v.region_id, view: v.view_region, off: !!v.off_map, pics: picsFor(v.id), xy: xy(v.lon, v.lat) })),
+    title: v.title, place: v.place, body: v.body, icon: v.icon || "village", wider: !!v.wider, region: v.region_id, view: v.view_region, off: !!v.off_map, pics: picsFor(v.id), ...(v.move_id ? { move: v.move_id } : {}), ...(v.fx ? { fx: v.fx.split(" ") } : {}),
+    /* A change among the peoples without a photograph shows the drawing the map uses for that people. */
+    ...(v.people_id && !picsFor(v.id).length ? { drawn: v.people_id, drawnNote: captions.get(v.people_id) } : {}), xy: xy(v.lon, v.lat) })),
   towns: towns.map(t => ({ n: t.name, xy: xy(t.lon, t.lat) })),
   battles: db.prepare("SELECT * FROM battles ORDER BY year, name").all().map(b => ({ n: b.name, y: b.year, to: b.show_to, date: b.date_label,
     certainty: b.certainty, note: b.note, source: b.source, xy: xy(b.lon, b.lat) })),
+  rulers: db.prepare("SELECT * FROM rulers ORDER BY start_year, id").all().map(r => ({ n: r.name, from: r.start_year, to: r.end_year, date: r.date_label, role: r.role, half: r.half || "", ending: r.ending,
+    note: r.note || "", unsure: !!r.unsure, links: r.sources.split("\n"),
+    ...(r.coin_file ? { coin: pic({ file: r.coin_file, caption: r.coin_caption, match: "direct", author: r.coin_author, license: r.coin_license, license_url: r.coin_license_url, source_url: r.coin_source_url }) } : {}) })),
   peoples: db.prepare("SELECT * FROM peoples ORDER BY sort").all().map(p => ({ id: p.id, name: p.name, kind: p.kind, dates: p.dates, year: p.year,
     about: p.about, warrior: p.warrior, caption: p.figure_caption, sources: p.sources.split("\n"), figure: FIGURES[p.id], art: art(p.id), artSquare: artSquare(p.id) })),
 };

@@ -2,3 +2,4 @@ node_modules/
 dist/
 data/*.bak
 data/*.db-journal
+_to_delete/

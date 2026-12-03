@@ -56,7 +56,10 @@ CREATE TABLE IF NOT EXISTS events (
   details     TEXT,                          -- longer text shown under body; paragraphs separated by a blank line
   sources     TEXT,                          -- source URLs for the text, one per line
   icon        TEXT,                          -- map marker symbol, see ICONS in src/template.html
-  wider       INTEGER NOT NULL DEFAULT 0     -- 1: elsewhere in the empire, filling a year; no marker, no picture needed
+  wider       INTEGER NOT NULL DEFAULT 0,    -- 1: elsewhere in the empire, filling a year; no marker, no picture needed
+  people_id   TEXT REFERENCES peoples(id),   -- set when a people appears, moves or is last drawn: without a photograph the people's drawing is shown
+  move_id     TEXT REFERENCES moves(id),     -- the map frames this line of march
+  fx          TEXT                           -- flags, flames etc. beside the event; written by scripts/event-fx.mjs
 );
 
 CREATE TABLE IF NOT EXISTS towns (
@@ -155,4 +158,41 @@ CREATE TABLE IF NOT EXISTS battles (
   source      TEXT NOT NULL
 );
 
+-- Peoples on the move. stops_json is [[year, lon, lat], ...] in order of travel; the map places the people along the line by year.
+-- 'attested' only where an ancient text names the stops; the way between stops is a guess even then.
+CREATE TABLE IF NOT EXISTS moves (
+  id          TEXT PRIMARY KEY,
+  people_id   TEXT NOT NULL REFERENCES peoples(id),
+  label       TEXT NOT NULL,                 -- written at the head of the column
+  certainty   TEXT NOT NULL CHECK (certainty IN ('attested','proposed')),
+  start_year  INTEGER NOT NULL,              -- visible on the map from...
+  end_year    INTEGER NOT NULL,              -- ...until (inclusive)
+  note        TEXT NOT NULL,                 -- what is known and what is guessed
+  sources     TEXT NOT NULL,                 -- URLs, one per line
+  riders      TEXT,                          -- walking figures in data/march, comma separated; empty: the people's own picture travels
+  region_id   TEXT REFERENCES regions(id),   -- its roaming riders are hidden while this is shown
+  stops_json  TEXT NOT NULL
+);
+
 CREATE INDEX IF NOT EXISTS events_year ON events(start_year, sort);
+
+-- Who ruled in Rome, for the strip above the time ruler. Written by scripts/rulers.mjs.
+CREATE TABLE IF NOT EXISTS rulers (
+  id               INTEGER PRIMARY KEY,
+  name             TEXT NOT NULL,
+  start_year       INTEGER NOT NULL,
+  end_year         INTEGER NOT NULL,
+  date_label       TEXT NOT NULL,
+  role             TEXT NOT NULL CHECK (role IN ('emperor','junior','claimant')),
+  half             TEXT CHECK (half IN ('east','west')),
+  ending           TEXT NOT NULL,          -- how the reign ended
+  note             TEXT,                   -- what they had to do with these lands, and what is disputed
+  unsure           INTEGER NOT NULL DEFAULT 0,  -- 1: the person or the dates are in doubt
+  sources          TEXT NOT NULL,          -- URLs, one per line
+  coin_file        TEXT,                   -- file name inside data/img/, same licence rules as images
+  coin_caption     TEXT,
+  coin_author      TEXT,
+  coin_license     TEXT,
+  coin_license_url TEXT,
+  coin_source_url  TEXT
+);
