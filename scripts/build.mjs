@@ -84,8 +84,11 @@ const emblems = Object.fromEntries((fs.existsSync(legionDir) ? fs.readdirSync(le
 const standards = db.prepare("SELECT * FROM standards ORDER BY place, start_year").all();
 // Kilometres in one map unit, measured along the 46th parallel, for the distances in the story's map questions.
 const kmPerUnit = 4 * 111.32 * Math.cos(46 * Math.PI / 180) / Math.hypot(...proj([27, 46]).map((v, k) => v - proj([23, 46])[k]));
+// Recordings (data/audio, made by scripts/prepare-audio.mjs; CC BY-SA 3.0, see the LICENSE.txt there).
+const audioDir = path.join(root, "data", "audio");
+const audio = Object.fromEntries((fs.existsSync(audioDir) ? fs.readdirSync(audioDir) : []).filter(f => f.endsWith(".mp3")).map(f => [f.slice(0, -4), fs.readFileSync(path.join(audioDir, f)).toString("base64")]));
 const data = {
-  W, H, icons, march, kmPerUnit, dacianArt, standard, emblems,
+  W, H, audio, icons, march, kmPerUnit, dacianArt, standard, emblems,
   // Shaded relief made by scripts/prepare-relief.mjs, and the names of mountains, plains, rivers and passes.
   relief: (() => {
     const meta = read("data/geo/relief.json"), jpg = f => "data:image/jpeg;base64," + fs.readFileSync(path.join(root, "data", "geo", f)).toString("base64");

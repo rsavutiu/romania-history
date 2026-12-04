@@ -1,0 +1,31 @@
+The .mp3 files in this folder are made from audio files of the game 0 A.D.
+
+Original author: Wildfire Games, http://www.wildfiregames.com/
+Source: https://github.com/0ad/0ad, folder binaries/data/mods/public/audio (Copyright (C) 2009 Wildfire Games)
+Licence: Creative Commons Attribution-Share Alike 3.0, http://creativecommons.org/licenses/by-sa/3.0/
+
+Changes made for this page (scripts/prepare-audio.mjs): converted from Ogg Vorbis to MP3; silence trimmed;
+loudness or peak level matched; effects and background recordings made mono; background recordings cut to short loops with a
+cross-fade; the splash and the fire are short excerpts.
+
+These changed versions are released under the same licence, CC BY-SA 3.0.
+
+File here            Original file
+music-prehistory     music/Mountain_Idyll.ogg
+music-greeks         music/In_the_Shadow_of_Olympus.ogg
+music-dacia          music/Northern_Frontier.ogg
+music-wars           music/Calm_Before_the_Storm.ogg
+music-roman          music/Juno_Protect_You.ogg
+music-late           music/Dried_Tears.ogg
+bed-day              ambient/dayscape/day_temperate_11.ogg
+bed-wave, splash     ambient/water/wave_21.ogg
+bed-wind             ambient/weather/wind_11.ogg
+alarm-attack         interface/alarm/alarmattackplayer_1.ogg
+alarm-victory        interface/alarm/alarmvictory_1.ogg
+alarm-defeat         interface/alarm/alarmdefeat_1.ogg
+sword-1, sword-2     attack/weapon/sword_attack_01.ogg, sword_attack_02.ogg
+shield-1             attack/impact/shield_metal_01.ogg
+fire                 attack/fire/c_11.ogg
+hoof-1, -2, -3       actor/mounted/movement/mstep110.ogg, mstep111.ogg, mstep112.ogg
+step-1, step-2       actor/human/movement/hstep_dirt_MN_11.ogg, hstep_dirt_MN_12.ogg
+wood, stone          resource/construction/con_wood_01.ogg, con_stone_01.ogg

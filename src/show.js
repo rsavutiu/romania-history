@@ -220,8 +220,9 @@ function ride(now) {
 /* ---- Peoples that move have no fixed border: their areas are rounded, swell out of the area they held before, draw in again before they vanish, and never lie quite still. ---- */
 const FLOWING = ["cimmerians", "sigynnae", "scythia-pontic", "scythians", "agathyrsi", "sarmatia", "iazyges", "iazyges-118", "iazyges-late", "vandals-pannonia", "roxolani", "bastarnae", "celts", "celts-plain", "scordisci", "scordisci-great",
   "costoboci", "carpi", "vandals", "goths", "goths-late", "dacia-left", "dacia-goths", "taifali", "greuthungi", "huns", "huns-late", "gepids-early", "gepids", "gepids-west", "lombards", "avars", "bulgars", "antes", "slavs", "quadi"];
-const CAME_FROM = { "goths-late": "goths", "iazyges-118": "iazyges", "iazyges-late": "iazyges-118", "huns-late": "huns", scythians: "scythia-pontic", gepids: "gepids-early", "scordisci-great": "scordisci", "dacia-goths": "dacia-left" };
-const GOES_ON = new Set(Object.values(CAME_FROM));
+const CAME_FROM = { "goths-late": "goths", "iazyges-118": "iazyges", "iazyges-late": "iazyges-118", "huns-late": "huns", scythians: "scythia-pontic", gepids: "gepids-early", "scordisci-great": "scordisci", "dacia-goths": "goths" };
+/* An area that goes on into another does not draw in before it ends. The people left in Dacia stayed when the Goths came. */
+const GOES_ON = new Set([...Object.values(CAME_FROM), "dacia-left"]);
 const N = 320;
 /* The outline as N evenly spaced points. Where it runs along a river, a coast or a crest the point is held (1) and stays exact;
    everywhere else it is softened, so that corners melt into curves. */
@@ -344,6 +345,8 @@ svg.querySelector("defs").insertAdjacentHTML("beforeend", `<path id="lane" d="M$
 const lane = svg.querySelector("#lane"), laneLen = lane.getTotalLength();
 const SHIP = `<g class="sk"><path class="wake" d="M-9 3Q-14 2-18 4M-9 4.5Q-13 6-17 6.5"/><g class="rock"><path class="hull" d="M-8 1H8L5.5 4.5H-6Z"/><line class="mast" x1="0" y1="1" x2="0" y2="-11"/><path class="sail" d="M-5.5-10Q0-7 5.5-10V-1.5Q0 0-5.5-1.5Z"/></g></g>`;
 const ships = [0, .55].map(phase => { const g = document.createElementNS(NS, "g"); g.setAttribute("class", "ship"); g.innerHTML = SHIP; shipG.appendChild(g); return { g, phase }; });
+/* The writing about the events lies over everything drawn on the map: this comes after the last layer is made. */
+svg.append(namesG, capG);
 let sailing = false, mapSeen = true;
 /* The ships rest while the map is scrolled away, while the camera flies, and while the coast is out of view. */
 new IntersectionObserver(e => { mapSeen = e[0].isIntersecting; if (mapSeen) { shipsCheck(); flowCheck(); } }).observe(svg);
@@ -444,6 +447,7 @@ function arrive(i, instant) {
   clearTimeout(landing);
   landing = setTimeout(() => {
     Sound.play(ICON_SOUND[v.icon] || "chime", changed ? 1.5 : .05);
+    if (v.fx?.some(f => f === "fire" || f.startsWith("burning"))) Sound.play("fire", changed ? 2.1 : .65);
     burst(v);
     const m = mkG.querySelector(".mk.act");
     if (m) { m.classList.remove("pop"); m.getBoundingClientRect(); m.classList.add("pop"); }

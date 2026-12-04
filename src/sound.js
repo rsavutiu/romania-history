@@ -1,6 +1,7 @@
-/* Music and sound effects, made in the browser with Web Audio: no files, no requests.
-   It is modern mood music for each era, not a reconstruction of ancient music. Off until the reader turns it on.
-   Inlined into the page by the build. */
+/* Music and sound effects: recordings from the game 0 A.D. (Wildfire Games, CC BY-SA 3.0; see data/audio/LICENSE.txt),
+   carried inside the page as DATA.audio, and sounds made in the browser with Web Audio for the small things and
+   wherever a recording cannot be played. It is modern game music for each era, not a reconstruction of ancient
+   music. Off until the reader turns it on. Inlined into the page by the build. */
 const Sound = (() => {
   let ctx = null, out, musicBus, sfxBus, wet, noiseBuf, timer = 0, band = null, eraId = "prehistory", on = false;
   const prefs = { music: true, sfx: true };
@@ -16,6 +17,59 @@ const Sound = (() => {
     roman:      { bpm: 92, root: -7, scale: [0, 2, 4, 5, 7, 9, 10], lead: "pluck", answer: "brass", rest: .24, drone: [-12, -5], drum: "x.......x.......", tick: "..o...o...o...o.", bass: "x.......o......." },
     late:       { bpm: 60, root: -10, scale: [0, 2, 3, 5, 7, 8, 11], lead: "bell", answer: "flute", rest: .5, drone: [-12, -5, 3], drum: "x...............", tick: "................" },
   };
+
+  /* ---- The recordings. Which track and which background belong to an era: change them here. ---- */
+  const TRACKS = { prehistory: "music-prehistory", greeks: "music-greeks", dacia: "music-dacia", wars: "music-wars", roman: "music-roman", late: "music-late" };
+  const BEDS = { prehistory: "bed-day", greeks: "bed-wave", dacia: "bed-day", wars: "bed-wind", roman: "bed-day", late: "bed-wind" };
+  /* An effect is a list of [takes, delay in seconds, loudness]: one of the takes is picked each time. */
+  const HOOF = ["hoof-1", "hoof-2", "hoof-3"], STEP = ["step-1", "step-2"], SWORD = ["sword-1", "sword-2"];
+  const SAMPLED = {
+    roll: [[["alarm-attack"], 0, .8]],
+    horn: [[["alarm-victory"], 0, .65]],
+    wrong: [[["alarm-defeat"], 0, .7]],
+    clash: [[SWORD, 0, .9], [["shield-1"], .22, .8], [SWORD, .48, .65]],
+    fire: [[["fire"], 0, .6]],
+    hooves: [[HOOF, 0, .8], [HOOF, .55, .6]],
+    march: [[STEP, 0, .8], [STEP, .3, .5]],
+    build: [[["wood"], 0, .8], [["stone"], .28, .8], [["wood"], .56, .7]],
+    water: [[["splash"], 0, .7]],
+  };
+  const recorded = name => typeof DATA !== "undefined" && DATA.audio && DATA.audio[name];
+  const bytes = name => Uint8Array.from(atob(DATA.audio[name]), c => c.charCodeAt(0));
+  /* Effects and backgrounds are short and are unpacked into memory; the music is long and is played as it is read. */
+  const buffers = new Map(), loading = new Map(), players = new Map();
+  function load(name) {
+    if (!recorded(name)) return Promise.resolve(null);
+    if (!loading.has(name)) loading.set(name, new Promise((ok, no) => ctx.decodeAudioData(bytes(name).buffer, ok, no)).then(b => (buffers.set(name, b), b)).catch(() => null));
+    return loading.get(name);
+  }
+  function player(name) {
+    if (!recorded(name)) return null;
+    if (!players.has(name)) {
+      const el = new Audio(URL.createObjectURL(new Blob([bytes(name)], { type: "audio/mpeg" })));
+      el.loop = true; el.preload = "auto";
+      const gain = ctx.createGain(); gain.gain.value = 0;
+      ctx.createMediaElementSource(el).connect(gain); gain.connect(musicBus);
+      players.set(name, { el, gain });
+    }
+    return players.get(name);
+  }
+  function fade(param, to, secs) { const t = ctx.currentTime; param.cancelScheduledValues(t); param.setValueAtTime(param.value, t); param.linearRampToValueAtTime(to, t + secs); }
+  /* The background of the era (birds, water or wind), under the effects switch. */
+  let bed = null;
+  function setBed() {
+    const want = on && prefs.sfx ? BEDS[eraId] : null;
+    if (bed && bed.name === want) return;
+    if (bed) { const old = bed; bed = null; fade(old.gain.gain, 0, 1.6); if (old.src) old.src.stop(ctx.currentTime + 1.7); }
+    if (!want) return;
+    const mine = bed = { name: want, gain: ctx.createGain(), src: null };
+    mine.gain.gain.value = 0; mine.gain.connect(sfxBus);
+    load(want).then(b => {
+      if (!b || bed !== mine) return;
+      const s = mine.src = ctx.createBufferSource(); s.buffer = b; s.loop = true;
+      s.connect(mine.gain); s.start(); fade(mine.gain.gain, .35, 2.5);
+    });
+  }
 
   function init() {
     const AC = window.AudioContext || window.webkitAudioContext;
@@ -88,8 +142,17 @@ const Sound = (() => {
     osc("sawtooth", f, t, dur, b, -6); osc("sawtooth", f, t, dur, b, 6);
   }
 
-  /* Music: a drone, drums, and a melody built from a short phrase played A A B A. */
+  /* The era's recording; if it cannot be played, the page makes its own music. */
   function startBand() {
+    const p = player(TRACKS[eraId]);
+    if (!p) return startSynth();
+    const mine = band = { player: p };
+    clearTimeout(p.rest);
+    p.el.play().then(() => { if (band === mine) fade(p.gain.gain, 1, 2.5); })
+      .catch(err => { if (band === mine && err.name !== "AbortError") { band = null; startSynth(); } });
+  }
+  /* Music made here: a drone, drums, and a melody built from a short phrase played A A B A. */
+  function startSynth() {
     const m = MOODS[eraId] || MOODS.prehistory, t = ctx.currentTime;
     const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(1, t + 2.5); g.connect(musicBus);
     const drones = m.drone.flatMap(semi => [-4, 4].map(cents => {
@@ -105,12 +168,17 @@ const Sound = (() => {
   function stopBand() {
     if (!band) return;
     const old = band, t = ctx.currentTime; band = null;
+    if (old.player) {
+      const p = old.player;
+      fade(p.gain.gain, 0, 1.6); p.rest = setTimeout(() => p.el.pause(), 1750);
+      return;
+    }
     old.g.gain.cancelScheduledValues(t); old.g.gain.setValueAtTime(old.g.gain.value, t); old.g.gain.linearRampToValueAtTime(0.0001, t + 1.6);
     old.drones.forEach(o => o.stop(t + 1.7));
     setTimeout(() => old.g.disconnect(), 2200);
   }
   function schedule() {
-    if (!band || ctx.state !== "running") return;
+    if (!band || band.player || ctx.state !== "running") return;
     const b = band, m = b.m, eighth = 30 / m.bpm;
     if (b.next < ctx.currentTime) b.next = ctx.currentTime + .05;
     while (b.next < ctx.currentTime + .4) {
@@ -156,11 +224,20 @@ const Sound = (() => {
   };
 
   const running = () => on && ctx && ctx.state === "running";
-  function play(name, delay = 0) { if (running() && prefs.sfx && FX[name]) FX[name](ctx.currentTime + .02 + delay); }
+  function play(name, delay = 0) {
+    if (!running() || !prefs.sfx) return;
+    const t = ctx.currentTime + .02 + delay, parts = SAMPLED[name]?.map(([takes, at, loud]) => [buffers.get(takes[Math.random() * takes.length | 0]), at, loud]);
+    if (!parts || parts.some(p => !p[0])) { if (FX[name]) FX[name](t); return; }
+    parts.forEach(([buffer, at, loud]) => {
+      const s = ctx.createBufferSource(), g = ctx.createGain();
+      s.buffer = buffer; g.gain.value = loud; s.connect(g); g.connect(sfxBus); s.start(t + at);
+    });
+  }
   function setEra(id) {
     if (!MOODS[id] || id === eraId) return;
     eraId = id;
     if (band) { stopBand(); startBand(); }
+    if (ctx && on) setBed();
   }
   /* Must be called from a click or key press the first time: browsers do not allow sound before that. */
   function setOn(v) {
@@ -168,18 +245,42 @@ const Sound = (() => {
     on = v;
     if (!ctx) return on;
     if (on) {
-      ctx.resume(); if (!band) startBand();
+      ctx.resume();
+      /* While the click still counts, every effect is unpacked and every track is touched once, silently: some
+         phones let a recording start later only if it was started by a tap before. */
+      Object.values(SAMPLED).flat().forEach(([takes]) => takes.forEach(load));
+      Object.values(TRACKS).forEach(n => { const p = player(n); if (p && TRACKS[eraId] !== n) p.el.play().then(() => { if (band?.player !== p) p.el.pause(); }).catch(() => {}); });
+      if (!band) startBand();
+      setBed();
       timer ||= setInterval(schedule, 120);
     } else {
-      stopBand(); clearInterval(timer); timer = 0;
+      stopBand(); setBed(); clearInterval(timer); timer = 0;
       setTimeout(() => { if (!on) ctx.suspend(); }, 1900);
     }
     return on;
   }
   function set(key, v) {
     prefs[key] = v;
-    if (ctx) (key === "music" ? musicBus : sfxBus).gain.setTargetAtTime(v ? (key === "music" ? .5 : .65) : 0, ctx.currentTime, .1);
+    if (!ctx) return;
+    (key === "music" ? musicBus : sfxBus).gain.setTargetAtTime(v ? (key === "music" ? .5 : .65) : 0, ctx.currentTime, .1);
+    if (key === "sfx") setBed();
   }
-  document.addEventListener("visibilitychange", () => { if (ctx && on) document.hidden ? ctx.suspend() : ctx.resume(); });
-  return { play, setEra, setOn, set, get on() { return on; }, get state() { return ctx ? ctx.state : "none"; }, get era() { return eraId; } };
+  document.addEventListener("visibilitychange", () => {
+    if (!ctx || !on) return;
+    if (document.hidden) { ctx.suspend(); players.forEach(p => p.el.pause()); }
+    else { ctx.resume(); band?.player?.el.play().catch(() => {}); }
+  });
+  return { play, setEra, setOn, set, get on() { return on; }, get state() { return ctx ? ctx.state : "none"; }, get era() { return eraId; },
+    get playing() { return [...players].filter(([, p]) => !p.el.paused).map(([n, p]) => n + " " + p.el.currentTime.toFixed(1) + "s gain " + p.gain.gain.value.toFixed(2)); },
+    get background() { return bed && bed.src ? bed.name : null; }, get unpacked() { return [...buffers.keys()]; } };
 })();
+
+/* For checking from the browser console: unpacks every recording and reports its length, without needing a click. */
+window.soundCheck = async function () {
+  const out = {};
+  for (const [name, b64] of Object.entries(DATA.audio || {})) {
+    try { const c = new OfflineAudioContext(1, 1, 44100); out[name] = +(await c.decodeAudioData(Uint8Array.from(atob(b64), x => x.charCodeAt(0)).buffer)).duration.toFixed(2); }
+    catch (e) { out[name] = "failed: " + e.message; }
+  }
+  return { recordings: out, state: Sound.state, era: Sound.era, playing: Sound.playing, background: Sound.background, unpacked: Sound.unpacked.length };
+};

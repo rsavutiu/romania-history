@@ -126,6 +126,15 @@ for (const [id, date, title, place, k] of MOVES) {
   const m = move(id), s = JSON.parse(m.stops_json)[k];
   add(m.start_year, date, title, place, s[1], s[2], m.note, m.certainty === "attested" ? "The places on the line are named in the accounts; the way between them is guessed." : "The line on the map is a modern reconstruction.", m.sources, "migration", 6, null, m.people_id, id);
 }
+/* The Goths' way into the former Roman Dacia: an older event tells of it, so it gets the line and no event of its own. */
+db.prepare("insert or replace into moves (id,people_id,label,certainty,start_year,end_year,note,sources,riders,region_id,stops_json) values (?,?,?,?,?,?,?,?,?,?,?)").run(
+  "goths-dacia-291", "goths", "Goths into the former Dacia", "proposed", 291, 295,
+  "About 291 the Goths, recovered from their defeat by Aurelian, began to move into what had been Roman Dacia. Their forebears of the Tervingi came into its north-east, where the Carpi and Dacians outside Roman culture opposed them; by 295 they had beaten the Carpi and established themselves. No road is named: the line from the east over the Carpathians, its places and most of its years are placed by hand.",
+  W("Roman_Dacia"), "goth,goth", "dacia-goths", JSON.stringify([[291, 28.7, 47.45], [291.4, 27.2, 47.45], [291.7, 26.2, 47.35], [291.95, 25.35, 47.25], [295, 23.9, 46.45]]));
+const told = db.prepare("update events set move_id=?, view_region=?, details=?, place=? where title=?").run("goths-dacia-291", "dacia-goths",
+  "They came from the east. The ancestors of the Tervingi moved into the north-east of the old province, where the Carpi and Dacians outside Roman culture opposed them; by 295 they had beaten the Carpi and established themselves there. Some of the partly Romanised population stayed and lived alongside the Goths.\n\nThe arrow on the map shows this movement from the east; its road is placed by hand.",
+  "Former Roman Dacia (marker symbolic)", "Goths move into the former province");
+if (told.changes !== 1) throw new Error("the event of 291 was not found");
 console.log("added", n);
 /* The events above were made afresh, so their flags and flames are set again. */
 db.close();

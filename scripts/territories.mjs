@@ -272,7 +272,7 @@ add("dacia-malvensis-return", "roman", 248, 271, "DACIA MALVENSIS", "Dacia Malve
 const AUR_W = [[21.45, 41.98], [21.3, 42.5], [21.8, 43.4], [22.05, 44.2]];
 add("aureliana", "roman", 271, 292, "DACIA AURELIANA", "Dacia Aureliana, the new Dacia south of the Danube (271/275 – c. 285)", [23.1, 43.45], "rome-late",
   "Aurelian's replacement province, with its capital at Serdica. It ran along the Danube from about Orșova to the mouth of the Iskăr and south towards Scupi and Pautalia; the inland edges are estimates. Later split into Dacia Ripensis and Dacia Mediterranea.",
-  [river(D, [22.45, 44.72], [24.46, 43.74]), [24.2, 43.2], [23.75, 42.55], [22.75, 42.15], ...AUR_W]);
+  [river(D, [22.45, 44.72], [24.46, 43.74]), [24.2, 43.2], [23.75, 42.55], [22.75, 42.15], ...aw("ad200", 79, [22.28, 41.94], [21.45, 42.0]), ...AUR_W]);
 add("constantine", "roman", 328, 367, "ROMAN FOOTHOLD?", "Constantine's foothold north of the Danube (328 – c. 367); its extent is not known", [24.1, 44.1], "rome-late",
   "Constantine had bridged the Danube at Sucidava by 328, repaired the road to Romula and, in 336, beat the Goths north of the river and took the title Dacicus Maximus, which some scholars read as a partial reconquest. The bridge was gone by Valens's war of 367. No source read for this map says how far Roman control reached. Stopping it at the northern Brazda lui Novac is an assumption made for the drawing.",
   [river(D, [22.7, 44.55], [26.6, 44.07]), [26.5, 44.4], [26.02, 44.94], [24.767, 44.483], [22.75, 44.65]]);
@@ -292,14 +292,20 @@ const HAEMUS = ridge([23.6, 42.95], [24.6, 42.75], [25.6, 42.78], [26.6, 42.8], 
    (west to east), Macedonia's northern border (west to east), Dalmatia's eastern border (north to south), the Pannonian
    division (north to south), and the line between Dalmatia and Pannonia south of the Sava (west to east). */
 const MS_E = aw("ad200", 80, [22.08, 42.07], [23.45, 43.83]);
-const TH_N = aw("ad200", 14, [23.14, 43.3], [27.58, 42.57]);
+/* The two AWMC lines cross a little east of where the northern one starts. All three provinces meet at that crossing:
+   left to run past each other they made a small loop, which was then cut out of Moesia Inferior as a gap by Ad Montanesium. */
+const TH_RAW = aw("ad200", 14, [23.14, 43.3], [27.58, 42.57]);
+const crossing = (a, b, c, d) => { const den = (b[0] - a[0]) * (d[1] - c[1]) - (b[1] - a[1]) * (d[0] - c[0]), t = ((c[0] - a[0]) * (d[1] - c[1]) - (c[1] - a[1]) * (d[0] - c[0])) / den;
+  return Object.assign([+(a[0] + t * (b[0] - a[0])).toFixed(3), +(a[1] + t * (b[1] - a[1])).toFixed(3)], { fixed: true }); };
+const MEET = crossing(TH_RAW[0], TH_RAW[1], AW.ad200[80][3], AW.ad200[80][4]);
+const TH_N = [MEET, ...TH_RAW.slice(1)];
 const MAC_N = aw("ad200", 79, [19.95, 42.0], [24.57, 40.95]);
 const DAL_E = aw("ad200", 78, [20.31, 44.7], [19.59, 41.64]);
 const PANN = aw("ad200", 77, [17.94, 47.75], [17.7, 44.66]);
 const SAVA_S = aw("ad200", 41, [14.33, 45.46], [20.45, 44.82]);
 /* Thracia's first northern line, north of the Haemus, with Nicopolis ad Istrum and Marcianopolis inside Thracia
    (an estimate; no AWMC line for it), from Moesia Superior's border to the coast. */
-const THRACE_N = [[23.31, 43.55], [24.3, 43.5], [25.6, 43.5], [26.6, 43.45], [27.6, 43.45], [27.85, 43.35], [28.0, 43.05]];
+const THRACE_N = [[23.31, 43.55], [24.3, 43.5], [25.6, 43.5], [26.6, 43.45], [27.6, 43.45], [27.85, 43.35], [27.884, 43.031]];
 const MS_E_LOW = aw("ad200", 80, [22.08, 42.07], [23.31, 43.55]), MS_E_HIGH = aw("ad200", 80, [23.31, 43.55], [23.45, 43.83]);
 const MAC_W = aw("ad200", 79, [19.95, 42.0], [22.17, 42.06]), MAC_E = aw("ad200", 79, [22.17, 42.06], [24.57, 40.95]);
 const DAL_EN = aw("ad200", 78, [20.31, 44.7], [19.97, 42.02]), DAL_ES = aw("ad200", 78, [19.97, 42.02], [19.59, 41.64]);
@@ -316,7 +322,7 @@ add("moesia", "roman", 86, 199, "MOESIA INFERIOR", "Roman province of Moesia Inf
 add("moesia-haemus", "roman", 200, 292, "MOESIA INFERIOR", "Roman province of Moesia Inferior, reaching the Haemus (late 2nd c. – Diocletian)", [26.1, 43.75], "rome-moesia",
   "By the end of the 2nd century the border with Thracia had moved south to the Haemus (the Balkan Mountains), so Nicopolis ad Istrum and Marcianopolis now lay in Moesia. The ruler shows the change from AD 200; the sources say only 'by the end of the 2nd century'." + AWMC_NOTE,
   [river(D, [23.45, 43.83], [28.2, 45.4]), river(D + "+Bratul Sfintu Gheorghe", [28.2, 45.4], [29.6, 44.9]), coast("Romania", [29.6, 44.85], [28.58, 43.74]), coast("Bulgaria", [28.58, 43.74], [27.58, 42.57]),
-   ...TH_N.slice().reverse(), ...aw("ad200", 80, [23.14, 43.3], [23.45, 43.83])]);
+   ...TH_N.slice().reverse(), ...aw("ad200", 80, MEET, [23.45, 43.83])]);
 add("moesia-sup", "roman", 86, 270, "MOESIA SUPERIOR", "Roman province of Moesia Superior (86 – c. 270)", [21.6, 43.6], "rome-moesia",
   "North: the Danube. Its southern part was given to the new Dacia of Aurelian." + AWMC_NOTE,
   [river(D, [20.45, 44.83], [23.45, 43.83]), ...MS_E.slice().reverse(), ...MOESIA_S]);
@@ -328,7 +334,7 @@ add("thracia", "roman", 46, 199, "THRACIA", "Roman province of Thracia (AD 46 �
   [...THRACE_N, coast("Bulgaria", [28.0, 43.05], [27.98, 42.0]), [28.3, 41.2], [26.0, 40.6], [24.6, 40.6], ...MAC_E.slice().reverse(), ...MS_E_LOW]);
 add("thracia-haemus", "roman", 200, 292, "THRACIA", "Roman province of Thracia, south of the Haemus (late 2nd c. – Diocletian)", [25.3, 42.3], "rome-balkans",
   "By the end of the 2nd century the border with Moesia Inferior had moved south to the Haemus. Diocletian later split Thrace into several small provinces." + AWMC_NOTE,
-  [...TH_N, coast("Bulgaria", [27.58, 42.57], [27.98, 42.0]), [28.3, 41.2], [26.0, 40.6], [24.6, 40.6], ...MAC_E.slice().reverse(), ...aw("ad200", 80, [22.08, 42.07], [23.14, 43.3])]);
+  [...TH_N, coast("Bulgaria", [27.58, 42.57], [27.98, 42.0]), [28.3, 41.2], [26.0, 40.6], [24.6, 40.6], ...MAC_E.slice().reverse(), ...aw("ad200", 80, [22.08, 42.07], MEET)]);
 add("macedonia-rep", "roman", -146, 45, "MACEDONIA", "Roman province of Macedonia (146 BC – AD 45)", [22.4, 41.6], "rome-balkans",
   "Made a province after the Fourth Macedonian War, in 146 BC. Notionally its northern border ran from Lissus on the Adriatic east to the Hebrus, the border with Thrace, but these borders were only loosely defined; this outline is an estimate. Most of it lies south of this map.",
   [[19.5, 42.0], [20.6, 42.25], [21.6, 42.3], [22.6, 42.4], [23.4, 42.2], [24.4, 41.9], [25.6, 41.75], [26.3, 41.7], [26.3, 40.5], [19.5, 40.5]]);
