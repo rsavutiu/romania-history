@@ -45,24 +45,39 @@ h1{font:700 clamp(32px,5vw,52px)/1.05 Cinzel,Georgia,serif;margin:0 0 10px;text-
 .danube{fill:none;stroke:#2f7fa6;stroke-width:calc(2.6px*var(--k));stroke-linecap:round;stroke-linejoin:round}
 .danube.casing{stroke:#e9f4ef;stroke-opacity:.55;stroke-width:calc(4.4px*var(--k))}
 .lake{fill:#4f93b0;stroke:#2f7fa6;stroke-width:calc(.5px*var(--k))}
-/* Roads: thin and warm, like a road on a relief map; the side roads only appear when zoomed in. */
-.road{fill:none;stroke:#6e3812;stroke-opacity:.55;stroke-linecap:round;stroke-linejoin:round;display:none}
-.road.main{stroke-width:calc(1.5px*var(--k))}
-.road.minor{stroke-width:calc(.8px*var(--k));stroke-opacity:.4}
-#map:not(.mid) .road.minor{visibility:hidden}
-.road.certain{stroke:#4a2006;stroke-opacity:.75}
-.road.hypothetical{stroke-dasharray:calc(2px*var(--k)) calc(3px*var(--k))}
-.showdacia .road.dacia,.showempire .road.empire{display:inline}
-/* Detail comes with the zoom: from far off only the main sites, then towns and strongholds, and close in every fort. */
+/* Roads: a broad pale band with dark edges, unlike the red frontier,, so they stand out from the relief at any zoom; they widen a little
+   as the reader comes closer (--z). Side roads are narrower and, from far off, fainter. */
+.road,.roadbed{fill:none;stroke-linecap:round;stroke-linejoin:round;display:none}
+.road{stroke:#ffe29a}
+.roadbed{stroke:#3f2108;stroke-opacity:.9}
+.road.main{stroke-width:calc(3.4px*var(--k)*max(1, var(--z,1)))}
+.roadbed.main{stroke-width:calc(6.4px*var(--k)*max(1, var(--z,1)))}
+.road.minor{stroke-width:calc(2.2px*var(--k)*max(1, var(--z,1)))}
+.roadbed.minor{stroke-width:calc(4.2px*var(--k)*max(1, var(--z,1)))}
+/* From far off the net is dense: draw it lighter there. */
+#map:not(.mid) .road.main{stroke-width:calc(3px*var(--k))}
+#map:not(.mid) .roadbed.main{stroke-width:calc(5.4px*var(--k));stroke-opacity:.8}
+#map:not(.mid) .road.minor{stroke-width:calc(1.3px*var(--k));stroke-opacity:.7}
+#map:not(.mid) .roadbed.minor{visibility:hidden}
+.road.certain{stroke:#fff4cf}
+.road.hypothetical{stroke-dasharray:calc(5px*var(--k)) calc(6px*var(--k))}
+.roadbed.hypothetical{stroke-opacity:.5}
+.showdacia :is(.road,.roadbed).dacia,.showempire :is(.road,.roadbed).empire{display:inline}
+/* Every site is marked at any zoom. Its symbol grows as the reader comes closer (--z, set with --k); --b is the size of its kind. */
 .pl{opacity:0;visibility:hidden;transition:opacity .6s,visibility .6s}
 .pl:not(.on){display:none}
-.pl.on.major,.pl.on.here,#map.z2 .pl.on:is(.city,.citadel,.greek,.fortress),#map.z3 .pl.on{opacity:1;visibility:visible}
+.pl.on{opacity:1;visibility:visible}
+.pl{--b:1.6}.pl.fort{--b:1.9}.pl.fortress{--b:1.75}.pl.city{--b:1.65}.pl.citadel{--b:1.5}.pl.dava,.pl.greek{--b:1.4}
+.pl .s{transform:scale(calc(var(--b) * var(--z,1)))}
+.pl .hit{fill:transparent;stroke:none}
 .pl .sym{stroke:#f3f2ea;stroke-width:.9;stroke-linejoin:round}
 .pl.fort .sym{fill:#2b2b2b}.pl.fortress .sym{fill:#8c1d10;stroke:#1c0603;stroke-width:1}.pl.city .sym{fill:#b4321f}
 .pl.citadel .sym{fill:#a86a06;stroke:#2e1b00}.pl.dava .sym{fill:#e0a62e;stroke:#4a2f00}.pl.greek .sym{fill:#2f6fb0;stroke:#fff}
 .pl.citadel text,.pl.dava text{fill:#4a2f00}.pl.greek text{fill:#123f6b}
+.units h3{margin:14px 0 4px;font-size:14px;color:var(--gold)}.units ul{margin:0 0 4px;padding-left:18px}.units small{opacity:.75}
 .pl text{display:none;pointer-events:none}
-.pl.lab text{display:inline;animation:namein .5s ease-out}
+.pl.lab text{display:inline}
+.pl.lab.fresh text{animation:namein .35s ease-out}
 @keyframes namein{from{opacity:0}}
 .pl.has{cursor:pointer}
 .pl.has .sym{stroke:#fff;stroke-width:1.3}
@@ -71,7 +86,9 @@ h1{font:700 clamp(32px,5vw,52px)/1.05 Cinzel,Georgia,serif;margin:0 0 10px;text-
 .anchor{fill:#0e3039;stroke:#f3f2ea;stroke-width:calc(.8px*var(--k));r:calc(2.6px*var(--k))}
 .tip{position:absolute;z-index:2;max-width:min(280px,80%);padding:5px 9px;border-radius:6px;background:#08222af2;border:1px solid var(--gold);color:var(--ink);font-size:14px;line-height:1.35;pointer-events:none}
 .tip[hidden]{display:none}
-.pl text{font:600 calc(11px*var(--k)) Cinzel,Georgia,serif;fill:#5a160c;paint-order:stroke;stroke:#f3f2ea;stroke-width:calc(2.8px*var(--k))}
+.pl text{font:600 13px Cinzel,Georgia,serif;fill:#5a160c;paint-order:stroke;stroke:#f3f2ea;stroke-width:2.8px;transform:translate(calc(var(--lx,0px) * var(--z,1)),calc(var(--ly,0px) * var(--z,1)))}
+.pl.fort text{font-size:11.5px}
+.pl text .u{font:italic 600 10.5px "Source Sans 3",sans-serif;fill:#17363f}
 .roman-era .town{display:none}
 .roman-era .rolab{display:none}
 .work{fill:none;stroke:#5b2a86;stroke-width:calc(3px*var(--k));stroke-dasharray:calc(9px*var(--k)) calc(3px*var(--k));stroke-linejoin:round;display:none}
@@ -102,7 +119,7 @@ h1{font:700 clamp(32px,5vw,52px)/1.05 Cinzel,Georgia,serif;margin:0 0 10px;text-
 .key{width:17px;height:17px;vertical-align:-4px;margin-right:5px;overflow:visible}
 .sw.work-sw{border:0;border-top:3px dashed #a56fd0;height:0;border-radius:0}
 .dot-sw{display:inline-block;width:8px;height:8px;margin-right:6px;background:#b4321f;border:1px solid #f3f2ea}
-.sw.road-sw{border:0;border-top:3px solid #7a3b12;height:0;border-radius:0}
+.sw.road-sw{border:0;box-shadow:0 0 0 1.5px #3f2108;border-top:4px solid #ffe29a;height:0;border-radius:0}
 .sw.road-sw.hyp{border-top-style:dotted}
 /* Territories, drawn like a historical atlas: a crisp outline, a light fill and a coloured band along the inside of the edge.
    The band is narrow and firm for Roman provinces and wide and faint for peoples whose limits nobody knows. Each area's colour is --c. */
@@ -133,7 +150,7 @@ h1{font:700 clamp(32px,5vw,52px)/1.05 Cinzel,Georgia,serif;margin:0 0 10px;text-
 .quiz #limes{display:none}
 .edge.dacian{stroke-opacity:.36;stroke-width:calc(13px*var(--k))}
 .edge.people,.edge.culture,.edge.other{stroke-opacity:.2;stroke-width:calc(26px*var(--k))}
-.road,.work-x,.riv,.danube,.lake,.roline,.nbr+.ro{pointer-events:none}
+.road,.roadbed,.work-x,.riv,.danube,.lake,.roline,.nbr+.ro{pointer-events:none}
 .people{--c:#5a4a90}
 .reg.people{stroke-dasharray:calc(6px*var(--k)) calc(4px*var(--k));fill:color-mix(in srgb,var(--c) 19%,transparent)}
 [data-r=dacia-goths]{--c:#2f5f96}[data-r=dacia-left]{--c:#7a6248}[data-r=gepids-early],[data-r=gepids-west]{--c:#16707a}
@@ -242,7 +259,7 @@ body.quizzing .now,body.quizzing .borders{visibility:hidden}
 .types img{width:72px;height:72px;object-fit:contain;image-rendering:pixelated;background:#e9e4d4;border-radius:6px;flex:none}
 .types figcaption{font-size:13px;line-height:1.35;color:#dce6e4}.types b{display:block;color:var(--ink)}
 /* A Roman standard beside the name of each Roman province. */
-.std{display:none;pointer-events:none}.std.on{display:inline}.std image{image-rendering:pixelated}
+.std{display:none;pointer-events:none}.std.on{display:inline}.std image{image-rendering:pixelated;transform:scale(min(var(--z,1),1.1))}
 .quiz .std{display:none}
 .walker{pointer-events:none}.wk{transform:scale(var(--k))}
 /* Ships along the coast: they rock a little as they sail. */
@@ -294,7 +311,30 @@ body.quizzing .now,body.quizzing .borders{visibility:hidden}
 .qline{stroke:#0e3039;stroke-width:calc(2.5px*var(--k));stroke-dasharray:calc(6px*var(--k)) calc(4px*var(--k))}
 .qguess{fill:#fff;stroke:#8c1d10;stroke-width:3}.qtrue{fill:var(--gold);stroke:#0e3039;stroke-width:2.5}
 .qtxt{font:700 12.5px "Source Sans 3",sans-serif;fill:#0e3039;paint-order:stroke;stroke:#fff;stroke-width:3.5;text-anchor:middle}
-.mk .mkart{image-rendering:pixelated;pointer-events:none}
+.mk .mkart,.mk .mkart image{image-rendering:pixelated;pointer-events:none}
+.mkart .strip{animation:strip .96s steps(8) infinite}.mkart .sway{animation:sway64 1.6s ease-in-out infinite alternate;transform-origin:32px 62px}
+/* The event's writing on the map. */
+#cap{cursor:pointer}#cap line{stroke:var(--gold);stroke-width:2.5}
+#cap .pin{fill:var(--gold);stroke:#0e3039;stroke-width:2}
+#cap .bg{fill:#0e3039f2;stroke:var(--gold);stroke-width:1.5;filter:drop-shadow(0 5px 8px #0008)}
+#cap .mkart image{image-rendering:pixelated}
+#cap text{pointer-events:none;stroke:none;paint-order:normal}
+#cap .cd{font:700 11px "Source Sans 3",sans-serif;fill:var(--gold);letter-spacing:.04em;text-transform:uppercase}
+#cap .ct{font:700 15px Cinzel,Georgia,serif;fill:#fff}
+#cap .cb{font:400 13px "Source Sans 3",sans-serif;fill:#dce6e4}
+.mkname{cursor:pointer}.mkname text{font:700 12px "Source Sans 3",sans-serif;fill:#0e3039;stroke:#f6f3e6;stroke-width:3.5px;stroke-linejoin:round;paint-order:stroke}
+.mkname.fut{opacity:.7}
+.capbar{position:absolute;left:124px;right:60px;top:8px;z-index:2;display:flex;gap:10px;align-items:center;text-align:left;max-width:560px;margin:0 auto;padding:8px 12px;border-radius:10px;border:1.5px solid var(--gold);background:#0e3039f2;color:#dce6e4;font:400 13.5px/1.35 "Source Sans 3",sans-serif;cursor:pointer;box-shadow:0 8px 18px #0008}
+.capbar[hidden]{display:none}.mapbox .capbar svg{position:static;overflow:hidden;cursor:pointer}.mapbox .capbar>svg{width:56px;height:56px;flex:none;image-rendering:pixelated}.capbar>svg image{image-rendering:pixelated}
+.capbar>svg .strip{animation:strip .96s steps(8) infinite}.capbar>svg .sway{animation:sway64 1.6s ease-in-out infinite alternate;transform-origin:32px 62px}
+.capbar>span{display:block}.capbar small{display:block;color:var(--gold);font-weight:700;font-size:11px;letter-spacing:.04em;text-transform:uppercase}
+.capbar b{display:block;color:#fff;font:700 15px/1.2 Cinzel,Georgia,serif;margin:2px 0}
+@media(max-width:620px){.capbar{left:8px;right:8px;top:auto;bottom:8px;font-size:12px}.capbar>span>span{display:none}.mapbox .capbar>svg{width:40px;height:40px}}
+/* A map question must not be answered by the caption. */
+.quiz #cap,.quiz #names,body.quizzing .capbar{display:none}
+@media(prefers-reduced-motion:no-preference){#cap .capin.new{animation:capin .45s ease-out}.mkart .strip{animation-play-state:running}}
+@keyframes capin{from{opacity:0}}
+@media(prefers-reduced-motion:reduce){.mkart .strip,.mkart .sway,.capbar>svg .strip,.capbar>svg .sway{animation:none}}
 .mk.art .dot{r:calc(14px*var(--k));fill:#fbf6e6}
 .mk.act.art .dot{r:calc(20px*var(--k));fill:#fff}
 .mk.art.fut .mkart{filter:grayscale(1);opacity:.7}
@@ -389,7 +429,7 @@ body.quizzing .now,body.quizzing .borders{visibility:hidden}
 @media(min-width:901px){.now .card,.now .panel{overflow-y:auto}}
 .card:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .count{font-size:13px;color:var(--mute);margin-top:10px}
-.rulerbox{margin-top:20px;background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:12px 14px 6px;position:sticky;bottom:8px;z-index:5;box-shadow:0 -10px 30px #0e303999}
+.rulerbox{margin-top:12px;background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:8px 12px 2px;position:sticky;bottom:8px;z-index:5;box-shadow:0 -10px 30px #0e303999}
 .ctl{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .ctl button{min-height:44px;min-width:44px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:600 15px "Source Sans 3",sans-serif;cursor:pointer}
 .ctl button.play{background:var(--gold);color:#0e3039;border-color:var(--gold);min-width:92px}
@@ -410,7 +450,7 @@ body.quizzing .now,body.quizzing .borders{visibility:hidden}
 #allrulers button.claimant{border-style:dashed;border-color:var(--gold)}#allrulers small{display:block;font-weight:400;color:var(--mute)}
 .pics.coinpic img{width:96px;height:96px;max-width:96px;object-fit:contain;margin:0 auto}
 @media(max-width:600px){.rlbl,#lanes{display:none}}
-.ruler{position:relative;height:104px;margin-top:6px;touch-action:none;cursor:ew-resize;outline:none;border-radius:6px}
+.ruler{position:relative;height:70px;margin-top:4px;touch-action:none;cursor:ew-resize;outline:none;border-radius:6px}
 .ruler:focus-visible{box-shadow:0 0 0 3px var(--gold)}
 .ruler svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .rb{fill:#0e3039}.rb.on{fill:#21606d}
@@ -443,6 +483,28 @@ button:focus-visible,.ev:focus-visible{outline:3px solid var(--gold);outline-off
 @media(max-width:900px){main .wrap{display:flex;flex-direction:column}.stage{display:contents}.now{order:3;margin-top:16px}.rulerbox{order:2;margin-top:12px}}
 /* Phones: the border buttons share the year's line, so the ruler box grows no taller. */
 @media(max-width:600px){.lede{font-size:16px}.yr{order:-2;margin:0 auto 0 0;font-size:22px}.ctl #bprev,.ctl #bnext{order:-1;padding:0 8px;font-size:13px}.ctl::before{content:"";flex-basis:100%;height:0;margin-top:-8px}}
+/* The map is the main thing: a short header, a wide page and a map as large as the window's height allows. */
+header.band{padding-top:14px;padding-bottom:12px!important}
+header h1{font-size:clamp(24px,2.6vw,34px);margin-bottom:4px}
+header .lede{font-size:15px;max-width:120ch}
+header .wrap,main.band>.wrap{max-width:1760px}
+@media(min-width:901px){header.band,main.band{padding-inline:24px}.stage{grid-template-columns:minmax(0,1fr) clamp(320px,24vw,420px)}.mapwrap,.layers{width:min(100%,max(860px,calc((100vh - 170px)*1.4286)));margin-inline:auto}}
+@media(min-width:901px){
+.rulerbox{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:18px;align-items:center}
+.ctl{flex-wrap:nowrap;gap:6px}.ctl button{min-height:34px;min-width:36px;padding:0 11px;font-size:14px}.ctl button.play{min-width:72px}
+.yr{margin-left:8px;min-width:6.2em;font-size:25px}
+.reigns{display:contents}.rrow{grid-column:2;grid-row:1}
+#rnow{min-height:34px}#rnow button{min-height:32px;padding:2px 11px 2px 4px}#rnow img{width:26px;height:26px}#rnow b,#rnow small{display:inline}#rnow small{margin-left:6px}
+#lanes{grid-column:1/-1;margin-top:3px}
+.ruler{grid-column:1/-1;margin-top:2px}
+}
+/* Legionary banners above their bases. */
+.pl .vex{display:none;transform:translateX(var(--vx,0px)) scale(calc(1.35 * var(--z,1)))}
+.pl .vex.on{display:inline}
+.vex image{image-rendering:pixelated}
+.pl .vex text{display:inline;transform:none;animation:none;font:700 10px Cinzel,Georgia,serif;fill:#fff0b8;stroke:#4a0703;stroke-width:2px;text-anchor:middle}
+.pl .vex text.sm{font-size:8px}
+.pl .vex text.big{font-size:12.5px}
 </style>
 </head>
 <body>
@@ -460,6 +522,7 @@ button:focus-visible,.ev:focus-visible{outline:3px solid var(--gold);outline-off
         <label><input type="checkbox" id="areas" checked> Peoples &amp; borders</label>
         <label><input type="checkbox" id="figs" checked> Figures</label>
         <label><input type="checkbox" id="pix" checked> Pictures on map</label>
+        <label><input type="checkbox" id="writing" checked> Event text on map</label>
         <label><input type="checkbox" id="battles" checked> Battles</label>
         <label><input type="checkbox" id="march" checked> Campaign routes</label>
         <label><input type="checkbox" id="mig" checked> Peoples on the move</label>
@@ -491,6 +554,7 @@ button:focus-visible,.ev:focus-visible{outline:3px solid var(--gold);outline-off
         <span class="rk"><i class="sw road-sw"></i>Roman road (certain or conjectured course)</span>
         <span class="rk"><i class="sw road-sw hyp"></i>Hypothetical road</span>
         <span class="fk"><i class="dot-sw" style="background:#8c1d10;width:11px;height:11px"></i>Legionary fortress</span>
+        <span class="fk"><i class="dot-sw" style="background:#a3150f;border-color:#ffd45e;width:10px;height:12px;border-radius:0"></i>Legion’s base, with a reconstructed banner</span>
         <span class="fk"><i class="dot-sw" style="background:#2b2b2b"></i>Fort</span>
         <span class="fk"><i class="dot-sw" style="border-radius:50%"></i>Roman city or town</span>
         <span class="fk"><i class="sw work-sw"></i>Frontier wall (approximate)</span>
@@ -641,6 +705,15 @@ const SITE = {
 };
 const WHO = Object.fromEntries(DATA.peoples.map(p => [p.id, p]));
 const at2 = xy => `style="transform:translate(${xy[0]}px,${xy[1]}px) scale(var(--k))"`;
+/* A legion's banner above its base: a reconstruction (no flag survives) with the number and, where known, the emblem.
+   Drawn in screen pixels at zoom size 1; shown by the ruler's year (showStandards). */
+const vexillum = (l, n) => {
+  /* PixelLab picture of a standard (64 x 96, drawn 50 x 75); the number sits on top of the cloth, the sign is below it. */
+  const text = l.em ? `<text y="-53.5">${l.num}</text>` : `<text class="sm" y="-51">LEG</text><text class="big" y="-38">${l.num}</text>`;
+  return `<g class="vex" data-v="${n}"><image href="${DATA.emblems[l.em || "plain"]}" x="-25" y="-77" width="50" height="75"/>${text}</g>`;
+};
+const legionAt = (p, yr) => (p.leg || []).findIndex(l => l.from <= yr && yr <= l.to);
+const showStandards = yr => svg.querySelectorAll(".pl .vex").forEach(g => g.classList.toggle("on", +g.dataset.v === legionAt(DATA.places[g.closest("[data-p]").dataset.p], yr)));
 const figSym = id => `<use href="#fig-${id}" width="100" height="150"/>`;
 /* The large view of a figure: its pixel art at one image pixel per CSS pixel if it has any, else the drawing. */
 const portrait = (p, attrs, cls = "", box = "-8 -12 128 192") => p.art
@@ -674,7 +747,7 @@ svg.innerHTML =
    <clipPath id="landclip"><path d="${DATA.land}"/><path d="${DATA.ro}"/></clipPath><g class="relief" clip-path="url(#landclip)"><image href="${DATA.relief.src}" x="${DATA.relief.x}" y="${DATA.relief.y}" width="${DATA.relief.w}" height="${DATA.relief.h}" preserveAspectRatio="none"/><g id="sharp"></g></g>
    <path class="lake" d="${DATA.lakes}"/><path class="riv" d="${DATA.rivers}"/><path class="riv major" d="${DATA.rivers2}"/><path class="danube casing" d="${DATA.big}"/><path class="danube" d="${DATA.big}"/>
    ${REGS.map(r => `<clipPath id="rc-${esc(r.id)}"><path d="${r.d}"/></clipPath><path class="edge ${esc(r.kind)}" data-r="${esc(r.id)}" d="${r.d}" clip-path="url(#rc-${esc(r.id)})"/><path class="reg ${esc(r.kind)}${/roman|dacian/.test(r.kind) ? " drawn" : ""}" data-r="${esc(r.id)}" d="${r.d}"${/roman|dacian/.test(r.kind) ? ' pathLength="1"' : ""}/>`).join("")}
-   ${DATA.roads.map(r => `<path class="road ${esc(r.cls)}" d="${r.d}"/>`).join("")}
+   ${["roadbed", "road"].map(c => DATA.roads.map(r => `<path class="${c} ${esc(r.cls)}" d="${r.d}"/>`).join("")).join("")}
    ${DATA.works.map((w, i) => `<path class="work" data-w="${i}" d="${w.d}"></path><path id="wkl${i}" d="${w.ld}" fill="none" stroke="none" pointer-events="none"></path>`).join("")}
    ${DATA.routes.map((r, i) => `<path class="route ${r.side} ${r.certainty}" data-m="${i}" d="${r.d}" marker-end="url(#ahead-${r.side})"></path><path id="rtl${i}" d="${r.ld}" fill="none" stroke="none" pointer-events="none"></path>`).join("")}
    <text class="seal" x="${DATA.labels.sea[0]}" y="${DATA.labels.sea[1]}">PONTUS EUXINUS</text>
@@ -685,10 +758,10 @@ svg.innerHTML =
        ? `<g style="transform:translate(${g.xy[0]}px,${g.xy[1]}px) scale(var(--k))"><path class="passmark" d="M-6 3Q-2-4 0-1Q2-4 6 3Z"/></g><text class="geo pass" x="${g.xy[0]}" y="${g.xy[1] + 14}">${esc(g.n)}</text>`
        : `<text class="geo ${g.kind}" x="${g.xy[0]}" y="${g.xy[1]}" transform="rotate(${g.rot} ${g.xy[0]} ${g.xy[1]})">${esc(g.n)}</text>`).join("")}
    ${DATA.towns.map(t => `<g class="town"><circle cx="${t.xy[0]}" cy="${t.xy[1]}"/><text x="${t.xy[0] + 6}" y="${t.xy[1] - 5}">${esc(t.n)}</text></g>`).join("")}
-   ${DATA.places.map((p, i) => `<g class="pl ${esc(p.kind)}${p.major ? " major" : ""}${p.info ? " has" : ""}" data-p="${i}"><g ${at2(p.xy)}>${SITE[p.kind] || SITE.city}</g><text x="${p.xy[0] + 5}" y="${p.xy[1] + 11}">${esc(p.n.replace(/, Greek city$/, ""))}</text></g>`).join("")}
+   ${DATA.places.map((p, i) => [p, i]).sort((a, b) => !!a[0].leg - !!b[0].leg).map(([p, i]) => `<g class="pl ${esc(p.kind)}${p.major ? " major" : ""}${p.info ? " has" : ""}" data-p="${i}"><g ${at2(p.xy)}><g class="s"><circle class="hit" r="6.5"/>${SITE[p.kind] || SITE.city}</g><text x="5" y="11">${esc(p.n.replace(/, Greek city$/, ""))}</text>${(p.leg || []).map(vexillum).join("")}</g></g>`).join("")}
    ${DATA.raids.map((r, i) => `<g class="raid" data-a="${i}"><g style="transform:translate(${r.xy[0]}px,${r.xy[1]}px) scale(var(--k))">${sprite64Raid(i)}</g><text x="${r.xy[0]}" y="${r.xy[1] - 12}">${esc(r.n)}</text></g>`).join("")}
    ${DATA.regions.map(r => `<text class="rlab" data-r="${esc(r.id)}" x="${r.c[0]}" y="${r.c[1]}">${esc(r.short)}</text>`).join("")}
-   ${DATA.standard ? DATA.regions.filter(r => r.kind === "roman").map(r => `<g class="std" data-r="${esc(r.id)}" ${at2(r.c)}><image href="${DATA.standard}" x="${-r.short.length * 4.9 - 25}" y="-19" width="22" height="22"/></g>`).join("") : ""}
+   ${DATA.standard ? DATA.regions.filter(r => r.kind === "roman").map(r => `<g class="std" data-r="${esc(r.id)}" ${at2(r.c)}><g transform="translate(${-r.short.length * 4.9 - 4} -5)"><image href="${DATA.standard}" x="-86" y="-50" width="86" height="86"/></g></g>`).join("") : ""}
    <text class="seal" x="${DATA.labels.rome[0]}" y="${DATA.labels.rome[1] + 34}" style="fill:#0e3039;opacity:1;paint-order:stroke;stroke:#f3f2ea;stroke-width:calc(4px*var(--k))">ROMA</text>
    ${DATA.battles.map((b, i) => `<g class="bt${b.certainty === "site" ? "" : " vague"}" data-b="${i}"><g ${at2(b.xy)}><circle r="9"/>${DATA.icons.battle ? `<image href="${DATA.icons.battle}" x="-14" y="-19" width="28" height="28"/>` : glyph("battle", .85) + CLANK}</g></g>`).join("")}
    <g id="figures">${REGS.map(r => WHO[r.who] && r.id !== "dacia-left" ? `<g class="fig" data-r="${esc(r.id)}" data-fig="${esc(r.id)}"><g ${at2(r.c)}><rect class="fb" x="-17" y="-60" width="34" height="48" rx="6"/>${mapFig(r.who)}</g></g>` : "").join("")}</g>
@@ -698,7 +771,8 @@ const mkG = $("mk");
 const FULL = { x: 0, y: 0, w: 1000 }, POINT_W = 470;
 let view = { ...FULL }, goal = { ...FULL }, zoomAnim = null;
 const baseK = () => Math.min(2.1, Math.max(1, 1000 / (svg.clientWidth || 1000)));
-const fitMap = () => svg.style.setProperty("--k", (baseK() * view.w / 1000).toFixed(3));
+const zoomSize = () => Math.min(1.8, Math.max(view.w > 900 ? .55 : .75, Math.sqrt(470 / view.w)));
+const fitMap = () => { svg.style.setProperty("--k", (baseK() * view.w / 1000).toFixed(3)); svg.style.setProperty("--z", zoomSize().toFixed(2)); };
 /* Sharp relief: only the pieces in view, and only when zoomed in far enough to need them. A piece stays once made. */
 const sharpMade = new Set();
 function sharpRelief() {
@@ -715,12 +789,26 @@ function sharpRelief() {
 }
 const applyView = () => { sharpRelief(); svg.setAttribute("viewBox", `${view.x} ${view.y} ${view.w} ${view.w * .7}`); svg.classList.toggle("near", view.w < 520); svg.classList.toggle("mid", view.w < 700); svg.classList.toggle("z2", view.w < 300); svg.classList.toggle("z3", view.w < 180); fitMap(); askLabels(); hideTip(); };
 const frame = (cx, cy, w) => { w = Math.min(1000, w); return { w, x: Math.min(1000 - w, Math.max(0, cx - w / 2)), y: Math.min(700 - w * .7, Math.max(0, cy - w * .35)) }; };
-/* Off-map places (Rome) are framed without the home-map limits, whatever the zoom checkbox says: it is the only way to see them. */
-const OFF_W = 560;
+/* A place outside the home map (Rome, Gaul, Asia Minor) is shown by pulling back until it and the home lands are in
+   one view, whatever the zoom checkbox says. */
+const outside = xy => xy[0] < 0 || xy[0] > 1000 || xy[1] < 0 || xy[1] > 700;
+function pullBack([x, y]) {
+  const x0 = Math.min(250, x), x1 = Math.max(750, x), y0 = Math.min(180, y), y1 = Math.max(520, y), f = mapShown();
+  const w = Math.min(2400, Math.max(1000, (x1 - x0) * 1.3, (y1 - y0) / (f - .2) / .7));
+  return { w, x: (x0 + x1) / 2 - w / 2, y: (y0 + y1) / 2 - w * .7 * f / 2 };
+}
+/* How much of the map's height is on screen: on a wide, low window the ruler, stuck to the bottom, covers its foot. */
+function mapShown() {
+  const m = svg.getBoundingClientRect(), r = document.querySelector(".rulerbox").getBoundingClientRect();
+  return m.height && r.top > m.top ? clamp((r.top - m.top) / m.height, .6, 1) : 1;
+}
+const inView = (xy, v) => xy[0] > v.x + v.w * .08 && xy[0] < v.x + v.w * .92 && xy[1] > v.y + v.w * .056 && xy[1] < v.y + v.w * .644;
 function viewFor(v) {
-  /* A wider event has no place on the map, so the map stays where it is. */
-  if (v.wider) return { ...goal };
-  if (v.off) return { w: OFF_W, x: v.xy[0] - OFF_W / 2, y: v.xy[1] - OFF_W * .35 };
+  /* An event with no place at all leaves the map where it is. */
+  if (nowhere(v)) return { ...goal };
+  if (outside(v.xy)) return pullBack(v.xy);
+  /* A wider event at a named place moves the map only if that place is out of sight. */
+  if (v.wider) return inView(v.xy, goal) ? { ...goal } : { ...FULL };
   if (!$("zoom").checked) return { ...FULL };
   const r = v.view && DATA.regions.find(r => r.id === v.view);
   const m = v.move && DATA.moves.find(m => m.id === v.move);
@@ -865,8 +953,28 @@ $("zin").onclick = () => zoomBy(1.6); $("zout").onclick = () => zoomBy(1 / 1.6);
    tried on the other side of its symbol, and otherwise left to the tooltip until the reader zooms in. */
 let labelTimer = 0;
 const askLabels = () => { clearTimeout(labelTimer); labelTimer = setTimeout(placeLabels, 90); };
+/* What a fort's label may say about its garrison in a given year: units whose own words allow that year, none that
+   are doubtful or dated only vaguely, and not a legion as the only unit of a small fort. The panel has the full list. */
+function mapUnits(p, yr) {
+  if (!p.units) return [];
+  const ok = p.units.filter(u => {
+    if (/probabl|possib|not all|for a time|for some time|or else|breaks|builders|later|conquest|Trajan|Hadrian|Antonin|Diocletian|Notitia|centur/i.test(u)) return false;
+    const range = u.match(/\((?:about )?(\d+) – (?:about )?(\d+)\)/);
+    if (range) return yr >= +range[1] && yr <= +range[2];
+    const from = u.match(/\([^)]*?\b(?:from(?: before| AD| the)?|by AD|after) (\d+)/), to = u.match(/\([^)]*?\buntil (?:at least |about )?(?:the )?(\d+)/);
+    return !(from && yr < +from[1]) && !(to && yr > +to[1]);
+  });
+  return p.kind === "fort" && ok.every(u => /Legio/.test(u)) ? [] : ok;
+}
+const shortUnit = u => u.replace(/\s*\([^)]*\)/g, "").replace(/^A numerus from Palmyra.*$/, "Num. from Palmyra").replace(/^(A )?[Dd]etachments? of /, "det. ")
+  .replace(/,.*$/, "").replace(/\b(milliaria|equitata|sagittaria|civium Romanorum|pia fidelis|veterana|scutata)\b/g, "")
+  .replace(/\bCohors\b/, "Coh.").replace(/\bLegio\b/, "Leg.").replace(/\bNumerus\b/, "Num.").replace(/\bClassis\b/, "Cl.").replace(/\s+/g, " ").trim();
+const unitLine = (p, yr) => { const u = mapUnits(p, yr); return u.slice(0, 2).map(shortUnit).join(" · ") + (u.length > 2 ? " +" + (u.length - 2) : ""); };
+/* Half the width of a point's symbol on screen, before the zoom factor. */
+const HALF = { fort: 6, fortress: 10, city: 6.5, citadel: 8.5, dava: 8, greek: 8 };
 function placeLabels() {
   const els = [...svg.querySelectorAll("[data-p]")], rect = svg.getBoundingClientRect();
+  const had = new Set(els.filter(el => el.classList.contains("lab")));
   els.forEach(el => el.classList.remove("lab"));
   if (!rect.width) return;
   const k = baseK() * view.w / 1000, boxes = [];
@@ -911,36 +1019,69 @@ function placeLabels() {
     if (!spot) { t.classList.remove("fit"); return; }
     t.setAttribute("x", spot.x); t.setAttribute("y", spot.y); boxes.push(spot.box); lineBoxes.push(spot.box);
   });
+  if (capBox) boxes.push([capBox.xy[0] + capBox.x * k, capBox.xy[1] + capBox.y * k, capBox.xy[0] + (capBox.x + capBox.w) * k, capBox.xy[1] + (capBox.y + capBox.h) * k]);
+  placeNames(k, boxes, hit);
   const here = EV[cur].xy, atEvent = p => Math.hypot(p.xy[0] - here[0], p.xy[1] - here[1]) < 3;
   els.forEach(el => el.classList.toggle("here", atEvent(DATA.places[el.dataset.p])));
-  const tier = el => el.classList.contains("on") && (el.matches(".major,.here") || view.w < 180 || view.w < 300 && el.matches(".city,.citadel,.greek,.fortress"));
+  const tier = el => el.classList.contains("on") && (view.w < 700 || el.matches(".major,.here,.city,.fortress,.citadel,.greek"));
+  const z = zoomSize(), half = p => (HALF[p.kind] || 7) * z, yr = Math.floor(Y + 1e-6);
   const shown = els.filter(tier).map(el => ({ el, p: DATA.places[el.dataset.p] }))
     .filter(({ p }) => p.xy[0] >= view.x && p.xy[0] <= view.x + view.w && p.xy[1] >= view.y && p.xy[1] <= view.y + view.w * .7);
-  shown.forEach(({ p }) => boxes.push([p.xy[0] - 3 * k, p.xy[1] - 3 * k, p.xy[0] + 3 * k, p.xy[1] + 3 * k]));
-  const rank = p => (p.major ? 0 : 3) + ({ fortress: 0, citadel: .5, greek: .8, city: 1, dava: 1.2 }[p.kind] ?? 2);
-  shown.sort((a, b) => atEvent(b.p) - atEvent(a.p) || rank(a.p) - rank(b.p) || a.p.n.localeCompare(b.p.n));
-  /* Few names from far off, more as the reader comes closer. */
-  let room = Math.ceil((view.w < 180 ? 40 : view.w < 300 ? 18 : view.w < 620 ? 9 : 7) * Math.min(1, Math.max(.45, svg.clientWidth / 900)));
+  shown.forEach(({ p }) => { const r = half(p) * k; boxes.push([p.xy[0] - r, p.xy[1] - r, p.xy[0] + r, p.xy[1] + r]); });
+  /* Banners: one that would sit under the current event's marker steps to the nearer side of it. */
+  const mark = svg.querySelector("#mk .mk.act .dot")?.getBBox();
+  shown.forEach(({ el, p }) => {
+    const flag = el.querySelector(".vex.on"); if (!flag) return;
+    const [x, y] = p.xy, w = 22 * z * k, top = y - 103 * z * k, foot = y - 8 * z * k;
+    let bx = x;
+    if (mark && x + w > mark.x && x - w < mark.x + mark.width && foot > mark.y && top < mark.y + mark.height)
+      bx = [mark.x - w - 2 * k, mark.x + mark.width + w + 2 * k].sort((a, b) => Math.abs(a - x) - Math.abs(b - x))[0];
+    flag.style.setProperty("--vx", ((bx - x) / k).toFixed(1) + "px");
+    boxes.push([bx - w, top, bx + w, foot]);
+  });
+  const rank = p => (p.major ? 0 : 3) + ({ fortress: 0, citadel: .5, greek: .8, city: 1, dava: 1.2 }[p.kind] ?? 2) - (p.units ? .1 : 0);
+  shown.sort((a, b) => atEvent(b.p) - atEvent(a.p) || !!b.p.major - !!a.p.major || had.has(b.el) - had.has(a.el) || rank(a.p) - rank(b.p) || a.p.n.localeCompare(b.p.n));
+  /* Fewer names from far off; close in, every point that finds room gets one, and forts their garrison under it. */
+  let room = view.w < 520 ? Infinity : view.w < 700 ? 90 : 40;
   for (const { el, p } of shown) {
     if (room <= 0) break;
-    const text = el.querySelector("text");
-    text.style.fontSize = ""; el.classList.add("lab");
-    const w = text.getComputedTextLength(), h = 11 * k, [x, y] = p.xy;
-    /* Close to the symbol first, then clear of an event marker sitting on it. */
-    let tries = [[5, 11, "start"], [-5, 11, "end"], [5, -5, "start"], [-5, -5, "end"]].map(([dx, dy, a]) => [x + dx * k, y + dy * k, a]);
-    /* The place under the current event is covered by its marker, so also try just outside the marker, whatever its size. */
+    const text = el.querySelector("text"), name = p.n.replace(/, Greek city$/, ""), [x, y] = p.xy, r = HALF[p.kind] || 7;
+    text.textContent = name; text.style.fontSize = ""; el.classList.add("lab");
+    const nameW = text.getComputedTextLength() * k, h = parseFloat(getComputedStyle(text).fontSize);
     const act = atEvent(p) && svg.querySelector("#mk .mk.act .dot")?.getBBox();
-    if (act) {
-      const mid = act.y + act.height / 2 + 4 * k, cx = act.x + act.width / 2, right = act.x + act.width, bottom = act.y + act.height;
-      tries = tries.concat([[right + 4 * k, mid, "start"], [act.x - 4 * k, mid, "end"], [cx, bottom + 14 * k, "middle"], [cx, act.y - 6 * k, "middle"],
-        [right, bottom + 10 * k, "start"], [act.x, bottom + 10 * k, "end"], [right, act.y - 2 * k, "start"], [act.x, act.y - 2 * k, "end"]]);
+    const spotFor = (w, extra) => {
+      /* A spot is an offset in screen pixels: [zx, zy] grows with the symbol (--z), [dx, dy] does not.
+         Beside the symbol first, then at its corners, below and above. */
+      let tries = [[r, 0, 3, 4, "start"], [-r, 0, -3, 4, "end"], [r * .6, -r, 1, 1, "start"], [-r * .6, -r, -1, 1, "end"], [r * .6, r, 1, 9, "start"], [-r * .6, r, -1, 9, "end"], [0, r, 0, 12, "middle"], [0, -r, 0, -4, "middle"]]
+        .map(([zx, zy, dx, dy, a], n) => ({ n, zx, zy, dx, dy: dy - (zy < 0 ? extra : 0), a }));
+      /* The place under the current event is covered by its marker, so also try just outside the marker, whatever its size. */
+      if (act) {
+        const mid = act.y + act.height / 2 + 4 * k, cx = act.x + act.width / 2, right = act.x + act.width, bottom = act.y + act.height, up = extra * k;
+        tries = tries.concat([[right + 4 * k, mid, "start"], [act.x - 4 * k, mid, "end"], [cx, bottom + 14 * k, "middle"], [cx, act.y - 6 * k - up, "middle"],
+          [right, bottom + 10 * k, "start"], [act.x, bottom + 10 * k, "end"], [right, act.y - 2 * k - up, "start"], [act.x, act.y - 2 * k - up, "end"]]
+          .map(([tx, ty, a], n) => ({ n: 8 + n, zx: 0, zy: 0, dx: (tx - x) / k, dy: (ty - y) / k, a })));
+      }
+      if (had.has(el)) tries.sort((a, b) => (b.n === el.spot) - (a.n === el.spot));
+      return tries.map(t => {
+        const tx = x + (t.zx * z + t.dx) * k, ty = y + (t.zy * z + t.dy) * k, x0 = t.a === "start" ? tx : t.a === "end" ? tx - w : tx - w / 2;
+        return { ...t, b: [x0, ty - h * .85 * k, x0 + w, ty + (2 + extra) * k] };
+      }).find(s => !hit(s.b));
+    };
+    let spot = null, second = null;
+    const units = view.w < 300 ? unitLine(p, yr) : "";
+    if (units) {
+      second = document.createElementNS("http://www.w3.org/2000/svg", "tspan");
+      second.setAttribute("class", "u"); second.textContent = units; text.appendChild(second);
+      spot = spotFor(Math.max(nameW, second.getComputedTextLength() * k), 12);
+      if (!spot) { second.remove(); second = null; }
     }
-    const spot = tries
-      .map(([tx, ty, a]) => { const x0 = a === "start" ? tx : a === "end" ? tx - w : tx - w / 2; return { tx, ty, a, b: [x0, ty - h, x0 + w, ty + 2 * k] }; })
-      .find(s => !hit(s.b));
+    spot ||= spotFor(nameW, 0);
     if (!spot) { el.classList.remove("lab"); continue; }
     room--;
-    text.setAttribute("x", spot.tx); text.setAttribute("y", spot.ty); text.style.textAnchor = spot.a;
+    text.setAttribute("x", spot.dx); text.setAttribute("y", spot.dy); text.style.textAnchor = spot.a;
+    text.style.setProperty("--lx", spot.zx + "px"); text.style.setProperty("--ly", spot.zy + "px");
+    if (second) { second.setAttribute("x", spot.dx); second.setAttribute("dy", 12); }
+    el.spot = spot.n; el.classList.toggle("fresh", !had.has(el));
     boxes.push(spot.b);
   }
 }
@@ -949,11 +1090,12 @@ function placeLabels() {
 const KIND = { fort: "Roman fort", fortress: "Roman legionary fortress", city: "Roman city or town", citadel: "Dacian fortified site", dava: "Dacian or Getic settlement", greek: "Greek city" };
 const SURE = { site: "Site known", area: "Area known, exact spot not", unknown: "Place uncertain: the marker is symbolic" };
 function nameAt(target) {
-  const g = target.closest?.("[data-p],[data-a],[data-w],[data-m],[data-b],[data-r],.mk,.town");
+  const g = target.closest?.("[data-p],[data-a],[data-w],[data-m],[data-b],[data-r],.mk,.mkname,.town");
   if (!g) return "";
-  if (g.matches(".mk")) return EV[g.dataset.i].title + " · " + EV[g.dataset.i].place;
+  if (g.matches(".mk,.mkname")) return EV[g.dataset.i].title + " · " + EV[g.dataset.i].place;
   if (g.matches(".town")) return g.querySelector("text").textContent + " · modern city";
-  if (g.dataset.p !== undefined) { const p = DATA.places[g.dataset.p]; return p.n.replace(/, Greek city$/, "") + " · " + KIND[p.kind] + (p.info ? " · tap to read more" : ""); }
+  if (g.dataset.p !== undefined) { const p = DATA.places[g.dataset.p]; const l = p.leg?.[legionAt(p, Math.floor(Y + 1e-6))];
+    return p.n.replace(/, Greek city$/, "") + " · " + KIND[p.kind] + (l ? " · base of " + l.n + (l.says ? ", emblem " + l.says : "") : "") + (p.units ? " · units listed: " + p.units[0] + (p.units.length > 1 ? " and " + (p.units.length - 1) + " more" : "") : "") + (p.info ? " · tap to read more" : ""); }
   if (g.dataset.b !== undefined) { const b = DATA.battles[g.dataset.b]; return `${b.n}, ${b.date}. ${b.note} ${SURE[b.certainty]}.`; }
   if (g.dataset.r !== undefined) { const r = DATA.regions.find(r => r.id === g.dataset.r); return r.name + " · tap for details"; }
   if (g.dataset.a !== undefined) return DATA.raids[g.dataset.a].note;
@@ -1013,21 +1155,21 @@ function drawRuler() {
   ERAS.forEach(e => {
     const x0 = X(pos(e.start)), x1 = X(pos(eraEnd(e))), w = x1 - x0, on = e === era ? " on" : "";
     const lab = w > e.label.length * 8 + 10 ? e.label : SHORT[e.id] ? SHORT[e.id].find(s => w > s.length * 7.4 + 6) || "" : w > 60 ? e.label.split(/[ &]/)[0] : "";
-    h += `<rect class="rb${on}" x="${x0 + 1}" y="0" width="${Math.max(0, w - 2)}" height="26" rx="4"/><text class="rbl${on}" x="${x0 + w / 2}" y="17.5">${esc(lab)}</text>`;
+    h += `<rect class="rb${on}" x="${x0 + 1}" y="0" width="${Math.max(0, w - 2)}" height="20" rx="4"/><text class="rbl${on}" x="${x0 + w / 2}" y="14.5">${esc(lab)}</text>`;
   });
-  h += `<line class="tk" x1="${X(0)}" x2="${X(1)}" y1="62" y2="62"/>`;
+  h += `<line class="tk" x1="${X(0)}" x2="${X(1)}" y1="44" y2="44"/>`;
   const bx = X(pos(-6000));
-  h += `<path class="brk" d="M${bx - 4},55 l4,-6 l4,6 M${bx - 4},69 l4,6 l4,-6"/>`;
+  h += `<path class="brk" d="M${bx - 4},38 l4,-5 l4,5 M${bx - 4},50 l4,5 l4,-5"/>`;
   const ticks = [-38000, -20000, -6000, -5000, -4000, -3000, -2000, -1000, -500, -300, -100, 1, 100, 200, 300, 400, 500, 600];
   let lastX = -1e9;
   for (const y of ticks) {
     const x = X(pos(y)), lab = y < 0 ? (small && -y >= 1000 ? (-y / 1000) + "k" : (-y).toLocaleString("en-US")) + " BC" : "AD " + y;
     const room = lab.length * 6.6 + 8;
-    h += `<line class="tk" x1="${x}" x2="${x}" y1="58" y2="68"/>`;
-    if (x - lastX > room) { h += `<text class="tkl" x="${x}" y="88">${lab}</text>`; lastX = x; }
+    h += `<line class="tk" x1="${x}" x2="${x}" y1="40" y2="48"/>`;
+    if (x - lastX > room) { h += `<text class="tkl" x="${x}" y="66">${lab}</text>`; lastX = x; }
   }
-  h += `<g id="eds">${EV.map((v, i) => `<circle class="ed${v.wider ? " wide" : ""}" data-i="${i}" cx="${X(pos(v.y))}" cy="44" r="${small ? 4.5 : 5.5}"/>`).join("")}</g>`;
-  h += `<g id="hd"><line class="hl" x1="0" x2="0" y1="30" y2="74"/><circle class="hk" cx="0" cy="62" r="10"/></g>`;
+  h += `<g id="eds">${EV.map((v, i) => `<circle class="ed${v.wider ? " wide" : ""}" data-i="${i}" cx="${X(pos(v.y))}" cy="31" r="${small ? 4.5 : 5.5}"/>`).join("")}</g>`;
+  h += `<g id="hd"><line class="hl" x1="0" x2="0" y1="22" y2="53"/><circle class="hk" cx="0" cy="44" r="9"/></g>`;
   rs.innerHTML = h;
   placeHandle(); markDots(true);
 }
@@ -1217,8 +1359,101 @@ function showDeeds() {
   else if (e.fx.includes("fire")) h += flames();
   deeds.innerHTML = h ? `<g style="transform:translate(${e.xy[0]}px,${e.xy[1]}px) scale(var(--k))"><g class="deed">${h}</g></g>` : "";
 }
-/* The small picture that stands for an event on the map. */
-const markIcon = v => { const fx = v.fx || [], t = ["burning-fort", "burning-hut", "fire", "treaty", "wreath"].find(t => fx.includes(t)) || fx.find(t => t.startsWith("flag:"))?.replace(":", "-"); return DATA.icons[t || v.icon]; };
+/* The small picture that stands for an event on the map: its name in data/icons. The event's own picture (events.art)
+   comes first, then flames, a treaty or a wreath, then the war flag of the side that struck, then its kind. */
+const markName = v => { const fx = v.fx || []; return [v.art, ["burning-fort", "burning-hut", "fire", "treaty", "wreath"].find(t => fx.includes(t)), fx.find(t => t.startsWith("flag:"))?.replace(":", "-"), v.icon].find(n => n && DATA.icons[n]) || ""; };
+
+/* ---- The event's writing, on the map. A caption stands beside the current event and stays tied to its place; the
+   other events shown get their titles next to their markers (placeNames, from placeLabels). An event that has no
+   place of its own, and any event on a small screen, gets the same words in a strip along the bottom of the map. ---- */
+const capG = document.createElementNS("http://www.w3.org/2000/svg", "g"), namesG = document.createElementNS("http://www.w3.org/2000/svg", "g");
+capG.id = "cap"; namesG.id = "names";
+mkG.after(namesG, capG);
+const capBar = document.createElement("button");
+capBar.type = "button"; capBar.className = "capbar"; capBar.hidden = true;
+document.querySelector(".mapbox").appendChild(capBar);
+const capLink = ev => { ev.stopPropagation(); closePanel(); $("card").scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "nearest" }); };
+capBar.addEventListener("click", capLink); capG.addEventListener("click", capLink);
+/* While the ruler is on its way to an event, the caption is already the destination's. */
+let heading = null, capKey = "", capBox = null;
+const firstSentence = (t, max) => { const m = /^.*?[.!?](?=\s+[A-Z“"‘]|$)/.exec(t), s = m ? m[0] : t; return s.length <= max ? s : s.slice(0, s.lastIndexOf(" ", max - 1)) + " …"; };
+function wrap(t, n) {
+  const out = [""];
+  for (const w of t.split(/\s+/)) { const l = out.at(-1); if (l && l.length + w.length + 1 > n) out.push(w); else out[out.length - 1] = l ? l + " " + w : w; }
+  return out;
+}
+/* An event's picture, `s` units square at (x, y): the moving strip where there is one, otherwise the still. */
+function eventArt(v, x, y, s, move) {
+  const who = v.drawn && v.icon === "village" && !v.art && !v.fx && WHO[v.drawn]?.art;
+  if (who) { const [vx, vy, w, h] = WHO[v.drawn].artSquare ? [0, 0, 112, 168] : [11, 6, 100, 150]; return `<svg class="mkart" x="${x + s / 6}" y="${y}" width="${s * 2 / 3}" height="${s}" viewBox="${vx} ${vy} ${w} ${h}"><image href="${who}" width="112" height="168"/></svg>`; }
+  const name = markName(v), strip = move && DATA.icons[name + "-anim"], src = strip || DATA.icons[name];
+  if (!src) return "";
+  return `<svg class="mkart" x="${x}" y="${y}" width="${s}" height="${s}" viewBox="0 0 64 64"><image class="${strip ? "strip" : move ? "sway" : ""}" href="${src}" width="${strip ? 512 : 64}" height="64"/></svg>`;
+}
+/* An event the sources only put somewhere in the empire has nowhere to be pinned. */
+const nowhere = v => v.wider && v.place === "Elsewhere in the Roman world";
+function showCaption() {
+  const i = heading ?? cur, v = EV[i], on = $("writing").checked, small = (svg.clientWidth || 1000) < 620;
+  /* Its side is chosen when the event arrives, and kept while the reader zooms and pans. */
+  const key = [i, on, small, baseK().toFixed(3), $("zoom").checked].join("|");
+  if (key === capKey) return;
+  const same = capKey.split("|")[0] === "" + i;
+  capKey = key; capBox = null;
+  const bar = on && (small || nowhere(v)), pin = on && !bar;
+  capBar.hidden = !bar;
+  if (bar) capBar.innerHTML = `<svg viewBox="0 0 56 56" aria-hidden="true">${eventArt(v, 0, 0, 56, true)}</svg><span><small>${esc(v.date)} · ${esc(nowhere(v) ? "elsewhere in the empire, no single place" : v.place)}</small><b>${esc(v.title)}</b><span>${esc(firstSentence(v.body, 150))}</span></span>`;
+  if (!pin) { capG.innerHTML = ""; return; }
+  const art = eventArt(v, 8, 8, 56, true), left = art ? 72 : 12;
+  const small1 = wrap(v.date + (v.wider ? " · elsewhere in the empire" : ""), 30), title = wrap(v.title, 24), body = wrap(firstSentence(v.body, 130), 40);
+  let y = 8;
+  const lines = (list, cls, x, h) => list.map(t => { y += h; return `<text class="${cls}" x="${x}" y="${y}">${esc(t)}</text>`; }).join("");
+  const head = lines(small1, "cd", left, 14) + lines(title, "ct", left, 19);
+  y = Math.max(y + 4, art ? 66 : 0);
+  const text = head + lines(body, "cb", 12, 17);
+  const bh = y + 12;
+  capG.innerHTML = `<g style="transform:translate(${v.xy[0]}px,${v.xy[1]}px) scale(var(--k))"><g class="capin${same ? "" : " new"}"><line/>${v.wider ? '<circle class="pin" r="6"/>' : ""}<g class="box"><rect class="bg" rx="9" height="${bh}"/>${art}${text}</g></g></g>`;
+  const box = capG.querySelector(".box"), bw = Math.ceil(Math.max(250, ...[...box.querySelectorAll("text")].map(t => +t.getAttribute("x") + t.getComputedTextLength() + 12)));
+  box.querySelector(".bg").setAttribute("width", bw);
+  /* The side is chosen once for the framing the camera is heading to: right, left, below or above the point,
+     whichever stays inside the map and covers the fewest other markers. All in screen units from the point. */
+  const kg = baseK() * goal.w / 1000, W = goal.w / kg, H = W * .7 * mapShown(), px = (v.xy[0] - goal.x) / kg, py = (v.xy[1] - goal.y) / kg;
+  const gap = v.fx ? 104 : 48, under = v.fx ? 96 : 44;
+  const others = EV.map((o, n) => [o, n]).filter(([o, n]) => n !== i && o.era === v.era && !o.wider && n >= i - 4 && n <= i + 2).map(([o]) => [(o.xy[0] - v.xy[0]) / kg, (o.xy[1] - v.xy[1]) / kg]);
+  const fitX = x => Math.min(Math.max(x, 8 - px), W - 8 - bw - px), fitY = t => Math.min(Math.max(t, 8 - py), H - 8 - bh - py);
+  const spots = [[gap, fitY(-bh / 2)], [-gap - bw, fitY(-bh / 2)], [fitX(-bw / 2), under], [fitX(-bw / 2), -under - bh - 10]].map(([x, t], n) => {
+    const out = Math.max(0, 8 - (px + x)) + Math.max(0, px + x + bw - (W - 8)) + Math.max(0, 8 - (py + t)) + Math.max(0, py + t + bh - (H - 8));
+    const buttons = px + x + bw > W - 60 && py + t < 270 ? 150 : 0, story = px + x < 130 && py + t < 58 ? 80 : 0;
+    const covers = others.filter(([ox, oy]) => ox > x - 14 && ox < x + bw + 14 && oy > t - 14 && oy < t + bh + 14).length;
+    return { x, t, cost: out * 20 + buttons + story + covers * 60 + n * 5 + ((px < W / 2) === (n === 1) && n < 2 ? 30 : 0) };
+  });
+  const s = spots.sort((a, b) => a.cost - b.cost)[0];
+  box.setAttribute("transform", `translate(${s.x} ${s.t})`);
+  const line = capG.querySelector("line"), tx = Math.min(Math.max(0, s.x), s.x + bw), ty = Math.min(Math.max(0, s.t), s.t + bh), d = Math.hypot(tx, ty) || 1;
+  const from = v.wider ? 0 : Math.min(1, 24 / d); line.setAttribute("x1", tx * from); line.setAttribute("y1", ty * from); line.setAttribute("x2", tx); line.setAttribute("y2", ty);
+  capBox = { xy: v.xy, x: s.x, y: s.t, w: bw, h: bh };
+  askLabels();
+}
+/* Titles beside the other event markers: tried to the right, left, below and above, and left out where there is no room. */
+let namesHtml = "";
+const nameSpot = new Map();
+function placeNames(k, boxes, hit) {
+  let html = "";
+  if ($("writing").checked && (svg.clientWidth || 1000) >= 620) svg.querySelectorAll("#mk .mk:not(.act)").forEach(g => {
+    const v = EV[g.dataset.i], dot = g.querySelector(".dot"), x = +dot.getAttribute("cx"), y = +dot.getAttribute("cy"), r = dot.getBBox().width / 2 || 8 * k;
+    if (x < view.x || x > view.x + view.w || y < view.y || y > view.y + view.w * .7) return;
+    const rows = wrap(v.title, 24).slice(0, 3), R = r / k + 4, w = Math.max(...rows.map(t => t.length)) * 6.6, h = rows.length * 14;
+    const was = nameSpot.get(g.dataset.i);
+    const spot = [[R, -h / 2, "start"], [-R, -h / 2, "end"], [0, R, "middle"], [0, -R - h, "middle"]].map(([dx, dy, a], n) => {
+      const x0 = a === "start" ? dx : a === "end" ? dx - w : dx - w / 2;
+      return { n, dx, dy, a, b: [x + x0 * k, y + dy * k, x + (x0 + w) * k, y + (dy + h) * k] };
+    }).sort((a, b) => (b.n === was) - (a.n === was)).find(s => !hit(s.b) && s.b[0] >= view.x && s.b[2] <= view.x + view.w && s.b[1] >= view.y && s.b[3] <= view.y + view.w * .7);
+    if (!spot) return;
+    nameSpot.set(g.dataset.i, spot.n); boxes.push(spot.b);
+    html += `<g class="mkname${g.classList.contains("fut") ? " fut" : ""}" data-i="${g.dataset.i}" style="transform:translate(${x}px,${y}px) scale(var(--k))"><text style="text-anchor:${spot.a}">${rows.map((t, n) => `<tspan x="${spot.dx}" y="${spot.dy + 11 + n * 14}">${esc(t)}</tspan>`).join("")}</text></g>`;
+  });
+  if (html !== namesHtml) namesG.innerHTML = namesHtml = html;
+}
+namesG.addEventListener("click", ev => { const g = ev.target.closest(".mkname"); if (g) { stop(); goTo(+g.dataset.i); } });
 
 /* ---- Who rules in Rome: names above the time ruler, and thin bars of every reign on the same scale. ---- */
 const RULERS = DATA.rulers, ROLE = { emperor: "Emperor", junior: "Co-emperor", claimant: "Claimant" };
@@ -1285,7 +1520,7 @@ function render() {
   document.querySelectorAll(".gk").forEach(el => el.classList.toggle("on", forts && Y >= -630 && Y <= 45));
   document.querySelectorAll(".bk").forEach(el => el.classList.toggle("on", $("battles").checked && DATA.battles.some(b => b.y <= yr && yr <= b.to)));
   document.querySelectorAll(".ck").forEach(el => el.classList.toggle("on", DATA.raids.some(r => r.from <= Y && Y <= r.to)));
-  timed("[data-p]", "p", DATA.places, forts); timed("[data-w]", "w", DATA.works, forts); timed("[data-a]", "a", DATA.raids, true); timed("[data-m]", "m", DATA.routes, $("march").checked);
+  timed("[data-p]", "p", DATA.places, forts); showStandards(Math.floor(Y + 1e-6)); timed("[data-w]", "w", DATA.works, forts); timed("[data-a]", "a", DATA.raids, true); timed("[data-m]", "m", DATA.routes, $("march").checked);
   const marching = $("march").checked && DATA.routes.some(r => r.from <= yr && yr <= r.to);
   document.querySelectorAll(".mc").forEach(el => el.classList.toggle("on", marching));
   showBorders(yr);
@@ -1328,16 +1563,16 @@ function render() {
       const cls = (i === cur ? "act" : v.y > Y ? "fut" : "") + (quiet ? " quiet" : "") + (photo ? " pic" : "") + (v.icon === "battle" ? " battle" : "");
       const ring = v.icon === "battle" ? CLANK : "";
       /* Pixel art for the plain markers; battles keep the drawn swords, which strike. */
-      const art = !photo && markIcon(v), px = (i === cur ? 36 : quiet ? 22 : 26) * gap;
+      const px = (i === cur ? 36 : quiet ? 22 : 26) * gap, art = !photo && eventArt(v, x - px / 2, y - px / 2, px, i === cur);
       const r = (R - 2) * gap;
-      const inner = art ? `<image class="mkart" href="${art}" x="${x - px / 2}" y="${y - px / 2}" width="${px}" height="${px}"/>` : photo
+      const inner = art ? art : photo
         ? `<image class="photo" href="${v.pics[0].src}" x="${x - r}" y="${y - r}" width="${2 * r}" height="${2 * r}" preserveAspectRatio="xMidYMid slice" clip-path="url(#clip-round)"/><g class="badge" style="transform:translate(${x + (R - 5) * gap}px,${y + (R - 5) * gap}px) scale(var(--k))"><circle r="9"/>${glyph(v.icon, .72)}${ring}</g>`
         : quiet ? "" : `<g style="transform:translate(${x}px,${y}px) scale(var(--k))">${glyph(v.icon, .9)}${ring}</g>`;
       drawn.push(`<g class="mk ${cls}${art ? " art" : ""}" data-i="${i}"><circle class="halo" cx="${x}" cy="${y}"/><circle class="dot" cx="${x}" cy="${y}"/>${inner}</g>`);
     }
     mkG.innerHTML = leads.join("") + drawn.reverse().join("");
   }
-  askLabels(); watchMap();
+  showCaption(); askLabels(); watchMap();
   if (keyCur !== cur) {
     markDots(); keyCur = cur;
     if (!reduce) $("card").animate([{ opacity: 0, transform: "translateY(10px)" }, { opacity: 1, transform: "none" }], { duration: 450, easing: "ease-out" });
@@ -1437,12 +1672,14 @@ function openPanel(who, region, also = []) {
   svg.querySelectorAll("path.reg").forEach(x => x.classList.toggle("sel", !!region && x.dataset.r === region.id));
   askFit();
 }
+const legionList = p => `<div class="units"><h3>Legions based here</h3><ul>${p.leg.map(l => `<li><b>${esc(l.n)}</b>, ${l.from} – ${l.to}${l.says ? "; emblem: " + esc(l.says) : ""}. ${esc(l.note)} ${l.links.map(u => link(u, sourceName(u))).join(" ")}</li>`).join("")}</ul><small>The banners on the map are reconstructions: no flag of these legions survives. The years are those the map shows.</small></div>`;
+const unitList = p => `<div class="units"><h3>Units the ${p.us.startsWith("https://ro.") ? "Romanian" : "English"} page lists</h3><ul>${p.units.map(u => `<li>${esc(u)}</li>`).join("")}</ul><small>The list is generally undated: do not read it as one garrison at one time. The page often gives no evidence for a unit, and a legion named at a small fort was not necessarily based there.</small></div>`;
 function openSite(i) {
   const p = DATA.places[i]; if (!p?.info) return;
   stop(); hideTip(); panelFor = "site" + i;
   const el = $("panel");
-  el.innerHTML = `<div class="pics">${p.pics.map(figure).join("")}</div><h2>${esc(p.n)}</h2><div class="d">${esc(KIND[p.kind])}</div>${paras(p.info)}
-    <p><button type="button" data-close>Back to the event</button></p><div class="srcs">Read more: ${p.links.map(u => link(u, sourceName(u))).join(" ")}</div>`;
+  el.innerHTML = `<div class="pics">${p.pics.map(figure).join("")}</div><h2>${esc(p.n)}</h2><div class="d">${esc(KIND[p.kind])}</div>${paras(p.info)}${p.leg ? legionList(p) : ""}${p.units ? unitList(p) : ""}
+    <p><button type="button" data-close>Back to the event</button></p><div class="srcs">Read more: ${[...new Set([...p.links, ...(p.units ? [p.us] : [])])].map(u => link(u, sourceName(u))).join(" ")}</div>`;
   el.hidden = false; $("card").style.display = "none"; el.scrollTop = 0;
   svg.querySelectorAll(".reg.sel").forEach(x => x.classList.remove("sel"));
   askFit();
@@ -1545,17 +1782,18 @@ $("gal").addEventListener("click", ev => {
 /* The next event in a direction, passing over the wider-empire ones when they are switched off. */
 const step = (i, dir) => { if (!$("widerev").checked) while (EV[i]?.wider) i += dir; return EV[i] ? i : cur; };
 /* Moving the year by hand leaves the map where it is; the flight starts when the ruler settles on an event. */
-function setYear(y) { Y = Math.min(MAXY, Math.max(MINY, y)); cur = curFor(Y); render(); }
+function setYear(y) { heading = null; Y = Math.min(MAXY, Math.max(MINY, y)); cur = curFor(Y); render(); }
 function goTo(i, instant) {
   i = Math.max(0, Math.min(EV.length - 1, i));
   closePanel();
   cancelAnimationFrame(anim);
-  zoomTo(viewFor(EV[i]));
+  if (zoomTo(viewFor(EV[i])) !== 0) capKey = ""; /* a new framing: place the caption for it */
+  heading = i;
   const from = pos(Y), to = pos(EV[i].y), t0 = performance.now(), dur = instant || reduce ? 0 : 650;
   const step = now => {
     const k = dur ? Math.min(1, (now - t0) / dur) : 1, e = 1 - (1 - k) ** 3;
     Y = yearAt(from + (to - from) * e); cur = k < 1 ? Math.min(curFor(Y), i) : i;
-    if (k >= 1) { Y = EV[i].y; cur = i; history.replaceState(null, "", "#ev-" + EV[i].id); }
+    if (k >= 1) { Y = EV[i].y; cur = i; heading = null; history.replaceState(null, "", "#ev-" + EV[i].id); }
     render();
     if (k >= 1) arrive(i, instant);
     if (k < 1) anim = requestAnimationFrame(step);
@@ -1619,6 +1857,7 @@ $("chron").addEventListener("click", ev => {
 $("towns").onchange = ev => svg.classList.toggle("hidetowns", !ev.target.checked);
 $("roads").onchange = $("forts").onchange = $("areas").onchange = $("figs").onchange = $("battles").onchange = $("march").onchange = $("mig").onchange = () => render();
 $("pix").onchange = () => { keyMk = ""; render(); };
+$("writing").onchange = () => render();
 $("terrain").onchange = ev => svg.classList.toggle("noterrain", !ev.target.checked);
 $("zoom").onchange = () => { zoomTo(viewFor(EV[cur])); render(); };
 

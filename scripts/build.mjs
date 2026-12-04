@@ -78,10 +78,14 @@ const png64 = f => "data:image/png;base64," + fs.readFileSync(f).toString("base6
 const dacianDir = path.join(root, "data", "dacians");
 const dacianArt = Object.fromEntries((fs.existsSync(dacianDir) ? fs.readdirSync(dacianDir) : []).filter(f => f.endsWith(".png")).map(f => [f.slice(0, -4), png64(path.join(dacianDir, f))]));
 const standard = fs.existsSync(path.join(root, "data", "standard.png")) ? png64(path.join(root, "data", "standard.png")) : null;
+// Legionary banners: the emblem pictures (data/legions/<emblem>.png) and who was based where (table standards).
+const legionDir = path.join(root, "data", "legions");
+const emblems = Object.fromEntries((fs.existsSync(legionDir) ? fs.readdirSync(legionDir) : []).filter(f => f.endsWith(".png")).map(f => [f.slice(0, -4), png64(path.join(legionDir, f))]));
+const standards = db.prepare("SELECT * FROM standards ORDER BY place, start_year").all();
 // Kilometres in one map unit, measured along the 46th parallel, for the distances in the story's map questions.
 const kmPerUnit = 4 * 111.32 * Math.cos(46 * Math.PI / 180) / Math.hypot(...proj([27, 46]).map((v, k) => v - proj([23, 46])[k]));
 const data = {
-  W, H, icons, march, kmPerUnit, dacianArt, standard,
+  W, H, icons, march, kmPerUnit, dacianArt, standard, emblems,
   // Shaded relief made by scripts/prepare-relief.mjs, and the names of mountains, plains, rivers and passes.
   relief: (() => {
     const meta = read("data/geo/relief.json"), jpg = f => "data:image/jpeg;base64," + fs.readFileSync(path.join(root, "data", "geo", f)).toString("base64");
@@ -98,7 +102,7 @@ const data = {
   big: rivers.filter(f => /Danube|Bratul/.test(f.properties.name || "")).map(gp).join(""),
   lakes: lakes.map(gp).join(""),
   roads: Object.entries(roadPaths).map(([cls, d]) => ({ cls, d })),
-  places: places.map(p => ({ n: p.name, kind: p.kind, from: p.start_year, to: p.end_year, major: !!p.major, xy: xy(p.lon, p.lat), ...(p.info ? { info: p.info, links: p.info_sources.split("\n"), pics: placeImages.filter(i => i.place === p.name).map(pic) } : {}) })),
+  places: places.map(p => ({ ...(standards.some(s => s.place === p.name) ? { leg: standards.filter(s => s.place === p.name).map(s => ({ n: "Legio " + s.legion, num: s.numeral, em: s.emblem, says: s.emblem_says, from: s.start_year, to: s.end_year, note: s.note, links: s.source.split("\n") })) } : {}), ...(p.units ? { units: p.units.split("\n"), us: p.units_source } : {}), n: p.label || p.name, kind: p.kind, from: p.start_year, to: p.end_year, major: !!p.major, xy: xy(p.lon, p.lat), ...(p.info ? { info: p.info, links: p.info_sources.split("\n"), pics: placeImages.filter(i => i.place === p.name).map(pic) } : {}) })),
   works: db.prepare("SELECT * FROM works ORDER BY name").all().map(w => ({ n: w.name, label: w.label || w.name, note: w.note, links: w.source ? w.source.split("\n") : [], from: w.start_year, to: w.end_year, ...lineOf(w.line_json) })),
   routes: db.prepare("SELECT * FROM routes ORDER BY start_year, name").all().map(r => ({ n: r.name, label: r.label, side: r.side, certainty: r.certainty, note: r.note, source: r.source,
     from: r.start_year, to: r.end_year, ...lineOf(r.line_json) })),
@@ -126,7 +130,7 @@ const data = {
       box: [0, 1].map(k => Math.min(...pts.map(p => p[k]))).concat([0, 1].map(k => Math.max(...pts.map(p => p[k])))), c: xy(r.label_lon, r.label_lat) };
   }),
   events: events.map(v => ({ id: v.id, era: v.era_id, y: v.start_year, y2: v.end_year, date: v.date_label, details: v.details || "", sources: v.sources ? v.sources.split("\n") : [],
-    title: v.title, place: v.place, body: v.body, icon: v.icon || "village", wider: !!v.wider, region: v.region_id, view: v.view_region, off: !!v.off_map, pics: picsFor(v.id), ...(v.move_id ? { move: v.move_id } : {}), ...(v.fx ? { fx: v.fx.split(" ") } : {}),
+    title: v.title, place: v.place, body: v.body, icon: v.icon || "village", wider: !!v.wider, region: v.region_id, view: v.view_region, off: !!v.off_map, pics: picsFor(v.id), ...(v.move_id ? { move: v.move_id } : {}), ...(v.fx ? { fx: v.fx.split(" ") } : {}), ...(v.art ? { art: v.art } : {}),
     /* A change among the peoples without a photograph shows the drawing the map uses for that people. */
     ...(v.people_id && !picsFor(v.id).length ? { drawn: v.people_id, drawnNote: captions.get(v.people_id) } : {}), xy: xy(v.lon, v.lat) })),
   towns: towns.map(t => ({ n: t.name, xy: xy(t.lon, t.lat) })),

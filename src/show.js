@@ -39,17 +39,22 @@ function walker(i) {
   /* Each man's distance behind the leader, in screen pixels: riders need more room than men on foot. */
   let at = 0;
   const off = men.map((m, n) => n ? (at += Math.max(30, (spriteW(men[n - 1].name || "x") + spriteW(m.name || "x")) / 2 * .8)) : 0);
-  walking.set(i, { line, len: line.getTotalLength(), men, off, born: performance.now() });
+  walking.set(i, { line, len: line.getTotalLength(), men, off, round: 0, last: performance.now() });
   if (walking.size === 1) requestAnimationFrame(stride);
 }
 function unwalk(i) { walking.get(i)?.men.forEach(m => m.g.remove()); walking.delete(i); }
+/* Where a loop stands is kept as a share of its round and moved on frame by frame. Worked out from the time since the start,
+   it would leap whenever zooming changes the speed or the length of the round. */
+function elapsed(o, now) { const dt = Math.min(.1, Math.max(0, (now - o.last) / 1000)); o.last = now; return dt; }
 /* Each man keeps his distance on screen from the one ahead, and faces the way the road goes where he is. */
 function stride(now) {
   const k = parseFloat(svg.style.getPropertyValue("--k")) || 1, speed = 24 * Math.sqrt(k);
   walking.forEach(w => {
     /* One man when the map is far out, the whole column close in. */
     const shown = Math.min(w.men.length, view.w > 700 ? 1 : view.w > 220 ? 3 : 8);
-    const lead = (now - w.born) / 1000 * speed % (w.len + (w.off[shown - 1] + 30) * k);
+    const period = w.len + (w.off[shown - 1] + 30) * k;
+    w.round = (w.round + elapsed(w, now) * speed / period) % 1;
+    const lead = w.round * period;
     w.men.forEach((m, n) => {
       const s = lead - w.off[n] * k, out = n >= shown || s < 0 || s > w.len;
       m.g.style.display = out ? "none" : "";
@@ -111,7 +116,7 @@ function mover(i) {
   /* The leader goes on top. */
   men.slice().reverse().forEach(x => walkG.appendChild(x.el));
   walkG.appendChild(tag);
-  moving.set(i, { m, g, len, line: g.querySelector(".trail"), men, tag, head: 0, born: performance.now() });
+  moving.set(i, { m, g, len, line: g.querySelector(".trail"), men, tag, head: 0, round: 0 });
   if (!marchingOn) { marchingOn = true; lastTick = performance.now(); requestAnimationFrame(migrate); }
 }
 function unmove(i) { const v = moving.get(i); if (!v) return; v.g.remove(); v.tag.remove(); v.men.forEach(x => x.el.remove()); moving.delete(i); }
@@ -139,7 +144,8 @@ function migrate(now) {
     const at = s => whole.getPointAtLength(Math.max(0, Math.min(total, s)));
     /* The column sets out again from far enough back to be seen travelling, pauses where it has got to, and starts over. */
     const speed = 22 * Math.sqrt(k), run = Math.min(h, speed * 7), rest = 2.2, trip = run / speed + rest;
-    const t = reduce ? trip : (now - v.born) / 1000 % trip, lead = h - run + Math.min(run, t * speed);
+    v.round = (v.round + dt / trip) % 1;
+    const t = reduce ? trip : v.round * trip, lead = h - run + Math.min(run, t * speed);
     let back = 0;
     const shown = view.w > 700 ? Math.min(2, v.men.length) : v.men.length;
     v.men.forEach((x, n) => {
@@ -189,7 +195,7 @@ function ridersCheck(regs) {
       return { g, name, img: g.querySelector("image"), facing: "east", phase: n / names.length };
     });
     /* They ride along a line under the region's name, a fifth of its width either way. */
-    riders.set(id, { r, half: Math.max(10, Math.min(60, (r.box[2] - r.box[0]) * .2)), men, born: performance.now() });
+    riders.set(id, { r, half: Math.max(10, Math.min(60, (r.box[2] - r.box[0]) * .2)), men, round: 0, last: performance.now() });
   });
   if (riders.size && !riding) { riding = true; requestAnimationFrame(ride); }
 }
@@ -199,10 +205,10 @@ function ride(now) {
   if (flying) return;
   const k = parseFloat(svg.style.getPropertyValue("--k")) || 1, speed = 9 * Math.sqrt(k);
   riders.forEach(v => {
-    const period = 4 * v.half / speed;
+    v.round = (v.round + elapsed(v, now) * speed / (4 * v.half)) % 1;
     v.men.forEach((m, n) => {
       /* Out and back, each rider at his own point of the round. */
-      const t = ((now - v.born) / 1000 / period + m.phase) % 1, east = t < .5, u = east ? t * 2 : 2 - t * 2;
+      const t = (v.round + m.phase) % 1, east = t < .5, u = east ? t * 2 : 2 - t * 2;
       const x = v.r.c[0] + (u * 2 - 1) * v.half, y = v.r.c[1] + (30 + n * 20) * k;
       m.g.setAttribute("transform", `translate(${x.toFixed(1)} ${y.toFixed(1)})`);
       const facing = east ? "east" : "west";

@@ -59,7 +59,8 @@ CREATE TABLE IF NOT EXISTS events (
   wider       INTEGER NOT NULL DEFAULT 0,    -- 1: elsewhere in the empire, filling a year; no marker, no picture needed
   people_id   TEXT REFERENCES peoples(id),   -- set when a people appears, moves or is last drawn: without a photograph the people's drawing is shown
   move_id     TEXT REFERENCES moves(id),     -- the map frames this line of march
-  fx          TEXT                           -- flags, flames etc. beside the event; written by scripts/event-fx.mjs
+  fx          TEXT,                          -- flags, flames etc. beside the event; written by scripts/event-fx.mjs
+  art         TEXT                           -- a picture of its own in data/icons; written by scripts/event-art.mjs
 );
 
 CREATE TABLE IF NOT EXISTS towns (
@@ -94,7 +95,10 @@ CREATE TABLE IF NOT EXISTS places (
   source      TEXT NOT NULL DEFAULT 'approximate position entered by hand',
   source_id   TEXT,                          -- Wikidata item, when source is Wikidata
   info        TEXT,                          -- longer description, opened by tapping the point
-  info_sources TEXT                          -- URLs for info, one per line
+  info_sources TEXT,                         -- URLs for info, one per line
+  label       TEXT,                          -- shown instead of name, e.g. a doubtful ancient name with '?'
+  units       TEXT,                          -- military units listed for the fort, one per line
+  units_source TEXT                          -- URL of the page that lists them
 );
 
 -- Pictures shown in a described site's panel. Same rules as `images`.
@@ -196,3 +200,9 @@ CREATE TABLE IF NOT EXISTS rulers (
   coin_license_url TEXT,
   coin_source_url  TEXT
 );
+
+-- Legionary bases with their dates, drawn as banners on the map. Written by scripts/legions.mjs.
+CREATE TABLE standards (
+  legion TEXT NOT NULL, numeral TEXT NOT NULL, emblem TEXT, emblem_says TEXT,
+  place TEXT NOT NULL, start_year INTEGER NOT NULL, end_year INTEGER NOT NULL, note TEXT NOT NULL, source TEXT NOT NULL,
+  PRIMARY KEY (legion, place, start_year));

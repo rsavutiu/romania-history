@@ -64,6 +64,11 @@ const LIST = [
   [369, "A treaty in midstream", "treaty"],
   [376, "The Huns", f("huns", "goths", "fire")],
   [377, "The Taifali cross the Danube", f("war", "", "fire")],
+  [312, "Constantine wins at the Milvian Bridge", f("rome")],
+  [378, "The emperor Valens dies at Adrianople", f("goths", "rome")],
+  [410, "Alaric’s Visigoths sack Rome", f("goths", "rome", "fire")],
+  [451, "Attila is checked on the Catalaunian Plains", f("rome", "huns")],
+  [455, "The Vandals sack Rome", f("war", "rome", "fire")],
   [408, "Uldin raids across the Danube", f("huns", "rome", "fire")],
   [441, "Attila's war on the Danube cities", f("huns", "rome", "burning-fort")],
   [443, "Attila strikes Ratiaria and Naissus", f("huns", "rome", "burning-fort")],
@@ -83,3 +88,5 @@ const set = db.prepare("UPDATE events SET fx = ? WHERE start_year = ? AND title 
 for (const [y, title, fx] of LIST) if (set.run(fx, y, title).changes !== 1) console.warn(`event-fx: no event ${y} "${title}"`);
 console.log("events with effects:", db.prepare("SELECT count(*) n FROM events WHERE fx IS NOT NULL").get().n);
 db.close();
+/* Their own pictures and places, set again for the same reason. */
+await import("./event-art.mjs");
