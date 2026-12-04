@@ -10,6 +10,21 @@ import { pathToFileURL } from "node:url";
 const { open } = await import(pathToFileURL(path.resolve("scripts/db.mjs")));
 
 const ART = {
+  /* Pictures drawn after the thing itself, as read in the event's text and its photograph. */
+  jawbone: ["Peștera cu Oase"],
+  cavedraw: ["Drawings in Coliboaia Cave"],
+  fisher: ["Foragers of the Iron Gates"],
+  herd: ["The first farmers: Starčevo–Criș"],
+  tartaria: ["The Tărtăria tablets"],
+  ditched: ["A defended Neolithic settlement on Timișoara's southern ring road"],
+  thinker: ["The Thinker of Hamangia"],
+  goldsword: ["Bronze Age gold of Perșinari"],
+  hoard: ["The Hinova gold hoard"],
+  darius: ["Darius meets the Getae"],
+  cotofenesti: ["The golden helmet of Coțofenești"],
+  silverhelmet: ["The prince of Agighiol"],
+  birdhelmet: ["A Celtic helmet at Ciumești"],
+  armlet: ["The gold bracelets of Sarmizegetusa"],
   plague: ["The Antonine plague sweeps the empire", "The plague of Justinian"],
   crossing: ["Caesar crosses the Rubicon", "Alexander crosses the Danube", "Moesia is split; Fuscus crosses the Danube", "Kniva crosses the Danube", "The Carpi cross the Danube", "The Goths cross the Danube", "The Taifali cross the Danube"],
   siege: ["Siege of Dyrrhachium Begins", "The siege of Sarmizegetusa", "Roman Siege Damages Byzantium Walls"],

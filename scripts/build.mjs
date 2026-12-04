@@ -112,6 +112,8 @@ const data = {
     return { id: m.id, who: m.people_id, label: m.label, certainty: m.certainty, from: m.start_year, to: m.end_year, note: m.note, links: m.sources.split("\n"),
       riders: m.riders ? m.riders.split(",") : [], region: m.region_id, years: stops.map(s => s[0]), pts: stops.map(s => xy(s[1], s[2])) };
   }),
+  voyages: db.prepare("SELECT * FROM voyages ORDER BY start_year, id").all().map(s => ({ id: s.id, mother: s.mother, daughter: s.daughter, from: s.start_year, to: s.end_year, note: s.note,
+    ev: events.find(v => v.title === s.event_title)?.id ?? null, pts: JSON.parse(s.line_json).map(p => xy(p[0], p[1])) })),
   raids: db.prepare("SELECT * FROM raids ORDER BY year").all().map(r => ({ from: r.year, to: r.end_year, n: r.label, note: r.note, xy: xy(r.lon, r.lat) })),
   labels: { sea: xy(30.2, 43.25), ro: xy(26.9, 46.3), rome: xy(12.4843, 41.8958) },
   /* A sea lane offshore along the western Black Sea coast, from the Dniester mouth past Histria, Tomis and Callatis

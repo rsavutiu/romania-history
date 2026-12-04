@@ -277,6 +277,12 @@ body.quizzing .now,body.quizzing .borders{visibility:hidden}
 /* Peoples on the move: the way still ahead faintly, the way covered strongly, with light running along it. */
 .move path{fill:none;stroke-linecap:round;stroke-linejoin:round}
 .move .ahead{stroke:#a3004f;stroke-opacity:.4;stroke-width:calc(2px*var(--k));stroke-dasharray:calc(2px*var(--k)) calc(7px*var(--k))}
+.sealane{fill:none;stroke:#0d3f78;stroke-width:calc(2.4px*var(--k));stroke-dasharray:calc(9px*var(--k)) calc(7px*var(--k));stroke-linecap:round;animation:ants 1.4s linear infinite}
+#ahead-sea .seahead{fill:#0d3f78;stroke:#fff;stroke-width:1}
+.colonist{pointer-events:none}.colonist image{image-rendering:pixelated}
+@media(prefers-reduced-motion:reduce){.sealane{animation:none}}
+.quiz #voyages{display:none}
+#ahead-move .mvhead{fill:#d0146a;stroke:#fff;stroke-width:1}
 .move .trail{stroke:#d0146a;stroke-opacity:.8;stroke-width:calc(4px*var(--k))}
 .move .flow{stroke:#fff0f6;stroke-width:calc(1.6px*var(--k));stroke-dasharray:calc(4px*var(--k)) calc(10px*var(--k));animation:flow 1.1s linear infinite;pointer-events:none}
 /* As on campaign routes, a dashed line is a modern reconstruction. */
@@ -331,7 +337,20 @@ body.quizzing .now,body.quizzing .borders{visibility:hidden}
 .capbar b{display:block;color:#fff;font:700 15px/1.2 Cinzel,Georgia,serif;margin:2px 0}
 @media(max-width:620px){.capbar{left:8px;right:8px;top:auto;bottom:8px;font-size:12px}.capbar>span>span{display:none}.mapbox .capbar>svg{width:40px;height:40px}}
 /* A map question must not be answered by the caption. */
-.quiz #cap,.quiz #names,body.quizzing .capbar{display:none}
+#cap .more rect{fill:var(--gold)}#cap .more text{font:700 12px "Source Sans 3",sans-serif;fill:#0e3039}#cap .more:hover rect,#cap .more:focus-visible rect{stroke:#fff;stroke-width:2}#cap .more:focus{outline:none}
+.capbar .morebtn{display:inline-block;margin-top:5px;padding:2px 12px;border-radius:12px;background:var(--gold);color:#0e3039;font:700 12px "Source Sans 3",sans-serif}
+.mapread{position:absolute;z-index:5;right:8px;top:8px;width:min(460px,calc(100% - 16px));overflow:auto;overscroll-behavior:contain;padding:0 16px 14px;border-radius:10px;border:1.5px solid var(--gold);background:#0e3039fa;color:#dce6e4;box-shadow:0 10px 30px #0009;text-align:left}
+.mapread[hidden]{display:none}
+.mapread .top{position:sticky;top:0;z-index:1;display:flex;justify-content:space-between;gap:10px;align-items:center;padding:10px 0 6px;background:#0e3039}
+.mapread small{color:var(--gold);font-weight:700;font-size:12px;letter-spacing:.04em;text-transform:uppercase}
+.mapread .top button{flex:none;min-height:32px;padding:0 12px;border:0;border-radius:16px;background:var(--gold);color:#0e3039;font:700 13px "Source Sans 3",sans-serif;cursor:pointer}
+.mapread h3{margin:0;font:700 19px/1.25 Cinzel,Georgia,serif;color:#fff}
+.mapread p{margin:9px 0 0;font-size:15px;line-height:1.5}.mapread p.lead{color:#fff}
+.mapread figure{margin:10px 0 0}.mapread figure img{display:block;max-width:100%;max-height:260px;margin:0 auto;border-radius:6px}
+.mapread figcaption{margin-top:4px;font-size:12.5px;line-height:1.35}.mapread figcaption small{display:block;text-transform:none;font-weight:400;letter-spacing:0;color:#a9bcb9}
+.mapread a{color:var(--gold)}.mapread .src{font-size:13px}
+@media(max-width:620px){.mapread{position:fixed;z-index:50;left:8px;right:8px;top:8px;bottom:8px;width:auto}}
+.quiz #cap,.quiz #names,body.quizzing .capbar,body.quizzing .mapread{display:none}
 @media(prefers-reduced-motion:no-preference){#cap .capin.new{animation:capin .45s ease-out}.mkart .strip{animation-play-state:running}}
 @keyframes capin{from{opacity:0}}
 @media(prefers-reduced-motion:reduce){.mkart .strip,.mkart .sway,.capbar>svg .strip,.capbar>svg .sway{animation:none}}
@@ -739,7 +758,7 @@ document.querySelectorAll("[data-key]").forEach(el => {
 
 /* Map: static layers once. */
 svg.innerHTML =
-  `<defs>${DATA.peoples.map(p => `<symbol id="fig-${p.id}" viewBox="0 0 100 150">${p.figure}</symbol>`).join("")}<clipPath id="clip-round" clipPathUnits="objectBoundingBox"><circle cx=".5" cy=".5" r=".5"/></clipPath>${["rome", "dacia"].map(s => `<marker id="ahead-${s}" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path class="ahead ${s}" d="M0 0L10 5L0 10Z"/></marker>`).join("")}</defs>
+  `<defs>${DATA.peoples.map(p => `<symbol id="fig-${p.id}" viewBox="0 0 100 150">${p.figure}</symbol>`).join("")}<marker id="ahead-sea" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="seahead" d="M0 0L10 5L0 10Z"/></marker><marker id="ahead-move" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="mvhead" d="M0 0L10 5L0 10Z"/></marker><clipPath id="clip-round" clipPathUnits="objectBoundingBox"><circle cx=".5" cy=".5" r=".5"/></clipPath>${["rome", "dacia"].map(s => `<marker id="ahead-${s}" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path class="ahead ${s}" d="M0 0L10 5L0 10Z"/></marker>`).join("")}</defs>
    <rect class="sea" x="-4000" y="-3000" width="9000" height="6700" style="--seac:rgb(${DATA.relief.sea})"/>
    <image class="seabed" href="${DATA.relief.seaSrc}" x="${DATA.relief.x}" y="${DATA.relief.y}" width="${DATA.relief.w}" height="${DATA.relief.h}" preserveAspectRatio="none"/>
    <path class="surf" d="${DATA.land}${DATA.ro}"/>
@@ -806,6 +825,14 @@ const inView = (xy, v) => xy[0] > v.x + v.w * .08 && xy[0] < v.x + v.w * .92 && 
 function viewFor(v) {
   /* An event with no place at all leaves the map where it is. */
   if (nowhere(v)) return { ...goal };
+  /* A voyage the event tells of is shown whole, from the mother city to the daughter, above the ruler. */
+  const sea = $("zoom").checked ? DATA.voyages.filter(s => s.ev === v.id) : [];
+  if (sea.length) {
+    const pts = sea.flatMap(s => s.pts).concat([v.xy]), f = mapShown();
+    const [x0, y0, x1, y1] = [0, 1].map(k => Math.min(...pts.map(p => p[k]))).concat([0, 1].map(k => Math.max(...pts.map(p => p[k]))));
+    const w = Math.min(2200, Math.max(1000, (x1 - x0) * 1.3, (y1 - y0) * 1.3 / (.7 * f)));
+    return { w, x: (x0 + x1) / 2 - w / 2, y: (y0 + y1) / 2 - w * .7 * f / 2 };
+  }
   if (outside(v.xy)) return pullBack(v.xy);
   /* A wider event at a named place moves the map only if that place is out of sight. */
   if (v.wider) return inView(v.xy, goal) ? { ...goal } : { ...FULL };
@@ -813,8 +840,12 @@ function viewFor(v) {
   const r = v.view && DATA.regions.find(r => r.id === v.view);
   const m = v.move && DATA.moves.find(m => m.id === v.move);
   if (!r && !m) return frame(v.xy[0], v.xy[1], POINT_W);
-  const [x0, y0, x1, y1] = m ? [0, 1].map(k => Math.min(...m.pts.map(p => p[k]))).concat([0, 1].map(k => Math.max(...m.pts.map(p => p[k])))) : r.box;
-  return frame((x0 + x1) / 2, (y0 + y1) / 2, Math.max(POINT_W, (x1 - x0) * 1.15, (y1 - y0) * 1.15 / .7));
+  const pts = m && (r ? m.pts.concat([[r.box[0], r.box[1]], [r.box[2], r.box[3]]]) : m.pts);
+  const [x0, y0, x1, y1] = m ? [0, 1].map(k => Math.min(...pts.map(p => p[k]))).concat([0, 1].map(k => Math.max(...pts.map(p => p[k])))) : r.box;
+  if (!m || !r) return frame((x0 + x1) / 2, (y0 + y1) / 2, Math.max(POINT_W, (x1 - x0) * 1.15, (y1 - y0) * 1.15 / .7));
+  /* An arrival that ends near the foot of the home map: fit it into the part above the ruler, past the map's edge if need be. */
+  const f = mapShown(), w = Math.min(1300, Math.max(POINT_W, (x1 - x0) * 1.15, (y1 - y0) * 1.12 / (.7 * f)));
+  return { w, x: (x0 + x1) / 2 - w / 2, y: (y0 + y1) / 2 - w * .7 * f / 2 };
 }
 /* The camera's path between two views (van Wijk and Nuij's smooth zoom, as in d3's interpolateZoom): a short hop is a
    plain pan, a long one pulls back just enough to keep both places in sight, glides, and settles. p = [cx, cy, w]. */
@@ -1372,11 +1403,48 @@ mkG.after(namesG, capG);
 const capBar = document.createElement("button");
 capBar.type = "button"; capBar.className = "capbar"; capBar.hidden = true;
 document.querySelector(".mapbox").appendChild(capBar);
-const capLink = ev => { ev.stopPropagation(); closePanel(); $("card").scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "nearest" }); };
+/* The whole text of an event, read inside the map: opened from the caption or the strip, closed by its button,
+   by Escape, or as soon as the ruler goes to another event. */
+const reader = document.createElement("div");
+reader.className = "mapread"; reader.hidden = true; reader.setAttribute("role", "dialog");
+document.querySelector(".mapbox").appendChild(reader);
+let reading = -1;
+function fitReader() {
+  if (reading < 0 || matchMedia("(max-width:620px)").matches) { reader.style.top = reader.style.maxHeight = ""; return; }
+  const m = svg.getBoundingClientRect(), top = Math.max(0, -m.top) + 8;
+  reader.style.top = top + "px";
+  reader.style.maxHeight = Math.max(180, m.height * mapShown() - top - 8) + "px";
+}
+function closeReader(back) {
+  if (reading < 0) return;
+  reading = -1; reader.hidden = true; reader.innerHTML = "";
+  capG.style.visibility = capBar.style.visibility = "";
+  if (back) (capBar.hidden ? capG.querySelector(".more") : capBar)?.focus({ preventScroll: true });
+}
+function openReader(i) {
+  const v = EV[i];
+  stop(); closePanel(); hideEraCard();
+  reading = i;
+  reader.setAttribute("aria-label", v.title);
+  reader.innerHTML = `<div class="top"><small>${esc(v.date)} · ${esc(nowhere(v) ? "elsewhere in the empire, no single place" : v.place)}</small><button type="button">Show less ✕</button></div>
+    <h3>${esc(v.title)}</h3>${v.wider ? "<p><i>This did not happen here: it is from elsewhere in the empire.</i></p>" : ""}<p class="lead">${esc(v.body)}</p>${v.pics.map(figure).join("")}${paras(v.details)}
+    ${v.sources.length ? `<p class="src">Read more: ${v.sources.map(u => link(u, sourceName(u))).join(" ")}</p>` : ""}`;
+  reader.hidden = false; reader.scrollTop = 0; fitReader();
+  /* The short version steps aside while the whole one is open. */
+  capG.style.visibility = capBar.style.visibility = "hidden";
+  reader.querySelector("button").focus({ preventScroll: true });
+}
+reader.addEventListener("click", ev => { if (ev.target.closest(".top button")) closeReader(true); });
+addEventListener("scroll", fitReader, { passive: true }); addEventListener("resize", fitReader);
+/* While the text is open, Escape closes only it: the story behind it goes on being held. */
+addEventListener("keydown", ev => { if (ev.key === "Escape" && reading >= 0) { ev.stopImmediatePropagation(); closeReader(true); } });
+const capLink = ev => { ev.stopPropagation(); openReader(heading ?? cur); };
 capBar.addEventListener("click", capLink); capG.addEventListener("click", capLink);
+capG.addEventListener("keydown", ev => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); capLink(ev); } });
 /* While the ruler is on its way to an event, the caption is already the destination's. */
 let heading = null, capKey = "", capBox = null;
-const firstSentence = (t, max) => { const m = /^.*?[.!?](?=\s+[A-Z“"‘]|$)/.exec(t), s = m ? m[0] : t; return s.length <= max ? s : s.slice(0, s.lastIndexOf(" ", max - 1)) + " …"; };
+/* The writing on the map gives the first sentence whole; the rest is behind "Show more". */
+const firstSentence = t => { const m = /^.*?[.!?](?=\s+[A-Z“"‘]|$)/.exec(t); return m ? m[0] : t; };
 function wrap(t, n) {
   const out = [""];
   for (const w of t.split(/\s+/)) { const l = out.at(-1); if (l && l.length + w.length + 1 > n) out.push(w); else out[out.length - 1] = l ? l + " " + w : w; }
@@ -1394,6 +1462,7 @@ function eventArt(v, x, y, s, move) {
 const nowhere = v => v.wider && v.place === "Elsewhere in the Roman world";
 function showCaption() {
   const i = heading ?? cur, v = EV[i], on = $("writing").checked, small = (svg.clientWidth || 1000) < 620;
+  if (reading >= 0 && reading !== i) closeReader();
   /* Its side is chosen when the event arrives, and kept while the reader zooms and pans. */
   const key = [i, on, small, baseK().toFixed(3), $("zoom").checked].join("|");
   if (key === capKey) return;
@@ -1401,27 +1470,32 @@ function showCaption() {
   capKey = key; capBox = null;
   const bar = on && (small || nowhere(v)), pin = on && !bar;
   capBar.hidden = !bar;
-  if (bar) capBar.innerHTML = `<svg viewBox="0 0 56 56" aria-hidden="true">${eventArt(v, 0, 0, 56, true)}</svg><span><small>${esc(v.date)} · ${esc(nowhere(v) ? "elsewhere in the empire, no single place" : v.place)}</small><b>${esc(v.title)}</b><span>${esc(firstSentence(v.body, 150))}</span></span>`;
+  if (bar) capBar.innerHTML = `<svg viewBox="0 0 56 56" aria-hidden="true">${eventArt(v, 0, 0, 56, true)}</svg><span><small>${esc(v.date)} · ${esc(nowhere(v) ? "elsewhere in the empire, no single place" : v.place)}</small><b>${esc(v.title)}</b><span>${esc(firstSentence(v.body))}</span><em class="morebtn">Show more</em></span>`;
   if (!pin) { capG.innerHTML = ""; return; }
   const art = eventArt(v, 8, 8, 56, true), left = art ? 72 : 12;
-  const small1 = wrap(v.date + (v.wider ? " · elsewhere in the empire" : ""), 30), title = wrap(v.title, 24), body = wrap(firstSentence(v.body, 130), 40);
+  const small1 = wrap(v.date + (v.wider ? " · elsewhere in the empire" : ""), 30), title = wrap(v.title, 24), body = wrap(firstSentence(v.body), 40);
   let y = 8;
   const lines = (list, cls, x, h) => list.map(t => { y += h; return `<text class="${cls}" x="${x}" y="${y}">${esc(t)}</text>`; }).join("");
   const head = lines(small1, "cd", left, 14) + lines(title, "ct", left, 19);
   y = Math.max(y + 4, art ? 66 : 0);
   const text = head + lines(body, "cb", 12, 17);
-  const bh = y + 12;
-  capG.innerHTML = `<g style="transform:translate(${v.xy[0]}px,${v.xy[1]}px) scale(var(--k))"><g class="capin${same ? "" : " new"}"><line/>${v.wider ? '<circle class="pin" r="6"/>' : ""}<g class="box"><rect class="bg" rx="9" height="${bh}"/>${art}${text}</g></g></g>`;
-  const box = capG.querySelector(".box"), bw = Math.ceil(Math.max(250, ...[...box.querySelectorAll("text")].map(t => +t.getAttribute("x") + t.getComputedTextLength() + 12)));
+  const more = `<g class="more" role="button" tabindex="0" aria-label="Show more" transform="translate(12 ${y + 9})"><rect width="92" height="24" rx="12"/><text x="46" y="16" text-anchor="middle">Show more</text></g>`;
+  const bh = y + 43;
+  capG.innerHTML = `<g style="transform:translate(${v.xy[0]}px,${v.xy[1]}px) scale(var(--k))"><g class="capin${same ? "" : " new"}"><line/>${v.wider ? '<circle class="pin" r="6"/>' : ""}<g class="box"><rect class="bg" rx="9" height="${bh}"/>${art}${text}${more}</g></g></g>`;
+  const box = capG.querySelector(".box"), bw = Math.ceil(Math.max(250, ...[...box.querySelectorAll(":scope > text")].map(t => +t.getAttribute("x") + t.getComputedTextLength() + 12)));
   box.querySelector(".bg").setAttribute("width", bw);
   /* The side is chosen once for the framing the camera is heading to: right, left, below or above the point,
      whichever stays inside the map and covers the fewest other markers. All in screen units from the point. */
   const kg = baseK() * goal.w / 1000, W = goal.w / kg, H = W * .7 * mapShown(), px = (v.xy[0] - goal.x) / kg, py = (v.xy[1] - goal.y) / kg;
   const gap = v.fx ? 104 : 48, under = v.fx ? 96 : 44;
   const others = EV.map((o, n) => [o, n]).filter(([o, n]) => n !== i && o.era === v.era && !o.wider && n >= i - 4 && n <= i + 2).map(([o]) => [(o.xy[0] - v.xy[0]) / kg, (o.xy[1] - v.xy[1]) / kg]);
-  const fitX = x => Math.min(Math.max(x, 8 - px), W - 8 - bw - px), fitY = t => Math.min(Math.max(t, 8 - py), H - 8 - bh - py);
+  const line1 = (v.move && DATA.moves.find(m => m.id === v.move)) || DATA.voyages.find(s => s.ev === v.id);
+  if (line1) line1.pts.forEach((p, j) => { if (!j) return; const q = line1.pts[j - 1]; for (let u = .25; u <= 1; u += .25) { const at = [(q[0] + (p[0] - q[0]) * u - v.xy[0]) / kg, (q[1] + (p[1] - q[1]) * u - v.xy[1]) / kg]; others.push(at); if (j === line1.pts.length - 1 && u === 1) others.push(at, at, at); } });
+  /* Where peoples are on the move, their names take the top of the map: the caption starts below them. */
+  const topPad = $("mig").checked && DATA.moves.some(m => m.from <= v.y && v.y <= m.to + .999) ? 50 : 8;
+  const fitX = x => Math.min(Math.max(x, 8 - px), W - 8 - bw - px), fitY = t => Math.min(Math.max(t, topPad - py), H - 8 - bh - py);
   const spots = [[gap, fitY(-bh / 2)], [-gap - bw, fitY(-bh / 2)], [fitX(-bw / 2), under], [fitX(-bw / 2), -under - bh - 10]].map(([x, t], n) => {
-    const out = Math.max(0, 8 - (px + x)) + Math.max(0, px + x + bw - (W - 8)) + Math.max(0, 8 - (py + t)) + Math.max(0, py + t + bh - (H - 8));
+    const out = Math.max(0, 8 - (px + x)) + Math.max(0, px + x + bw - (W - 8)) + Math.max(0, topPad - (py + t)) + Math.max(0, py + t + bh - (H - 8));
     const buttons = px + x + bw > W - 60 && py + t < 270 ? 150 : 0, story = px + x < 130 && py + t < 58 ? 80 : 0;
     const covers = others.filter(([ox, oy]) => ox > x - 14 && ox < x + bw + 14 && oy > t - 14 && oy < t + bh + 14).length;
     return { x, t, cost: out * 20 + buttons + story + covers * 60 + n * 5 + ((px < W / 2) === (n === 1) && n < 2 ? 30 : 0) };
@@ -1550,7 +1624,7 @@ function render() {
     const free = (x, y, d) => !placed.some(p => Math.hypot(p[0] - x, p[1] - y) < d);
     const order = shown.map(([v, i], n) => ({ v, i, n })).sort((a, b) => (b.i === cur) - (a.i === cur) || a.n - b.n);
     for (const { v, i, n } of order) {
-      const quiet = i !== cur && !many, [ax, ay] = v.xy, photo = pix && v.pics[0] && !quiet, R = photo ? (i === cur ? 30 : 19) : quiet ? 8 : 11, d = (R + (quiet ? 6 : 11)) * gap;
+      const quiet = i !== cur && !many, [ax, ay] = v.xy, photo = pix && !v.art && v.pics[0] && !quiet, R = photo ? (i === cur ? 30 : 19) : quiet ? 8 : 11, d = (R + (quiet ? 6 : 11)) * gap;
       let x = ax, y = ay;
       for (let ring = 1; ring < 9 && !free(x, y, d); ring++) {
         for (let s = 0; s < 6 * ring; s++) {

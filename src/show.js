@@ -101,7 +101,7 @@ function mover(i) {
   const m = DATA.moves[i], len = along(m.pts), d = "M" + m.pts.map(p => p.join(",")).join("L");
   const g = document.createElementNS(NS, "g");
   g.setAttribute("class", "move " + m.certainty); g.dataset.mv = i;
-  g.innerHTML = `<path class="ahead" d="${d}"/><path class="trail" d="${d}"/><path class="flow" d="${d}"/><path class="grab" d="${d}"/>`;
+  g.innerHTML = `<path class="ahead" d="${d}" marker-end="url(#ahead-move)"/><path class="trail" d="${d}"/><path class="flow" d="${d}"/><path class="grab" d="${d}"/>`;
   moveG.appendChild(g);
   const names = m.riders.filter(n => DATA.march[n]);
   const men = (names.length ? names : [null]).map(name => {
@@ -302,6 +302,7 @@ function watchMap() {
     });
   }
   seenRegs = regs;
+  voyagesCheck();
   const taken = movesCheck();
   ridersCheck(new Set([...regs].filter(id => !taken.has(id))));
   flowCheck();
@@ -363,6 +364,58 @@ function sail(now) {
   });
 }
 const shipsCheck = () => { if (!sailing && mapSeen && Y >= -650 && !reduce) { sailing = true; requestAnimationFrame(sail); } };
+
+/* ---- Colonists on their way: in the years after a daughter city is founded, ships set out for it from its mother city. ---- */
+const voyageG = document.createElementNS(NS, "g");
+voyageG.id = "voyages";
+svg.insertBefore(voyageG, svg.querySelector(":scope > text.seal"));
+const voyaging = new Map();
+let voyageOn = false;
+function colonyShip() {
+  const g = document.createElementNS(NS, "g");
+  g.setAttribute("class", "colonist");
+  const strip = DATA.icons["ship-anim"];
+  g.innerHTML = `<svg class="mkart" x="-22" y="-34" width="44" height="44" style="width:44px;height:44px" viewBox="0 0 64 64"><image class="${strip ? "strip" : ""}" href="${strip || DATA.icons.ship}" width="${strip ? 512 : 64}" height="64"/></svg>`;
+  return g;
+}
+function voyage(i) {
+  const s = DATA.voyages[i], d = curveThrough(s.pts), g = document.createElementNS(NS, "g");
+  g.setAttribute("class", "voyage");
+  g.innerHTML = `<path class="sealane" d="${d}" marker-end="url(#ahead-sea)"><title>${esc(`Colonists from ${s.mother} to ${s.daughter}. ${s.note}`)}</title></path>`;
+  voyageG.appendChild(g);
+  const line = g.querySelector("path");
+  const ships = (reduce ? [.8] : [0, .5]).map(phase => { const el = colonyShip(); g.appendChild(el); return { el, phase: phase + i * .13 }; });
+  voyaging.set(i, { g, line, len: line.getTotalLength(), ships });
+  if (!voyageOn) { voyageOn = true; requestAnimationFrame(row); }
+}
+/* A smooth line through the points. */
+function curveThrough(p) {
+  let d = "M" + p[0];
+  for (let i = 0; i + 1 < p.length; i++) {
+    const a = p[i - 1] || p[i], b = p[i], c = p[i + 1], e = p[i + 2] || c, k = 1 / 8;
+    d += `C${(b[0] + (c[0] - a[0]) * k).toFixed(1)},${(b[1] + (c[1] - a[1]) * k).toFixed(1)} ${(c[0] - (e[0] - b[0]) * k).toFixed(1)},${(c[1] - (e[1] - b[1]) * k).toFixed(1)} ${c}`;
+  }
+  return d;
+}
+function voyagesCheck() {
+  const on = !svg.classList.contains("quiz"), want = new Set();
+  if (on) DATA.voyages.forEach((s, i) => { if (s.from <= Y && Y <= s.to + .999) want.add(i); });
+  [...voyaging.keys()].forEach(i => { if (!want.has(i)) { voyaging.get(i).g.remove(); voyaging.delete(i); } });
+  want.forEach(i => { if (!voyaging.has(i)) voyage(i); });
+}
+/* The picture of the ship faces west. One crossing takes the same time whatever its length, so the fleets keep arriving. */
+function row(now) {
+  if (!voyaging.size) { voyageOn = false; return; }
+  requestAnimationFrame(row);
+  const k = parseFloat(svg.style.getPropertyValue("--k")) || 1;
+  voyaging.forEach(v => v.ships.forEach(s => {
+    const t = reduce ? s.phase : (now / 16000 + s.phase) % 1, d = t * v.len;
+    const p = v.line.getPointAtLength(d), q = v.line.getPointAtLength(Math.min(v.len, d + 6)), r = v.line.getPointAtLength(Math.max(0, d - 6));
+    const flip = q.x - r.x > 0 ? -1 : 1;
+    s.el.setAttribute("transform", `translate(${p.x.toFixed(1)} ${p.y.toFixed(1)}) scale(${(flip * k).toFixed(3)} ${k.toFixed(3)})`);
+    s.el.style.opacity = reduce ? 1 : Math.min(1, t / .04, (1 - t) / .06).toFixed(2);
+  }));
+}
 
 /* ---- A title card when the reader reaches another era. ---- */
 let cardTimer = 0;

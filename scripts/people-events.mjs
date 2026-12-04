@@ -14,7 +14,7 @@ const add = (y, date, title, place, lon, lat, body, details, src, icon, sort, vi
 const CONV = "The outline is a reconstruction. The year it is first drawn is the map's own choice within what is known, not a recorded arrival.";
 /* [region, date label, title, place, body, sources] */
 const APPEAR = [
-  ["thracians-early", "2nd millennium BC", "Thracians south of the Danube", "south of the lower Danube", "Thracian peoples had settled in the eastern Balkans by the 2nd millennium BC. Written sources name their tribes only later.", [W("Thracians")]],
+  ["thracians-early", "2nd millennium BC", "Thracians south of the Danube", "south of the lower Danube", "Thracian peoples had settled in the eastern Balkans by the 2nd millennium BC. Where their ancestors came from is uncertain: one theory brings them from the steppe to the north-east, and the arrow shows that theory.", [W("Thracians")]],
   ["illyrians", "c. 1000 BC", "Illyrians in the western Balkans", "western Balkans", "Ancient writers called the peoples of the western Balkans Illyrians. The name may never have been one people's own.", [W("Illyrians")]],
   ["cimmerians", "c. 900 BC", "Cimmerians on the steppe", "Pontic steppe", "Iranic nomads of the Pontic and Caspian steppe. They left no writing; Assyrian records and Greek writers tell what is known.", [W("Cimmerians")]],
   ["sigynnae", "c. 800 BC", "Sigynnae on the Hungarian plain", "Hungarian plain", "An obscure nomadic people of the Scythian cultures who settled on the Pannonian steppe in the 9th or 8th century BC.", [W("Sigynnae")]],
@@ -45,7 +45,16 @@ const APPEAR = [
   ["bulgars", "late 5th c.", "Bulgars and Kutrigurs on the steppe", "western steppe", "Turkic semi-nomadic tribes of the Pontic and Caspian steppe; in the 6th century the Kutrigurs held its western part.", [W("Bulgars"), W("Kutrigurs")]],
   ["antes", "c. AD 500", "The Antes", "north-western Black Sea lands", "An early Slavic polity of the 6th century, first mentioned in 518.", [W("Antes_people")]],
 ];
-for (const [id, date, title, place, body, src] of APPEAR) { const r = region(id); add(r.start_year, date, title, place, r.label_lon, r.label_lat, body, `${r.basis}\n\n${CONV}`, src.join("\n"), "village", 5, id, r.people_id, null); }
+/* An older theory of where the Thracians came from, drawn as a line of march with their first appearance. */
+db.prepare("insert or replace into moves (id,people_id,label,certainty,start_year,end_year,note,sources,riders,region_id,stops_json) values (?,?,?,?,?,?,?,?,?,?,?)").run(
+  "thracians-arrive", "thracians", "Thracian ancestors (one theory)", "proposed", -2000, -1900,
+  "The origin of the Thracians is uncertain. It is generally proposed that they formed from a mix of the people already in the Balkans and Indo-European newcomers. One theory has their ancestors arrive from the north-east in three waves: in the late Neolithic, the early Bronze Age and about 1200 BC. The line shows only that theory; its path and years are placed by hand.",
+  W("Thracians"), "", "thracians-early", JSON.stringify([[-2080, 33.6, 47.4], [-2060, 30.8, 46.6], [-2040, 28.5, 45.5], [-2020, 27.9, 44.4], [-2000, 26.1, 43.15]]));
+const ARRIVAL = { "thracians-early": ["thracians-arrive", "Their origin is uncertain. It is generally proposed that a Thracian people formed from a mix of the earlier inhabitants and Indo-Europeans, from the time of the Indo-European expansion of the early Bronze Age. According to one theory their ancestors came from the north-east in three waves: in the late Neolithic, the early Bronze Age and about 1200 BC. The archaeologist Leo Klejn links the first Thracians with the multi-cordoned ware culture, pushed out of Ukraine by the Timber-grave (Srubnaya) culture. The arrow on the map shows this movement from the north-east as a theory: its path is placed by hand."] };
+for (const [id, date, title, place, body, src] of APPEAR) {
+  const r = region(id), [mv, more] = ARRIVAL[id] || [null, ""];
+  add(r.start_year, date, title, place, r.label_lon, r.label_lat, body, [r.basis, more, CONV].filter(Boolean).join("\n\n"), src.join("\n"), "village", 5, id, r.people_id, mv);
+}
 /* [region, date label, title, place, body, sources]: the last year the area is on the map */
 const LAST = [
   ["cimmerians", "mid-7th c. BC", "The Cimmerians leave the map", "Pontic steppe", "The Scythians displaced the Cimmerians. The map draws them on the steppe for the last time.", [W("Cimmerians"), W("Scythians")]],

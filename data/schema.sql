@@ -201,6 +201,12 @@ CREATE TABLE IF NOT EXISTS rulers (
   coin_source_url  TEXT
 );
 
+-- Colonists' voyages from a mother city to a daughter city, shown as ships. Written by scripts/greek-cities.mjs.
+CREATE TABLE voyages (
+  id TEXT PRIMARY KEY, mother TEXT NOT NULL, daughter TEXT NOT NULL, start_year INTEGER NOT NULL, end_year INTEGER NOT NULL,
+  event_title TEXT,                          -- the event that tells of it: the map frames the voyage
+  note TEXT NOT NULL, line_json TEXT NOT NULL);
+
 -- Legionary bases with their dates, drawn as banners on the map. Written by scripts/legions.mjs.
 CREATE TABLE standards (
   legion TEXT NOT NULL, numeral TEXT NOT NULL, emblem TEXT, emblem_says TEXT,
