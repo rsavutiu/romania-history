@@ -77,6 +77,7 @@ const LIST = [
   [558, "Zabergan's Kutrigurs ride south", f("huns", "rome", "fire")],
   [567, "The Gepids fall; the Avars arrive", f("war", "goths")],
   [578, "The Avars attack the Slavs", f("war", "", "fire")],
+  [582, "The Avars take Sirmium", f("war", "rome")],
   [593, "Maurice's war across the river", f("rome", "war")],
   [602, "The Danube frontier breaks", f("war", "rome", "fire")],
 ];
