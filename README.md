@@ -6,10 +6,11 @@ An interactive history map of the lands of today's Romania and around them, from
 
 ```
 npm install
-npm run build      # writes dist/index.html, open it in a browser
+npm run build      # writes dist/index.html and its pictures, sounds and terrain in dist/files
+npm run serve      # then open http://127.0.0.1:8767/
 ```
 
-The page is one self-contained file that loads nothing from other sites. The build also writes `dist/areas.geojson` (the shaded areas) and `dist/preview.jpg` (the link-preview picture) beside it; set `homepage` in `package.json` to the published address so link previews get an absolute address.
+The page loads nothing from other sites. Pictures, sounds and terrain sit beside it in `dist/files` and are fetched only when shown, so phones start quickly; `npm run build -- --single` instead makes one self-contained file for offline use. The build also writes `dist/areas.geojson` (the shaded areas) and `dist/preview.jpg` (the link-preview picture); `homepage` in `package.json` is the published address, used by link previews.
 
 Content lives in `data/history.db` (SQLite), with a text backup in `data/history.sql`. See `CLAUDE.md` for the data model and editing rules.
 

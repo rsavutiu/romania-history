@@ -1,5 +1,5 @@
 /* Music and sound effects: recordings from the game 0 A.D. (Wildfire Games, CC BY-SA 3.0; see data/audio/LICENSE.txt),
-   carried inside the page as DATA.audio, and sounds made in the browser with Web Audio for the small things and
+   fetched from beside the page (DATA.audio) only once sound is on, and sounds made in the browser with Web Audio for the small things and
    wherever a recording cannot be played. It is modern game music for each era, not a reconstruction of ancient
    music. Off until the reader turns it on. Inlined into the page by the build. */
 const Sound = (() => {
@@ -34,19 +34,20 @@ const Sound = (() => {
     build: [[["wood"], 0, .8], [["stone"], .28, .8], [["wood"], .56, .7]],
     water: [[["splash"], 0, .7]],
   };
+  /* DATA.audio holds each recording's address (a file beside the page), fetched the first time it is needed. */
   const recorded = name => typeof DATA !== "undefined" && DATA.audio && DATA.audio[name];
-  const bytes = name => Uint8Array.from(atob(DATA.audio[name]), c => c.charCodeAt(0));
+  const fetchBytes = name => fetch(DATA.audio[name]).then(r => r.ok ? r.arrayBuffer() : Promise.reject(new Error(r.status)));
   /* Effects and backgrounds are short and are unpacked into memory; the music is long and is played as it is read. */
   const buffers = new Map(), loading = new Map(), players = new Map();
   function load(name) {
     if (!recorded(name)) return Promise.resolve(null);
-    if (!loading.has(name)) loading.set(name, new Promise((ok, no) => ctx.decodeAudioData(bytes(name).buffer, ok, no)).then(b => (buffers.set(name, b), b)).catch(() => null));
+    if (!loading.has(name)) loading.set(name, fetchBytes(name).then(buf => new Promise((ok, no) => ctx.decodeAudioData(buf, ok, no))).then(b => (buffers.set(name, b), b)).catch(() => null));
     return loading.get(name);
   }
   function player(name) {
     if (!recorded(name)) return null;
     if (!players.has(name)) {
-      const el = new Audio(URL.createObjectURL(new Blob([bytes(name)], { type: "audio/mpeg" })));
+      const el = new Audio(DATA.audio[name]);
       el.loop = true; el.preload = "auto";
       const gain = ctx.createGain(); gain.gain.value = 0;
       ctx.createMediaElementSource(el).connect(gain); gain.connect(musicBus);
@@ -275,11 +276,11 @@ const Sound = (() => {
     get background() { return bed && bed.src ? bed.name : null; }, get unpacked() { return [...buffers.keys()]; } };
 })();
 
-/* For checking from the browser console: unpacks every recording and reports its length, without needing a click. */
+/* For checking from the browser console: fetches and unpacks every recording and reports its length, without needing a click. */
 window.soundCheck = async function () {
   const out = {};
-  for (const [name, b64] of Object.entries(DATA.audio || {})) {
-    try { const c = new OfflineAudioContext(1, 1, 44100); out[name] = +(await c.decodeAudioData(Uint8Array.from(atob(b64), x => x.charCodeAt(0)).buffer)).duration.toFixed(2); }
+  for (const [name, url] of Object.entries(DATA.audio || {})) {
+    try { const c = new OfflineAudioContext(1, 1, 44100); out[name] = +(await c.decodeAudioData(await (await fetch(url)).arrayBuffer())).duration.toFixed(2); }
     catch (e) { out[name] = "failed: " + e.message; }
   }
   return { recordings: out, state: Sound.state, era: Sound.era, playing: Sound.playing, background: Sound.background, unpacked: Sound.unpacked.length };

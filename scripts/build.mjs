@@ -2,9 +2,27 @@
 // writes dist/index.html, and refreshes the data/history.sql backup.
 import fs from "node:fs";
 import path from "node:path";
+import { createHash } from "node:crypto";
 import { geoConicConformal, geoPath } from "d3-geo";
 import { open, dump, root } from "./db.mjs";
 import { FIGURES } from "../src/figures.mjs";
+
+/* Pictures, sounds and terrain are copied beside the page into dist/files and fetched only when shown; the page itself
+   carries text, map lines and code. The ?v= part changes with the file, so a changed picture is not served stale.
+   `npm run build -- --single` puts them inside the page instead, as one self-contained file. */
+const SINGLE = process.argv.includes("--single");
+const DIST = path.join(root, "dist");
+fs.rmSync(DIST, { recursive: true, force: true });
+fs.mkdirSync(DIST, { recursive: true });
+const MIME = { ".jpg": "image/jpeg", ".png": "image/png", ".mp3": "audio/mpeg" };
+const asset = rel => {
+  const file = path.join(root, "data", rel), bytes = fs.readFileSync(file);
+  if (SINGLE) return `data:${MIME[path.extname(rel)]};base64,` + bytes.toString("base64");
+  const out = path.join(DIST, "files", rel);
+  fs.mkdirSync(path.dirname(out), { recursive: true });
+  fs.copyFileSync(file, out);
+  return "files/" + rel.split(/[\\/]/).map(encodeURIComponent).join("/") + "?v=" + createHash("sha1").update(bytes).digest("hex").slice(0, 8);
+};
 
 const W = 1000, H = 700;
 const read = f => JSON.parse(fs.readFileSync(path.join(root, f), "utf8"));
@@ -29,8 +47,7 @@ const events = db.prepare("SELECT * FROM events ORDER BY start_year, sort, id").
 const regions = db.prepare("SELECT * FROM regions").all();
 const towns = db.prepare("SELECT * FROM towns").all();
 const images = db.prepare("SELECT * FROM images ORDER BY event_id, sort").all();
-const inline = f => `data:image/${f.endsWith(".png") ? "png" : "jpeg"};base64,` + fs.readFileSync(path.join(root, "data", "img", f)).toString("base64");
-const pic = i => ({ src: inline(i.file), caption: i.caption, match: i.match,
+const pic = i => ({ src: asset(path.join("img", i.file)), caption: i.caption, match: i.match,
   author: i.author, license: i.license, licenseUrl: i.license_url, source: i.source_url });
 const picsFor = id => images.filter(i => i.event_id === id).map(pic);
 const captions = new Map(db.prepare("SELECT id, figure_caption c FROM peoples").all().map(p => [p.id, p.c]));
@@ -57,12 +74,12 @@ for (const f of roads) {
 // Optional pixel art (data/figures/<people id>.png; 112 x 168 for a person, 112 x 112 for an object), shown in place of the drawing.
 // A square picture is flagged so the map card does not crop its sides.
 const artSquare = id => { const f = path.join(root, "data", "figures", id + ".png"); if (!fs.existsSync(f)) return undefined; const b = fs.readFileSync(f); return b.readUInt32BE(16) === b.readUInt32BE(20) || undefined; };
-const art = id => { const f = path.join(root, "data", "figures", id + ".png"); return fs.existsSync(f) ? "data:image/png;base64," + fs.readFileSync(f).toString("base64") : undefined; };
+const art = id => fs.existsSync(path.join(root, "data", "figures", id + ".png")) ? asset(path.join("figures", id + ".png")) : undefined;
 const places = db.prepare("SELECT * FROM places ORDER BY major, name").all();
 // Optional pixel-art map icons, data/icons/<event icon name>.png, plus the two marchers on campaign routes.
 const iconDir = path.join(root, "data", "icons");
 const icons = Object.fromEntries((fs.existsSync(iconDir) ? fs.readdirSync(iconDir) : []).filter(f => f.endsWith(".png"))
-  .map(f => [f.slice(0, -4), "data:image/png;base64," + fs.readFileSync(path.join(iconDir, f)).toString("base64")]));
+  .map(f => [f.slice(0, -4), asset(path.join("icons", f))]));
 // Optional walking figures: strips of square frames (64 or 69 px), data/march/<name>-east.png and <name>-west.png.
 // A strip whose width is not a whole number of squares holds riders, in 4:3 frames (128 x 96).
 const marchDir = path.join(root, "data", "march");
@@ -71,30 +88,34 @@ for (const f of fs.existsSync(marchDir) ? fs.readdirSync(marchDir) : []) {
   const m = /^(.+)-(east|west)\.png$/.exec(f); if (!m) continue;
   const png = fs.readFileSync(path.join(marchDir, f));
   const w = png.readUInt32BE(16), h = png.readUInt32BE(20), fw = w % h ? h * 4 / 3 : h;
-  (march[m[1]] ||= { size: h, w: fw, frames: w / fw })[m[2]] = "data:image/png;base64," + png.toString("base64");
+  (march[m[1]] ||= { size: h, w: fw, frames: w / fw })[m[2]] = asset(path.join("march", f));
 }
 // Pixel art of Dacian nobles and warriors for the Dacians' panel (data/dacians/<name>.png), and the Roman standard shown on provinces.
-const png64 = f => "data:image/png;base64," + fs.readFileSync(f).toString("base64");
 const dacianDir = path.join(root, "data", "dacians");
-const dacianArt = Object.fromEntries((fs.existsSync(dacianDir) ? fs.readdirSync(dacianDir) : []).filter(f => f.endsWith(".png")).map(f => [f.slice(0, -4), png64(path.join(dacianDir, f))]));
-const standard = fs.existsSync(path.join(root, "data", "standard.png")) ? png64(path.join(root, "data", "standard.png")) : null;
+const dacianArt = Object.fromEntries((fs.existsSync(dacianDir) ? fs.readdirSync(dacianDir) : []).filter(f => f.endsWith(".png")).map(f => [f.slice(0, -4), asset(path.join("dacians", f))]));
+const standard = fs.existsSync(path.join(root, "data", "standard.png")) ? asset("standard.png") : null;
 // Legionary banners: the emblem pictures (data/legions/<emblem>.png) and who was based where (table standards).
 const legionDir = path.join(root, "data", "legions");
-const emblems = Object.fromEntries((fs.existsSync(legionDir) ? fs.readdirSync(legionDir) : []).filter(f => f.endsWith(".png")).map(f => [f.slice(0, -4), png64(path.join(legionDir, f))]));
+const emblems = Object.fromEntries((fs.existsSync(legionDir) ? fs.readdirSync(legionDir) : []).filter(f => f.endsWith(".png")).map(f => [f.slice(0, -4), asset(path.join("legions", f))]));
 const standards = db.prepare("SELECT * FROM standards ORDER BY place, start_year").all();
 // Kilometres in one map unit, measured along the 46th parallel, for the distances in the story's map questions.
 const kmPerUnit = 4 * 111.32 * Math.cos(46 * Math.PI / 180) / Math.hypot(...proj([27, 46]).map((v, k) => v - proj([23, 46])[k]));
 // Recordings (data/audio, made by scripts/prepare-audio.mjs; CC BY-SA 3.0, see the LICENSE.txt there).
 const audioDir = path.join(root, "data", "audio");
-const audio = Object.fromEntries((fs.existsSync(audioDir) ? fs.readdirSync(audioDir) : []).filter(f => f.endsWith(".mp3")).map(f => [f.slice(0, -4), fs.readFileSync(path.join(audioDir, f)).toString("base64")]));
+const audio = Object.fromEntries((fs.existsSync(audioDir) ? fs.readdirSync(audioDir) : []).filter(f => f.endsWith(".mp3")).map(f => [f.slice(0, -4), asset(path.join("audio", f))]));
 const data = {
   W, H, audio, icons, march, kmPerUnit, dacianArt, standard, emblems,
   // Shaded relief made by scripts/prepare-relief.mjs, and the names of mountains, plains, rivers and passes.
   relief: (() => {
-    const meta = read("data/geo/relief.json"), jpg = f => "data:image/jpeg;base64," + fs.readFileSync(path.join(root, "data", "geo", f)).toString("base64");
+    const meta = read("data/geo/relief.json"), jpg = f => asset(path.join("geo", f));
     const pieces = {};
     for (let r = 0; r < meta.detail.rows; r++) for (let c = 0; c < meta.detail.cols; c++) pieces[c + "-" + r] = jpg(path.join("relief", c + "-" + r + ".jpg"));
-    return { ...meta, src: jpg("relief.jpg"), seaSrc: jpg("sea.jpg"), pieces };
+    /* The overview's width in pixels, read from the JPEG's frame header: the page fetches the sharp pieces only where
+       the screen shows more detail than that. */
+    const b = fs.readFileSync(path.join(root, "data", "geo", "relief.jpg"));
+    let px = 0;
+    for (let i = 2; i + 8 < b.length && !px; i += 2 + b.readUInt16BE(i + 2)) if (b[i + 1] >= 0xc0 && b[i + 1] <= 0xcf && ![0xc4, 0xc8, 0xcc].includes(b[i + 1])) px = b.readUInt16BE(i + 7);
+    return { ...meta, px, src: jpg("relief.jpg"), seaSrc: jpg("sea.jpg"), pieces };
   })(),
   geoNames: read("data/geo/names.json").map(g => ({ n: g.n, kind: g.kind, rot: g.rot || 0, xy: xy(g.lon, g.lat) })),
   land: countries.filter(f => f.id !== "642").map(gp).join(""),
@@ -151,7 +172,6 @@ const data = {
 
 const tpl = fs.readFileSync(path.join(root, "src", "template.html"), "utf8");
 const json = JSON.stringify(data).replace(/</g, "\\u003c");
-fs.mkdirSync(path.join(root, "dist"), { recursive: true });
 const out = path.join(root, "dist", "index.html");
 const script = f => fs.readFileSync(path.join(root, "src", f), "utf8");
 const b64 = (...f) => fs.readFileSync(path.join(root, ...f)).toString("base64");
@@ -187,8 +207,9 @@ const share = [site && `<meta property="og:url" content="${site}">`, `<meta prop
   `<meta property="og:image:width" content="1200">`, `<meta property="og:image:height" content="630">`,
   `<meta property="og:image:alt" content="The map in AD 107: the new Roman province of Dacia with its forts and legions, and the Dacians outside it">`].filter(Boolean).join("\n");
 
-fs.writeFileSync(out, tpl.replace("/*FONTS*/", () => fonts).replace("/*ICON*/", () => "data:image/png;base64," + b64("data", "icons", "flag-dacia.png"))
-  .replace("<!--SHARE-->", () => share).replace("/*OUTLINES*/", () => "data:application/geo+json;base64," + Buffer.from(areas).toString("base64"))
+fs.writeFileSync(out, tpl.replace("/*FONTS*/", () => fonts).replace("/*ICON*/", () => asset(path.join("icons", "flag-dacia.png")))
+  .replace("<!--SHARE-->", () => share).replace("/*OUTLINES*/", () => SINGLE ? "data:application/geo+json;base64," + Buffer.from(areas).toString("base64") : "areas.geojson")
   .replace("/*SOUND*/", () => script("sound.js")).replace("/*SHOW*/", () => script("show.js")).replace("/*DATA*/", () => "const DATA=" + json + ";"));
 dump(db);
-console.log(`built ${path.relative(root, out)} (${(fs.statSync(out).size / 1024).toFixed(0)} KB, ${events.length} events); backup data/history.sql refreshed`);
+const sizeOf = d => fs.existsSync(d) ? fs.readdirSync(d, { withFileTypes: true }).reduce((a, e) => a + (e.isDirectory() ? sizeOf(path.join(d, e.name)) : fs.statSync(path.join(d, e.name)).size), 0) : 0;
+console.log(`built ${path.relative(root, out)} (${(fs.statSync(out).size / 1024).toFixed(0)} KB${SINGLE ? ", one self-contained file" : `, plus ${(sizeOf(path.join(DIST, "files")) / 1048576).toFixed(1)} MB of pictures, sounds and terrain in dist/files`}, ${events.length} events); backup data/history.sql refreshed`);

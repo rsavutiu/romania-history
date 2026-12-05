@@ -1,6 +1,6 @@
 # Romania, before Romania
 
-An interactive history map of the lands of today's Romania and around them (no modern borders are drawn: they did not exist then), with ancient territories with a draggable time ruler running from c. 38,000 BC to AD 602. Built as one static HTML page (`dist/index.html`), generated from a SQLite database.
+An interactive history map of the lands of today's Romania and around them (no modern borders are drawn: they did not exist then), with ancient territories with a draggable time ruler running from c. 38,000 BC to AD 602. Built as one static HTML page (`dist/index.html`, with its pictures, sounds and terrain beside it in `dist/files`), generated from a SQLite database.
 
 ## Layout
 
@@ -21,7 +21,8 @@ Requires Node 22.13+ (uses the built-in `node:sqlite`, no native modules).
 
 ```
 npm install
-npm run build     # db -> dist/index.html (+ refresh data/history.sql)
+npm run build     # db -> dist/index.html + dist/files (+ refresh data/history.sql)
+npm run serve     # try dist/ at http://127.0.0.1:8767/
 npm run dump      # db -> data/history.sql only
 npm run restore   # data/history.sql -> data/history.db (old db kept as .bak)
 ```
@@ -75,6 +76,8 @@ npm run restore   # data/history.sql -> data/history.db (old db kept as .bak)
 
 - Always commit `data/history.db` and `data/history.sql` together after content changes (the build keeps them in sync).
 - Facts must be checkable; when dates or interpretations are disputed, say so in the body text.
-- The page must stay one self-contained file that loads nothing from other sites. The fonts are built in from `data/fonts/` (Cinzel and Source Sans 3, SIL OFL, `/*FONTS*/`), the favicon is `data/icons/flag-dacia.png` (`/*ICON*/`), and the footer's download link carries the shaded areas as GeoJSON (`/*OUTLINES*/`, ODbL). Beside the page the build writes `dist/areas.geojson` and `dist/preview.jpg` (from `data/preview.jpg`, the link-preview picture, `<!--SHARE-->`); set `homepage` in `package.json` to the published address so previews get an absolute address.
+- The page loads nothing from other sites. Its text, map lines and code are in `dist/index.html` (about 2.6 MB); every picture, sound and terrain image is copied to `dist/files/` by `asset()` in `scripts/build.mjs` (with a `?v=` hash, so a changed file is not served stale) and fetched only when shown. Do not put files back inside the page: the 45 MB single file is what made phones choke. `npm run build -- --single` still makes a one-file copy for offline use. Try the split build with `npm run serve` (a plain file can't fetch its pictures). The fonts stay inside the page (`data/fonts/`, Cinzel and Source Sans 3, SIL OFL, `/*FONTS*/`); the favicon is `data/icons/flag-dacia.png` (`/*ICON*/`) and the footer's download link is `areas.geojson` (`/*OUTLINES*/`, ODbL). Beside the page the build writes `dist/areas.geojson` and `dist/preview.jpg` (from `data/preview.jpg`, the link-preview picture, `<!--SHARE-->`); `homepage` in `package.json` gives previews their absolute address.
+- Phones: keep the map cheap to move. Drags, pinches, the wheel and slides move the picture already drawn with a CSS transform (`liveView`) and draw the map again only when it comes to rest (`settle` → `applyView`); camera flights still redraw each frame, writing `--k` only when it changes by a few per cent. Measure the map's box from `boxW`/`boxH` and `mapbox`, never from the moved `svg`. The loops in `src/show.js` ask `drawNow()` before drawing (about 30 fps, nothing while the map moves) and read positions along lines from `track()` tables, not `getPointAtLength`. Pictures that are mostly hidden (the map's figures, the gallery) carry `data-src` and are fetched by `wake()` when shown. The frontier's distance fields are made in a worker. The lists below the map use `content-visibility:auto`.
+- Full screen: the ⛶ button (`fullMap`) lays the map over the window above the ruler (`body.fullmap`, works everywhere) and asks for the browser's full screen where allowed. A box that is not 10:7 shows more map around the view: use `fitPx()` and `seenRect()` for what is on screen.
 - Licences are in `LICENSE.md` and the last paragraph of the footer (code MIT; text, drawings and pixel art CC BY-SA 4.0; shaded areas ODbL). Keep both in step when a new kind of source is added.
 - The page is published at https://rsavutiu.github.io/romania-history/ (GitHub Pages; the repository is public). `.github/workflows/pages.yml` builds it from the database and publishes `dist/` on every push to main, so a pushed change goes live by itself. The older copy at https://claude.ai/artifact/3KhRehAvh6s64k2aYV96uC is no longer updated. Commits use the GitHub noreply email (set in this repository's git config).

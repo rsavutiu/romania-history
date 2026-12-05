@@ -4,6 +4,24 @@ const NS = "http://www.w3.org/2000/svg";
 const layer = id => { const g = document.createElementNS(NS, "g"); g.id = id; svg.appendChild(g); return g; };
 const walkG = layer("walk"), fxG = layer("fx"), quizG = layer("quizmarks");
 const wide = () => matchMedia("(min-width: 700px)").matches;
+/* The figures that move by themselves are redrawn about 30 times a second at most, and not at all while the reader
+   moves the map (mapLive): the picture being moved must stay still to cost nothing. Their loops keep running and ask
+   here before drawing. */
+const ticks = {};
+const drawNow = (loop, now) => { if (mapLive || now - (ticks[loop] || 0) < 30) return false; ticks[loop] = now; return true; };
+/* A line's points, sampled once: a figure walking, riding or sailing along it reads its place from this table instead
+   of asking the browser (getPointAtLength) several times a frame, which was the costliest part of the animations on
+   phones. A line must not change its shape after it is first used here. */
+const tracks = new WeakMap();
+function track(line) {
+  if (tracks.has(line)) return tracks.get(line);
+  const len = line.getTotalLength(), n = Math.max(2, Math.ceil(len / 1.5)), xs = new Float32Array(n + 1), ys = new Float32Array(n + 1);
+  for (let i = 0; i <= n; i++) { const p = line.getPointAtLength(len * i / n); xs[i] = p.x; ys[i] = p.y; }
+  const at = s => { const t = Math.max(0, Math.min(n, s / len * n)), i = Math.min(n - 1, Math.floor(t)), f = t - i; return { x: xs[i] + (xs[i + 1] - xs[i]) * f, y: ys[i] + (ys[i + 1] - ys[i]) * f }; };
+  const tr = { len, at };
+  tracks.set(line, tr);
+  return tr;
+}
 const eraArt = id => WHO[{ prehistory: "hamangia", greeks: "greeks", dacia: "dacians", wars: "rome-moesia", roman: "rome-dacia", late: "goths" }[id]]?.art;
 
 /* ---- Campaign routes draw themselves, and someone marches along each one while it is shown. ---- */
@@ -48,7 +66,8 @@ function walker(i) {
   /* Each man's distance behind the leader, in screen pixels: riders need more room than men on foot. */
   let at = 0;
   const off = men.map((m, n) => n ? (at += Math.max(30, (spriteW(men[n - 1].name || "x") + spriteW(m.name || "x")) / 2 * .8)) : 0);
-  walking.set(i, { line, len: line.getTotalLength(), men, off, round: 0, last: performance.now() });
+  const tr = track(line);
+  walking.set(i, { line, tr, len: tr.len, men, off, round: 0, last: performance.now() });
   if (walking.size === 1) requestAnimationFrame(stride);
 }
 function unwalk(i) { walking.get(i)?.men.forEach(m => m.g.remove()); walking.delete(i); }
@@ -57,6 +76,9 @@ function unwalk(i) { walking.get(i)?.men.forEach(m => m.g.remove()); walking.del
 function elapsed(o, now) { const dt = Math.min(.1, Math.max(0, (now - o.last) / 1000)); o.last = now; return dt; }
 /* Each man keeps his distance on screen from the one ahead, and faces the way the road goes where he is. */
 function stride(now) {
+  if (!walking.size) return;
+  requestAnimationFrame(stride);
+  if (!drawNow("stride", now)) return;
   const k0 = parseFloat(svg.style.getPropertyValue("--k")) || 1, speed = 24 * Math.sqrt(k0), k = grown(k0);
   walking.forEach(w => {
     /* A couple of men when the map is far out, more as it comes closer, the whole column close in. */
@@ -68,13 +90,12 @@ function stride(now) {
       const s = lead - w.off[n] * k, out = n >= shown || s < 0 || s > w.len;
       m.g.style.display = out ? "none" : "";
       if (out) return;
-      const p = w.line.getPointAtLength(s), q = w.line.getPointAtLength(Math.min(w.len, s + 2)), back = w.line.getPointAtLength(Math.max(0, s - 2));
+      const p = w.tr.at(s), q = w.tr.at(s + 2), back = w.tr.at(s - 2);
       m.g.setAttribute("transform", `translate(${p.x.toFixed(1)} ${p.y.toFixed(1)})`);
       const facing = q.x - back.x < 0 ? "west" : "east";
       if (m.img && facing !== m.facing) { m.facing = facing; m.img.setAttribute("href", DATA.march[m.name][facing]); }
     });
   });
-  if (walking.size) requestAnimationFrame(stride);
 }
 
 /* ---- Peoples on the move: where the ruler stands decides how far along its line a people has come; the column rides that far again and again. ---- */
@@ -160,6 +181,7 @@ function movesCheck() {
 function migrate(now) {
   if (!moving.size) { marchingOn = false; return; }
   requestAnimationFrame(migrate);
+  if (!drawNow("migrate", now)) return;
   const dt = Math.min(.1, Math.max(0, (now - lastTick) / 1000)); lastTick = now;
   const k0 = parseFloat(svg.style.getPropertyValue("--k")) || 1, k = grown(k0);
   moving.forEach(v => {
@@ -168,9 +190,9 @@ function migrate(now) {
     const total = v.len.at(-1), h = Math.max(.01, v.head);
     /* The strong line and the light running along it stop where the people is. */
     const part = partOf(v, h);
-    v.line.setAttribute("d", part); v.g.querySelector(".flow").setAttribute("d", part);
-    const whole = v.g.querySelector(".ahead");
-    const at = s => whole.getPointAtLength(Math.max(0, Math.min(total, s)));
+    if (part !== v.part) { v.part = part; v.line.setAttribute("d", part); v.g.querySelector(".flow").setAttribute("d", part); }
+    const whole = track(v.g.querySelector(".ahead"));
+    const at = s => whole.at(Math.max(0, Math.min(total, s)));
     /* The column sets out again from far enough back to be seen travelling, pauses where it has got to, and starts over. */
     const speed = 22 * Math.sqrt(k0), run = Math.min(h, speed * 7), rest = 2.2, trip = run / speed + rest;
     v.round = (v.round + dt / trip) % 1;
@@ -242,7 +264,7 @@ function ridersCheck(regs) {
 function ride(now) {
   if (!riders.size) { riding = false; return; }
   requestAnimationFrame(ride);
-  if (flying) return;
+  if (flying || !drawNow("ride", now)) return;
   const k0 = parseFloat(svg.style.getPropertyValue("--k")) || 1, speed = 9 * Math.sqrt(k0), k = grown(k0);
   riders.forEach(v => {
     v.round = (v.round + elapsed(v, now) * speed / (4 * v.half)) % 1;
@@ -309,7 +331,7 @@ function flowStep(now) {
   flows.forEach(f => { if (mapSeen && !shown.includes(f)) f.cur = null; });
   if (!shown.length) { flowing = false; return; }
   requestAnimationFrame(flowStep);
-  if (flying || now - flowTick < 66) return;
+  if (flying || mapLive || now - flowTick < 66) return;
   flowTick = now;
   const t = now / 1000, k = Math.min(1.2, parseFloat(svg.style.getPropertyValue("--k")) || 1);
   shown.forEach(f => {
@@ -396,12 +418,12 @@ function sail(now) {
   shipG.style.display = on ? "" : "none";
   if (!on || !mapSeen) { sailing = false; return; }
   requestAnimationFrame(sail);
-  if (flying || laneBox[2] < view.x || laneBox[0] > view.x + view.w || laneBox[3] < view.y || laneBox[1] > view.y + view.w * .7) return;
+  if (flying || !drawNow("sail", now) || laneBox[2] < view.x || laneBox[0] > view.x + view.w || laneBox[3] < view.y || laneBox[1] > view.y + view.w * .7) return;
   const k = parseFloat(svg.style.getPropertyValue("--k")) || 1, period = laneLen / 5 * 2000;
   ships.forEach(s => {
     /* Out along the lane and back again. */
     const t = (now / period + s.phase) % 1, there = t < .5, d = (there ? t * 2 : 2 - t * 2) * laneLen;
-    const p = lane.getPointAtLength(d), q = lane.getPointAtLength(Math.min(laneLen, Math.max(0, d + (there ? 2 : -2))));
+    const tr = track(lane), p = tr.at(d), q = tr.at(d + (there ? 2 : -2));
     const east = q.x >= p.x ? 1 : -1;
     s.g.setAttribute("transform", `translate(${p.x.toFixed(1)} ${p.y.toFixed(1)}) scale(${(east * k).toFixed(3)} ${k.toFixed(3)})`);
   });
@@ -450,10 +472,11 @@ function voyagesCheck() {
 function row(now) {
   if (!voyaging.size) { voyageOn = false; return; }
   requestAnimationFrame(row);
+  if (!drawNow("row", now)) return;
   const k = parseFloat(svg.style.getPropertyValue("--k")) || 1;
   voyaging.forEach(v => v.ships.forEach(s => {
     const t = reduce ? s.phase : (now / 16000 + s.phase) % 1, d = t * v.len;
-    const p = v.line.getPointAtLength(d), q = v.line.getPointAtLength(Math.min(v.len, d + 6)), r = v.line.getPointAtLength(Math.max(0, d - 6));
+    const tr = track(v.line), p = tr.at(d), q = tr.at(d + 6), r = tr.at(d - 6);
     const flip = q.x - r.x > 0 ? -1 : 1;
     s.el.setAttribute("transform", `translate(${p.x.toFixed(1)} ${p.y.toFixed(1)}) scale(${(flip * k).toFixed(3)} ${k.toFixed(3)})`);
     s.el.style.opacity = reduce ? 1 : Math.min(1, t / .04, (1 - t) / .06).toFixed(2);

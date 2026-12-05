@@ -8,6 +8,7 @@
   "engines": { "node": ">=22.13" },
   "scripts": {
     "build": "node --no-warnings scripts/build.mjs",
+    "serve": "node scripts/serve.mjs",
     "dump": "node --no-warnings scripts/dump.mjs",
     "restore": "node --no-warnings scripts/restore.mjs"
   },

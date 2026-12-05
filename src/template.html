@@ -30,12 +30,12 @@ h1{font:700 clamp(32px,5vw,52px)/1.05 Cinzel,Georgia,serif;margin:0 0 10px;text-
 .lede b{color:var(--ink);font-weight:600}
 .stage{display:grid;grid-template-columns:minmax(0,2.3fr) minmax(0,1fr);gap:22px;align-items:start}
 .mapbox{position:relative;border-radius:10px;overflow:hidden;background:var(--sea);aspect-ratio:1000/700;box-shadow:0 18px 40px #00000040}
-.mapbox svg{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+.mapbox svg{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;transform-origin:0 0;will-change:transform}
 .mapbox svg.panning,.mapbox svg.panning .mk{cursor:grabbing}
 .mapbox svg:focus-visible{outline:3px solid var(--gold);outline-offset:-3px}
 .zbtns{position:absolute;right:8px;top:8px;display:flex;flex-direction:column;gap:6px}
 .zbtns button{width:44px;height:44px;border-radius:8px;border:1px solid var(--line);background:#0e3039e0;color:var(--ink);font:600 22px/1 "Source Sans 3",sans-serif;cursor:pointer}
-@media(max-width:600px){.zbtns button{width:36px;height:36px;font-size:19px}}
+@media(max-width:600px){.zbtns{flex-direction:row}.zbtns button{width:36px;height:36px;font-size:19px}}
 /* Land and sea: the terrain picture carries the colour (green plains, brown mountains); the sea shows its depth.
    Without terrain, the flat colours of a political map. */
 .sea{fill:var(--seac)}
@@ -231,6 +231,14 @@ body.telling .rulerbox{position:static}
 /* The event card beside the map would give a map question away. */
 body.quizzing .now,body.quizzing .borders{visibility:hidden}
 .zbtns button[aria-pressed=true]{background:var(--gold);color:#0e3039}
+/* Full screen: the map fills the window above the ruler; everything else steps aside. --rulerh is the ruler's height. */
+body.fullmap{overflow:hidden}
+body.fullmap header.band,body.fullmap .layers,body.fullmap .borders,body.fullmap .stage>div>.legend,body.fullmap .now,body.fullmap .band.chron,body.fullmap .band.foot{display:none!important}
+body.fullmap .mapwrap{position:fixed;left:0;right:0;top:0;bottom:var(--rulerh,150px);z-index:40;display:flex;flex-direction:column;width:auto!important;margin:0!important;background:var(--bg)}
+body.fullmap .mapbox{flex:1 1 0;min-height:0;aspect-ratio:auto;border-radius:0;box-shadow:none}
+body.fullmap .rulerbox{position:fixed;left:0;right:0;bottom:0;z-index:41;margin:0;border-radius:0;max-height:50vh;overflow-y:auto}
+body.fullmap #lanes{display:none}
+@media(max-height:520px){body.fullmap .reigns{display:none}body.fullmap .rulerbox{padding-top:4px}}
 .eracard{position:absolute;inset:0;z-index:4;display:flex;padding:10px;border-radius:10px;opacity:0;transition:opacity .5s;overflow:auto}
 .eracard[hidden]{display:none}
 .eracard.in{opacity:1}
@@ -511,6 +519,8 @@ button:focus-visible,.ev:focus-visible{outline:3px solid var(--gold);outline-off
 .ev.fut{opacity:.6}
 .ev.act{border-color:var(--gold);background:var(--bg3);opacity:1}
 .foot{border-top:1px solid var(--line);color:var(--mute);font-size:14px}
+/* The long lists below the map (half the page's elements) are laid out and drawn only when scrolled near. */
+.band.chron,.band.foot{content-visibility:auto;contain-intrinsic-size:auto 1200px}
 .foot p{max-width:80ch;margin:0 0 8px}
 @media(prefers-reduced-motion:reduce){.reg.fresh,.reg.gone,#mk.newera{animation:none}.eracard,.eracard .box{transition:none}.mk.act .halo{animation:none}.reg,.rlab{transition:none}}
 @media(max-width:900px){main .wrap{display:flex;flex-direction:column}.stage{display:contents}.now{order:3;margin-top:16px}.rulerbox{order:2;margin-top:12px}}
@@ -569,7 +579,7 @@ header .wrap,main.band>.wrap{max-width:1760px}
       <div class="mapwrap">
       <div class="mapbox"><svg id="map" viewBox="0 0 1000 700" preserveAspectRatio="xMidYMid meet" role="img" tabindex="0" aria-label="Map of the Carpathian and lower Danube lands with ancient territories and events for the selected year. Arrow keys move it, plus and minus zoom, 0 returns to the event."></svg>
         <div class="tip" id="tip" role="status" hidden></div>
-        <div class="zbtns"><button id="zin" aria-label="Zoom in" title="Zoom in">+</button><button id="zout" aria-label="Zoom out" title="Zoom out">−</button><button id="zhome" aria-label="Back to the event" title="Back to the event">⌖</button><button type="button" id="snd" aria-pressed="false" aria-label="Turn sound on: music and effects" title="Turn sound on: music and effects"></button></div>
+        <div class="zbtns"><button id="zin" aria-label="Zoom in" title="Zoom in">+</button><button id="zout" aria-label="Zoom out" title="Zoom out">−</button><button id="zhome" aria-label="Back to the event" title="Back to the event">⌖</button><button type="button" id="zfull" aria-pressed="false" aria-label="Full screen" title="Full screen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button type="button" id="snd" aria-pressed="false" aria-label="Turn sound on: music and effects" title="Turn sound on: music and effects"></button></div>
         <button type="button" class="storybtn" id="storybtn">▶ Story</button>
       </div>
       <div class="eracard" id="eracard" hidden></div>
@@ -756,15 +766,17 @@ const legionAt = (p, yr) => (p.leg || []).findIndex(l => l.from <= yr && yr <= l
 const showStandards = yr => svg.querySelectorAll(".pl .vex").forEach(g => g.classList.toggle("on", +g.dataset.v === legionAt(DATA.places[g.closest("[data-p]").dataset.p], yr)));
 const figSym = id => `<use href="#fig-${id}" width="100" height="150"/>`;
 /* The large view of a figure: its pixel art at one image pixel per CSS pixel if it has any, else the drawing. */
-const portrait = (p, attrs, cls = "", box = "-8 -12 128 192") => p.art
-  ? `<svg class="${cls}" viewBox="${box}" ${attrs}><image href="${p.art}" width="112" height="168"/></svg>`
+const portrait = (p, attrs, cls = "", box = "-8 -12 128 192", lazy = false) => p.art
+  ? `<svg class="${cls}" viewBox="${box}" ${attrs}><image ${lazy ? "data-src" : "href"}="${p.art}" width="112" height="168"/></svg>`
   : `<svg class="${cls}" viewBox="-4 -2 108 156" ${attrs}>${figSym(p.id)}</svg>`;
 /* The small card on the map. The pictures of people are cropped to trim their empty margins; square ones are shown whole. The pixel art is scaled smoothly because it is shown below its own size. */
 /* A raided place burns. */
 const sprite64Raid = n => `<svg x="-17" y="-26" width="34" height="34" viewBox="0 0 64 64"><image class="strip" href="${DATA.icons["fire-anim"]}" width="512" height="64" style="animation-delay:-${n * .31}s"/></svg>`;
+/* The map's figures are many and mostly hidden: each picture is fetched only when its figure is first shown (wake). */
 const mapFig = id => WHO[id].art
-  ? `<svg x="-15" y="-59" width="30" height="45" viewBox="${WHO[id].artSquare ? "0 0 112 168" : "11 6 100 150"}"><image href="${WHO[id].art}" width="112" height="168"/></svg>`
+  ? `<svg x="-15" y="-59" width="30" height="45" viewBox="${WHO[id].artSquare ? "0 0 112 168" : "11 6 100 150"}"><image data-src="${WHO[id].art}" width="112" height="168"/></svg>`
   : `<svg x="-15" y="-59" width="30" height="45" viewBox="0 0 100 150">${figSym(id)}</svg>`;
+const wake = imgs => imgs.forEach(i => { i.setAttribute("href", i.dataset.src); i.removeAttribute("data-src"); });
 const bboxArea = r => (r.box[2] - r.box[0]) * (r.box[3] - r.box[1]);
 /* Big areas are drawn first, so a small one inside them can still be tapped. */
 const REGS = DATA.regions.slice().sort((a, b) => bboxArea(b) - bboxArea(a));
@@ -810,24 +822,62 @@ const mkG = $("mk");
 /* Zoom: the viewBox keeps the map's 10:7 shape; --k keeps markers and labels the same size on screen. */
 const FULL = { x: 0, y: 0, w: 1000 }, POINT_W = 470;
 let view = { ...FULL }, goal = { ...FULL }, zoomAnim = null;
-const baseK = () => Math.min(2.1, Math.max(1, 1000 / (svg.clientWidth || 1000)));
+const mapbox = svg.parentElement;
+/* The width in pixels that a 10:7 view fills in the map's box: all of it, unless the box has another shape (full
+   screen), where the view sits in the middle and the rest of the box shows more of the map around it. */
+/* The box's size, kept up to date by the ResizeObserver below: reading it from the layout each time made the browser lay
+   out the whole page again whenever something had changed. */
+let boxW = svg.clientWidth, boxH = svg.clientHeight;
+const fitPx = () => Math.min(boxW, boxH / .7) || 1000;
+/* What part of the map is on screen, in map units: the view and, in full screen, the margins around it. */
+function seenRect() {
+  const f = fitPx(), u = view.w / f, mx = (boxW - f) / 2 * u, my = (boxH - f * .7) / 2 * u;
+  return { x: view.x - mx, y: view.y - my, w: view.w + 2 * mx, h: view.w * .7 + 2 * my };
+}
+const baseK = () => Math.min(2.1, Math.max(1, 1000 / fitPx()));
 const zoomSize = () => Math.min(1.8, Math.max(view.w > 900 ? .55 : .75, Math.sqrt(470 / view.w)));
-const fitMap = () => { svg.style.setProperty("--k", (baseK() * view.w / 1000).toFixed(3)); svg.style.setProperty("--z", zoomSize().toFixed(2)); };
-/* Sharp relief: only the pieces in view, and only when zoomed in far enough to need them. A piece stays once made. */
+/* --k and --z are read by thousands of shapes, so they are written only when they change; during a camera flight only
+   when they have changed by a few per cent, and exactly when it lands. */
+let shownK = 0, shownZ = "";
+const fitMap = (exact = true) => {
+  const k = baseK() * view.w / 1000, z = zoomSize().toFixed(2);
+  if (exact ? k.toFixed(3) !== shownK.toFixed(3) : Math.abs(k / shownK - 1) > .04) svg.style.setProperty("--k", (shownK = k).toFixed(3));
+  if (z !== shownZ) svg.style.setProperty("--z", shownZ = z);
+};
+/* Sharp relief: only the pieces in view, and only when the screen shows more detail than the overview picture holds
+   (DATA.relief.px pixels across its width). A piece stays once made. */
 const sharpMade = new Set();
 function sharpRelief() {
-  const g = $("sharp"), d = DATA.relief.detail, on = view.w < 640;
+  const g = $("sharp"), d = DATA.relief.detail, on = fitPx() * Math.min(devicePixelRatio || 1, 2) / view.w > DATA.relief.px / DATA.relief.w * 1.05;
   g.style.display = on ? "" : "none";
   if (!on) return;
-  const c1 = Math.min(d.cols - 1, Math.floor((view.x + view.w) / d.size)), r1 = Math.min(d.rows - 1, Math.floor((view.y + view.w * .7) / d.size));
-  for (let r = Math.max(0, Math.floor(view.y / d.size)); r <= r1; r++) for (let c = Math.max(0, Math.floor(view.x / d.size)); c <= c1; c++) {
+  const s = seenRect(), c1 = Math.min(d.cols - 1, Math.floor((s.x + s.w) / d.size)), r1 = Math.min(d.rows - 1, Math.floor((s.y + s.h) / d.size));
+  for (let r = Math.max(0, Math.floor(s.y / d.size)); r <= r1; r++) for (let c = Math.max(0, Math.floor(s.x / d.size)); c <= c1; c++) {
     const key = c + "-" + r;
     if (sharpMade.has(key)) continue;
     sharpMade.add(key);
     g.insertAdjacentHTML("beforeend", `<image href="${DATA.relief.pieces[key]}" x="${c * d.size - d.pad}" y="${r * d.size - d.pad}" width="${d.size + 2 * d.pad}" height="${d.size + 2 * d.pad}" preserveAspectRatio="none"/>`);
   }
 }
-const applyView = () => { sharpRelief(); svg.setAttribute("viewBox", `${view.x} ${view.y} ${view.w} ${view.w * .7}`); svg.classList.toggle("near", view.w < 520); svg.classList.toggle("mid", view.w < 700); svg.classList.toggle("z2", view.w < 300); svg.classList.toggle("z3", view.w < 180); fitMap(); askLabels(); hideTip(); };
+/* Drawing the map for the current view. `drawn` is the view the map was last drawn for. */
+let drawn = { ...view }, mapLive = false;
+const applyView = (exact = true) => {
+  drawn = { ...view };
+  if (mapLive) { mapLive = false; svg.style.transform = ""; }
+  sharpRelief(); svg.setAttribute("viewBox", `${view.x} ${view.y} ${view.w} ${view.w * .7}`); svg.classList.toggle("near", view.w < 520); svg.classList.toggle("mid", view.w < 700); svg.classList.toggle("z2", view.w < 300); svg.classList.toggle("z3", view.w < 180); fitMap(exact); askLabels(); hideTip();
+};
+/* While a finger, the wheel or a slide moves the map, the picture already drawn is only shifted and scaled by the
+   graphics card (a CSS transform), which costs next to nothing; the map is drawn again for the new view when the
+   movement stops (settle), or sooner if the picture has been stretched or shifted too far. Drawing the whole map anew
+   on every frame was what made moving it slow on phones. The figures that move on their own wait meanwhile (mapLive). */
+function liveView() {
+  const W = boxW, H = boxH, f = fitPx(), s = f / view.w, m = drawn.w / view.w;
+  const dx = (drawn.x - view.x) * s, dy = (drawn.y - view.y) * s;
+  if (m < .55 || m > 1.8 || Math.abs(dx) > W * .5 || Math.abs(dy) > H * .5) return applyView();
+  const ox = (W - f) / 2, oy = (H - f * .7) / 2;
+  svg.style.transform = `translate(${(ox * (1 - m) + dx).toFixed(1)}px,${(oy * (1 - m) + dy).toFixed(1)}px) scale(${m.toFixed(4)})`;
+  if (!mapLive) { mapLive = true; hideTip(); }
+}
 const frame = (cx, cy, w) => { w = Math.min(1000, w); return { w, x: Math.min(1000 - w, Math.max(0, cx - w / 2)), y: Math.min(700 - w * .7, Math.max(0, cy - w * .35)) }; };
 /* A place outside the home map (Rome, Gaul, Asia Minor) is shown by pulling back until it and the home lands are in
    one view, whatever the zoom checkbox says. */
@@ -839,7 +889,7 @@ function pullBack([x, y]) {
 }
 /* How much of the map's height is on screen: on a wide, low window the ruler, stuck to the bottom, covers its foot. */
 function mapShown() {
-  const m = svg.getBoundingClientRect(), r = document.querySelector(".rulerbox").getBoundingClientRect();
+  const m = mapbox.getBoundingClientRect(), r = document.querySelector(".rulerbox").getBoundingClientRect();
   return m.height && r.top > m.top ? clamp((r.top - m.top) / m.height, .6, 1) : 1;
 }
 const inView = (xy, v) => xy[0] > v.x + v.w * .08 && xy[0] < v.x + v.w * .92 && xy[1] > v.y + v.w * .056 && xy[1] < v.y + v.w * .644;
@@ -893,7 +943,7 @@ function zoomTo(to) {
     const k = dur ? Math.min(1, Math.max(0, (now - t0) / dur)) : 1;
     const [cx, cy, w] = k >= 1 ? [to.x + to.w / 2, to.y + to.w * .35, to.w] : path.at(ease(k));
     view = { w, x: cx - w / 2, y: cy - w * .35 };
-    applyView();
+    applyView(k >= 1);
     if (k < 1) zoomAnim = requestAnimationFrame(step); else flying = false;
   };
   zoomAnim = requestAnimationFrame(step);
@@ -909,11 +959,12 @@ function place(w, cx, cy) {
   cx = clamp(cx, -900, 1700); cy = clamp(cy, -500, 1300);
   return { w, x: cx - w / 2, y: cy - w * .35 };
 }
-const settle = () => { clearTimeout(redraw); redraw = setTimeout(render, 160); }; /* marker spacing depends on the zoom */
+/* When the map comes to rest: draw it for the new view, then the markers, whose spacing depends on the zoom. */
+const settle = () => { clearTimeout(redraw); redraw = setTimeout(() => { if (mapLive) applyView(); render(); }, 160); };
 function userView(w, cx, cy) {
   takeOver();
   view = place(w, cx, cy); goal = { ...view };
-  applyView(); settle();
+  liveView(); settle();
 }
 let glideAnim = 0, anchor = null, coasting = false;
 /* Zoom by `f` (>1 is closer), keeping the point under (px, py) still; px and py run 0..1 across the map.
@@ -933,7 +984,7 @@ function zoomBy(f, px = .5, py = .5, direct = false) {
     let nw = view.w * Math.pow(goal.w / view.w, k);
     const done = Math.abs(nw / goal.w - 1) < .002; if (done) nw = goal.w;
     view = place(nw, anchor.ax + (.5 - anchor.px) * nw, anchor.ay + (.5 - anchor.py) * nw * .7);
-    applyView();
+    liveView();
     if (done) { glideAnim = 0; goal = { ...view }; settle(); } else glideAnim = requestAnimationFrame(step);
   };
   glideAnim = requestAnimationFrame(step);
@@ -948,12 +999,14 @@ function coast(vx, vy) {
     const dt = Math.min(64, now - last); last = now;
     const slow = Math.exp(-dt / 280); vx *= slow; vy *= slow;
     view = place(view.w, view.x + view.w / 2 + vx * dt, view.y + view.w * .35 + vy * dt); goal = { ...view };
-    applyView();
+    liveView();
     if (Math.hypot(vx, vy) > view.w * .00002) glideAnim = requestAnimationFrame(step); else { glideAnim = 0; coasting = false; settle(); }
   };
   glideAnim = requestAnimationFrame(step);
 }
-const at = (x, y) => { const r = svg.getBoundingClientRect(); return [(x - r.left) / r.width, (y - r.top) / r.height]; };
+/* A point on screen as a share of the view's width and height: 0 to 1 inside the 10:7 view, beyond it in the margins
+   that full screen can add. Measured on the map's box, which, unlike the map itself, is never moved by a transform. */
+const at = (x, y) => { const r = mapbox.getBoundingClientRect(), f = fitPx(); return [(x - r.left - (r.width - f) / 2) / f, (y - r.top - (r.height - f * .7) / 2) / (f * .7)]; };
 const ptrs = new Map();
 let moved = false;
 svg.addEventListener("wheel", ev => {
@@ -971,7 +1024,7 @@ svg.addEventListener("pointermove", ev => {
   if (!moved && ptrs.size === 1 && Math.hypot(ev.clientX - p.x0, ev.clientY - p.y0) < 5) return;
   if (!moved) { moved = true; svg.classList.add("panning"); }
   try { svg.setPointerCapture(ev.pointerId); } catch {}
-  const other = [...ptrs].find(([id]) => id !== ev.pointerId)?.[1], unit = view.w / svg.getBoundingClientRect().width;
+  const other = [...ptrs].find(([id]) => id !== ev.pointerId)?.[1], unit = view.w / fitPx();
   if (!other) { const dx = (p.x - ev.clientX) * unit, dy = (p.y - ev.clientY) * unit; panBy(dx, dy); trail.push([performance.now(), dx, dy]); if (trail.length > 8) trail.shift(); }
   else { /* pinch: follow the midpoint, scale by the change in finger distance */
     const d0 = Math.hypot(p.x - other.x, p.y - other.y), d1 = Math.hypot(ev.clientX - other.x, ev.clientY - other.y);
@@ -1000,6 +1053,23 @@ svg.addEventListener("keydown", ev => {
   if (act && !ev.ctrlKey && !ev.metaKey) { ev.preventDefault(); act(); }
 });
 $("zin").onclick = () => zoomBy(1.6); $("zout").onclick = () => zoomBy(1 / 1.6); $("zhome").onclick = backToEvent;
+/* Full screen: the page lays the map over the whole window above the ruler (body.fullmap), which works everywhere;
+   where the browser allows it, the window also leaves its own bars behind (the Fullscreen API). Leaving the browser's
+   full screen (Esc, the back gesture) leaves the map's too. */
+const rulerBox = document.querySelector(".rulerbox");
+new ResizeObserver(() => document.body.style.setProperty("--rulerh", rulerBox.offsetHeight + "px")).observe(rulerBox);
+function fullMap(on) {
+  document.body.classList.toggle("fullmap", on);
+  const b = $("zfull"), label = on ? "Leave full screen" : "Full screen";
+  b.setAttribute("aria-pressed", on); b.title = label; b.setAttribute("aria-label", label);
+  const el = document.documentElement;
+  if (on && !document.fullscreenElement && el.requestFullscreen) el.requestFullscreen({ navigationUI: "hide" }).catch(() => {});
+  if (!on && document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  if (on) scrollTo(0, 0);
+}
+$("zfull").onclick = () => fullMap(!document.body.classList.contains("fullmap"));
+document.addEventListener("fullscreenchange", () => { if (!document.fullscreenElement && document.body.classList.contains("fullmap")) fullMap(false); });
+addEventListener("keydown", ev => { if (ev.key === "Escape" && document.body.classList.contains("fullmap") && !document.fullscreenElement) fullMap(false); });
 
 /* Names: fortresses and big sites get room first, then cities, then forts. A name that would cover another is
    tried on the other side of its symbol, and otherwise left to the tooltip until the reader zooms in. */
@@ -1025,7 +1095,7 @@ const unitLine = (p, yr) => { const u = mapUnits(p, yr); return u.slice(0, 2).ma
 /* Half the width of a point's symbol on screen, before the zoom factor. */
 const HALF = { capital: 14, fort: 6, fortress: 10, city: 6.5, citadel: 8.5, dava: 8, greek: 8, neolithic: 8, ancient: 7 };
 function placeLabels() {
-  const els = [...svg.querySelectorAll("[data-p]")], rect = svg.getBoundingClientRect();
+  const els = [...svg.querySelectorAll("[data-p]")], rect = mapbox.getBoundingClientRect();
   const had = new Set(els.filter(el => el.classList.contains("lab")));
   els.forEach(el => el.classList.remove("lab"));
   if (!rect.width) return;
@@ -1039,7 +1109,7 @@ function placeLabels() {
   DATA.battles.forEach((b, i) => { if (svg.querySelector(`[data-b="${i}"]`).classList.contains("on")) boxes.push([b.xy[0] - 9 * k, b.xy[1] - 9 * k, b.xy[0] + 9 * k, b.xy[1] + 9 * k]); });
   /* Walls and routes: write the name along the line where there is room. A wall that has no such room still gets
      its name, level beside the line: clear of everything if possible, and in any case clear of other wall names. */
-  const seen = q => q[0] >= view.x && q[2] <= view.x + view.w && q[1] >= view.y && q[3] <= view.y + view.w * .7;
+  const sr = seenRect(), seen = q => q[0] >= sr.x && q[2] <= sr.x + sr.w && q[1] >= sr.y && q[3] <= sr.y + sr.h;
   const lineBoxes = [], clash = b => lineBoxes.some(o => b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1]);
   svg.querySelectorAll(".wlab").forEach(t => t.classList.remove("fit"));
   svg.querySelectorAll(".wlab.on[data-line]").forEach(t => {
@@ -1078,7 +1148,7 @@ function placeLabels() {
   const tier = el => el.classList.contains("on") && (view.w < 700 || el.matches(".major,.here,.capital,.city,.fortress,.citadel,.greek,.neolithic,.ancient"));
   const z = zoomSize(), half = p => (HALF[p.kind] || 7) * z, yr = Math.floor(Y + 1e-6);
   const shown = els.filter(tier).map(el => ({ el, p: DATA.places[el.dataset.p] }))
-    .filter(({ p }) => p.xy[0] >= view.x && p.xy[0] <= view.x + view.w && p.xy[1] >= view.y && p.xy[1] <= view.y + view.w * .7);
+    .filter(({ p }) => p.xy[0] >= sr.x && p.xy[0] <= sr.x + sr.w && p.xy[1] >= sr.y && p.xy[1] <= sr.y + sr.h);
   shown.forEach(({ p }) => { const r = half(p) * k; boxes.push([p.xy[0] - r, p.xy[1] - r, p.xy[0] + r, p.xy[1] + r]); });
   /* Banners: one that would sit under the current event's marker steps to the nearer side of it. */
   const mark = svg.querySelector("#mk .mk.act .dot")?.getBBox();
@@ -1159,7 +1229,7 @@ function showTip(ev) {
   const tip = $("tip"), text = svg.classList.contains("quiz") ? "" : nameAt(ev.target);
   if (!text) return hideTip();
   tip.textContent = text; tip.hidden = false;
-  const box = svg.getBoundingClientRect(), x = ev.clientX - box.left, y = ev.clientY - box.top;
+  const box = mapbox.getBoundingClientRect(), x = ev.clientX - box.left, y = ev.clientY - box.top;
   tip.style.left = clamp(x + 12, 4, Math.max(4, box.width - tip.offsetWidth - 4)) + "px";
   tip.style.top = clamp(y + 14 + tip.offsetHeight > box.height ? y - tip.offsetHeight - 10 : y + 14, 4, box.height) + "px";
 }
@@ -1292,22 +1362,38 @@ function squared(g, w, h) {
   for (let y = 0; y < h; y++) pass(y * w, 1, w);
   return g;
 }
-/* Signed distance, in grid cells, to the edge of the union of the provinces: negative inside. */
-function fieldOf(list) {
-  const key = list.map(r => r.id).join();
-  if (fields.has(key)) return fields.get(key);
-  const { x, y, s, w, h } = GRID, c = document.createElement("canvas"); c.width = w; c.height = h;
-  const g = c.getContext("2d", { willReadFrequently: true });
+/* Signed distance, in grid cells, to the edge of the union of the given outlines: negative inside. Plain code with no
+   reference to the page, so that the worker below can run it too. */
+function fieldIn(canvas, paths, { x, y, s, w, h }) {
+  const g = canvas.getContext("2d", { willReadFrequently: true });
   g.setTransform(1 / s, 0, 0, 1 / s, -x / s, -y / s); g.lineWidth = s * 1.4; g.lineJoin = "round";
-  list.forEach(r => { const p = new Path2D(r.d); g.fill(p); g.stroke(p); });
+  paths.forEach(d => { const p = new Path2D(d); g.fill(p); g.stroke(p); });
   const a = g.getImageData(0, 0, w, h).data, out = new Float64Array(w * h), into = new Float64Array(w * h);
   for (let i = 0; i < w * h; i++) { const in_ = a[i * 4 + 3] > 127; out[i] = in_ ? 0 : 1e12; into[i] = in_ ? 1e12 : 0; }
   squared(out, w, h); squared(into, w, h);
   const f = new Float32Array(w * h);
   for (let i = 0; i < w * h; i++) f[i] = Math.max(-400, Math.min(400, out[i] ? Math.sqrt(out[i]) - .5 : .5 - Math.sqrt(into[i])));
+  return f;
+}
+const fieldKey = list => list.map(r => r.id).join();
+function fieldOf(list) {
+  const key = fieldKey(list);
+  if (fields.has(key)) return fields.get(key);
+  const c = document.createElement("canvas"); c.width = GRID.w; c.height = GRID.h;
+  const f = fieldIn(c, list.map(r => r.d), GRID);
   fields.set(key, f);
   return f;
 }
+/* The fields of every extent are made ahead of time in a worker, off the page's own thread, so that neither reading
+   the page nor a march waits for them. Where a browser cannot draw in a worker, they are made between frames instead. */
+let fieldWorker = null;
+try {
+  if (window.Worker && typeof OffscreenCanvas !== "undefined") {
+    fieldWorker = new Worker(URL.createObjectURL(new Blob([`${squared}\n${fieldIn}\nonmessage = e => { const { key, paths, grid } = e.data; const f = fieldIn(new OffscreenCanvas(grid.w, grid.h), paths, grid); postMessage({ key, f }, [f.buffer]); };`], { type: "text/javascript" })));
+    fieldWorker.onmessage = e => fields.set(e.data.key, e.data.f);
+    fieldWorker.onerror = () => { fieldWorker = null; ahead = null; idle(prepare); };
+  }
+} catch { fieldWorker = null; }
 /* The line where the field is zero, as closed loops (marching squares). */
 function contour(f) {
   const { x, y, s, w, h } = GRID, next = new Map(), at = new Map();
@@ -1381,7 +1467,8 @@ function frontier(yr) {
 /* Each extent's field takes a moment to make: they are made one by one while the page is idle, so that no march starts with a stall. */
 const idle = window.requestIdleCallback || (fn => setTimeout(fn, 60));
 let ahead;
-const prepare = () => { ahead ||= [...new Map(CHANGES.map(c => romeAt(c)).filter(l => l.length).map(l => [l.map(r => r.id).join(), l])).values()];
+const prepare = () => { ahead ||= [...new Map(CHANGES.map(c => romeAt(c)).filter(l => l.length).map(l => [fieldKey(l), l])).values()];
+  if (fieldWorker) { ahead.splice(0).forEach(l => { if (!fields.has(fieldKey(l))) fieldWorker.postMessage({ key: fieldKey(l), paths: l.map(r => r.d), grid: GRID }); }); return; }
   const l = ahead.pop(); if (l) { fieldOf(l); idle(prepare); } };
 setTimeout(() => idle(prepare), 2500);
 /* Which provinces the frontier currently stands for (or is heading to), remembered for the next march. */
@@ -1437,7 +1524,7 @@ document.querySelector(".mapbox").appendChild(reader);
 let reading = -1;
 function fitReader() {
   if (reading < 0 || matchMedia("(max-width:620px)").matches) { reader.style.top = reader.style.maxHeight = ""; return; }
-  const m = svg.getBoundingClientRect(), top = Math.max(0, -m.top) + 8;
+  const m = mapbox.getBoundingClientRect(), top = Math.max(0, -m.top) + 8;
   reader.style.top = top + "px";
   reader.style.maxHeight = Math.max(180, m.height * mapShown() - top - 8) + "px";
 }
@@ -1487,7 +1574,7 @@ function eventArt(v, x, y, s, move) {
 /* An event the sources only put somewhere in the empire has nowhere to be pinned. */
 const nowhere = v => v.wider && v.place === "Elsewhere in the Roman world";
 function showCaption() {
-  const i = heading ?? cur, v = EV[i], on = $("writing").checked, small = (svg.clientWidth || 1000) < 620;
+  const i = heading ?? cur, v = EV[i], on = $("writing").checked, small = (boxW || 1000) < 620;
   if (reading >= 0 && reading !== i) closeReader();
   /* Its side is chosen when the event arrives, and kept while the reader zooms and pans. */
   const key = [i, on, small, baseK().toFixed(3), $("zoom").checked].join("|");
@@ -1538,7 +1625,7 @@ let namesHtml = "";
 const nameSpot = new Map();
 function placeNames(k, boxes, hit) {
   let html = "";
-  if ($("writing").checked && (svg.clientWidth || 1000) >= 620) svg.querySelectorAll("#mk .mk:not(.act)").forEach(g => {
+  if ($("writing").checked && (boxW || 1000) >= 620) svg.querySelectorAll("#mk .mk:not(.act)").forEach(g => {
     const v = EV[g.dataset.i], dot = g.querySelector(".dot"), x = +dot.getAttribute("cx"), y = +dot.getAttribute("cy"), r = dot.getBBox().width / 2 || 8 * k;
     if (x < view.x || x > view.x + view.w || y < view.y || y > view.y + view.w * .7) return;
     const rows = wrap(v.title, 24).slice(0, 3), R = r / k + 4, w = Math.max(...rows.map(t => t.length)) * 6.6, h = rows.length * 14;
@@ -1637,6 +1724,7 @@ function render() {
     const who = DATA.regions.find(r => r.id === g.dataset.fig).who;
     if (who.startsWith("rome") && shownFig.has(who)) g.classList.remove("on"); else shownFig.add(who);
   });
+  wake(svg.querySelectorAll(".fig.on image[data-src]"));
   const showB = $("battles").checked;
   svg.querySelectorAll("[data-b]").forEach(el => { const b = DATA.battles[el.dataset.b]; el.classList.toggle("on", showB && b.y <= yr && yr <= b.to); });
   /* Only the events nearest the current one get a marker, so a crowded era stays readable. */
@@ -1644,7 +1732,7 @@ function render() {
   /* The current event, the four before it and the two after. */
   const here = shown.filter(([, i]) => i < cur).length, now = shown.some(([, i]) => i === cur) ? 1 : 0;
   shown.splice(here + now + 2); shown.splice(0, Math.max(0, here - 4));
-  const gap = baseK() * goal.w / 1000, pix = $("pix").checked, many = pix && goal.w < (svg.clientWidth >= 600 ? 240 : 110);
+  const gap = baseK() * goal.w / 1000, pix = $("pix").checked, many = pix && goal.w < (boxW >= 600 ? 240 : 110);
   const key = era.id + "|" + cur + "|" + gap.toFixed(2) + "|" + pix + many + "|" + shown.map(([v]) => v.y <= Y ? 1 : 0).join("");
   if (key !== keyMk) {
     keyMk = key;
@@ -1869,8 +1957,10 @@ svg.addEventListener("click", ev => {
   }, 260);
 });
 svg.addEventListener("dblclick", () => clearTimeout(areaTap));
-/* The gallery: every entry, with its drawing. */
-$("gal").innerHTML = DATA.peoples.map(p => `<button type="button" data-who="${p.id}">${portrait(p, 'aria-hidden="true"')}<b>${esc(p.name)}</b><small>${esc(p.dates)}</small></button>`).join("");
+/* The gallery: every entry, with its drawing. The pictures are fetched as they come near the screen. */
+$("gal").innerHTML = DATA.peoples.map(p => `<button type="button" data-who="${p.id}">${portrait(p, 'aria-hidden="true"', "", undefined, true)}<b>${esc(p.name)}</b><small>${esc(p.dates)}</small></button>`).join("");
+const nearScreen = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { wake(e.target.querySelectorAll("image[data-src]")); nearScreen.unobserve(e.target); } }), { rootMargin: "600px 0px" });
+$("gal").querySelectorAll("button").forEach(b => nearScreen.observe(b));
 $("gal").addEventListener("click", ev => {
   const b = ev.target.closest("button"); if (!b) return;
   const p = WHO[b.dataset.who], mine = DATA.regions.filter(r => r.who === p.id);
@@ -1978,7 +2068,7 @@ const askFit = () => { fitting ||= requestAnimationFrame(fitCard); };
 addEventListener("scroll", askFit, { passive: true }); addEventListener("resize", askFit);
 new ResizeObserver(askFit).observe(document.body);
 fitCard();
-const roMap = new ResizeObserver(() => { fitMap(); askLabels(); }); roMap.observe(svg);
+const roMap = new ResizeObserver(es => { const r = es.at(-1).contentRect; boxW = r.width; boxH = r.height; if (!mapLive) applyView(); }); roMap.observe(mapbox);
 const roRuler = new ResizeObserver(() => drawRuler()); roRuler.observe(ruler);
 const fromHash = () => { const m = /^#ev-(\d+)$/.exec(location.hash); const i = m ? EV.findIndex(v => v.id === +m[1]) : -1; goTo(i < 0 ? 0 : i, true); };
 addEventListener("hashchange", fromHash);
