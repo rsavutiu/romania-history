@@ -7,7 +7,7 @@ The project mixes its own work with material from others. Each part keeps the li
 - **Program code** (`scripts/`, and the HTML, CSS and JavaScript in `src/`): MIT licence, below.
 - **Text and data written for the project** (`data/history.db`, `data/history.sql`), **the drawings** (`src/figures.mjs`, `data/figures/`) and **the pixel art generated for it with PixelLab** (`data/icons/`, `data/march/`, `data/dacians/`, `data/legions/`, `data/standard.png`): [Creative Commons Attribution-ShareAlike 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Credit “Romania, before Romania”. Many event texts are written from English Wikipedia articles, which are under the same licence. PixelLab's terms leave the ownership of generated images with the user and allow their use and distribution for any purpose.
 - **The shaded areas** (the `regions` table, written by `scripts/territories.mjs`; `dist/areas.geojson` and the download link in the page): [Open Database License 1.0](https://opendatacommons.org/licenses/odbl/1-0/). They are partly derived from the Ancient World Mapping Center's border lines (ODbL), so they must stay open: the built page offers them as GeoJSON.
-- **The preview picture** (`data/preview.jpg`): a screenshot of the page, under CC BY-SA 4.0 like the page.
+- **The preview picture** (`data/preview.jpg`): a screenshot of the page in AD 107, under CC BY-SA 4.0 like the page. It shows a photograph of the Arutela fort site by Leontin l ([CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Castrul_roman_Arutela_2021_02.jpg)), relief made from the Terrain Tiles open dataset, Natural Earth rivers, Itiner-e roads and the project's own pixel art.
 
 ## From others
 
