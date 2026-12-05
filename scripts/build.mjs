@@ -154,6 +154,41 @@ const json = JSON.stringify(data).replace(/</g, "\\u003c");
 fs.mkdirSync(path.join(root, "dist"), { recursive: true });
 const out = path.join(root, "dist", "index.html");
 const script = f => fs.readFileSync(path.join(root, "src", f), "utf8");
-fs.writeFileSync(out, tpl.replace("/*SOUND*/", () => script("sound.js")).replace("/*SHOW*/", () => script("show.js")).replace("/*DATA*/", () => "const DATA=" + json + ";"));
+const b64 = (...f) => fs.readFileSync(path.join(root, ...f)).toString("base64");
+
+/* The fonts, built in (SIL Open Font License, data/fonts): variable Cinzel and Source Sans 3, Latin and the Latin
+   extension that carries ș, ț and ă. */
+const LATIN = "U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD";
+const LATIN_EXT = "U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF";
+const fonts = [["Cinzel", "400 900"], ["Source Sans 3", "200 900"]].flatMap(([family, weight]) => [["latin-ext", LATIN_EXT], ["latin", LATIN]].map(([set, range]) =>
+  `@font-face{font-family:"${family}";font-style:normal;font-weight:${weight};font-display:swap;src:url(data:font/woff2;base64,${b64("data", "fonts", `${family.toLowerCase().replace(/ /g, "-")}-${set}-wght-normal.woff2`)}) format("woff2");unicode-range:${range}}`)).join("\n");
+
+/* The shaded areas as GeoJSON, for the download link in the footer (ODbL, like the AWMC lines they partly come from),
+   with a copy beside the page for hosting. */
+const r5 = v => Math.round(v * 1e5) / 1e5;
+const ll = pts => pts.map(p => [r5(p[0]), r5(p[1])]);
+const areas = JSON.stringify({ type: "FeatureCollection", name: "Romania, before Romania: shaded areas",
+  license: "Open Database License 1.0, https://opendatacommons.org/licenses/odbl/1-0/",
+  attribution: "Romania, before Romania. Partly derived from the Ancient World Mapping Center's border lines after the Barrington Atlas (ODbL) and from Natural Earth rivers and coastlines (public domain). Approximate reconstructions: see each area's basis.",
+  features: regions.map(r => {
+    const ring = ll(JSON.parse(r.ring_json));
+    if (ring[0][0] !== ring.at(-1)[0] || ring[0][1] !== ring.at(-1)[1]) ring.push(ring[0]);
+    return { type: "Feature", id: r.id, properties: { name: r.name, kind: r.kind, from: r.start_year, to: r.end_year, people: r.people_id, basis: r.basis,
+      ...(r.assumed_json ? { assumed_edges: JSON.parse(r.assumed_json).map(ll) } : {}) }, geometry: { type: "Polygon", coordinates: [ring] } };
+  }) });
+fs.writeFileSync(path.join(root, "dist", "areas.geojson"), areas);
+
+/* Link previews: the picture sits beside the page; set "homepage" in package.json to the published address to give
+   it the absolute address that previews need. */
+const home = JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8")).homepage || "";
+const site = home && home.replace(/\/?$/, "/");
+fs.copyFileSync(path.join(root, "data", "preview.jpg"), path.join(root, "dist", "preview.jpg"));
+const share = [site && `<meta property="og:url" content="${site}">`, `<meta property="og:image" content="${site}preview.jpg">`,
+  `<meta property="og:image:width" content="1200">`, `<meta property="og:image:height" content="630">`,
+  `<meta property="og:image:alt" content="The map in AD 107: the new Roman province of Dacia with its forts and legions, and the Dacians outside it">`].filter(Boolean).join("\n");
+
+fs.writeFileSync(out, tpl.replace("/*FONTS*/", () => fonts).replace("/*ICON*/", () => "data:image/png;base64," + b64("data", "icons", "flag-dacia.png"))
+  .replace("<!--SHARE-->", () => share).replace("/*OUTLINES*/", () => "data:application/geo+json;base64," + Buffer.from(areas).toString("base64"))
+  .replace("/*SOUND*/", () => script("sound.js")).replace("/*SHOW*/", () => script("show.js")).replace("/*DATA*/", () => "const DATA=" + json + ";"));
 dump(db);
 console.log(`built ${path.relative(root, out)} (${(fs.statSync(out).size / 1024).toFixed(0)} KB, ${events.length} events); backup data/history.sql refreshed`);

@@ -75,5 +75,6 @@ npm run restore   # data/history.sql -> data/history.db (old db kept as .bak)
 
 - Always commit `data/history.db` and `data/history.sql` together after content changes (the build keeps them in sync).
 - Facts must be checkable; when dates or interpretations are disputed, say so in the body text.
-- The page must stay one self-contained file: no external requests except Google Fonts.
+- The page must stay one self-contained file that loads nothing from other sites. The fonts are built in from `data/fonts/` (Cinzel and Source Sans 3, SIL OFL, `/*FONTS*/`), the favicon is `data/icons/flag-dacia.png` (`/*ICON*/`), and the footer's download link carries the shaded areas as GeoJSON (`/*OUTLINES*/`, ODbL). Beside the page the build writes `dist/areas.geojson` and `dist/preview.jpg` (from `data/preview.jpg`, the link-preview picture, `<!--SHARE-->`); set `homepage` in `package.json` to the published address so previews get an absolute address.
+- Licences are in `LICENSE.md` and the last paragraph of the footer (code MIT; text, drawings and pixel art CC BY-SA 4.0; shaded areas ODbL). Keep both in step when a new kind of source is added.
 - The published copy lives at https://claude.ai/artifact/3KhRehAvh6s64k2aYV96uC (republish `dist/index.html` there after changes).
