@@ -17,18 +17,27 @@ function reveal(i) {
   a.onfinish = () => { line.removeAttribute("mask"); a.cancel(); };
 }
 /* Who marches, front to back. Sprites are strips of walking frames, data/march/<name>-east.png and -west.png. */
-const COLUMN = { rome: ["eagle", "centurion", "legionary", "legionary", "auxiliary", "archer", "ala"], dacia: ["draco", "tarabostes", "chieftain", "falxman", "spearman", "noble", "dacian", "axeman", "dacian-rider"] };
-/* The newer figures fill more of their frame than the first ones, so they are drawn smaller: everyone walks at about the same height, and a rider stands as tall as a horse. */
-const scale = name => DATA.march[name].size === 64 ? 40 / 64 : 34 / 69;
+const COLUMN = {
+  rome: ["eagle", "signifer", "centurion", "cornicen", "legionary", "legionary-mail", "legionary", "legionary-mail", "auxiliary", "archer", "slinger", "club-ally", "ala"],
+  dacia: ["draco", "tarabostes", "chieftain", "falxman", "dacian-shield", "spearman", "dacian-archer", "noble", "dacian-javelin", "dacian", "axeman", "falxman", "dacian-archer", "dacian-rider"] };
+/* A route whose own label names allies brings them along at the back. */
+const ALLIES = [[/Roxolani/, ["roxolanus", "roxolanus"]]];
+const columnOf = r => [...COLUMN[r.side], ...ALLIES.filter(([re]) => re.test(r.label || "")).flatMap(([, who]) => who)];
+/* The newer figures fill more of their frame than the first ones, so they are drawn smaller: everyone walks at about the same height, and a rider stands as tall as a horse.
+   Frames of 66 px are cut tight round a figure about 60 px tall. */
+const SCALE = { 64: 40 / 64, 66: 34 / 60 };
+const scale = name => SCALE[DATA.march[name].size] ?? 34 / 69;
 const spriteW = name => DATA.march[name].w * scale(name);
 function sprite(name) {
   const m = DATA.march[name], k = scale(name), w = m.w * k, h = m.size * k;
   return `<svg class="spr" x="${(-w / 2).toFixed(1)}" y="${(6 - h).toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" style="width:${w.toFixed(1)}px;height:${h.toFixed(1)}px" viewBox="0 0 ${m.w} ${m.size}"><image href="${m.east}" width="${m.w * m.frames}" height="${m.size}" style="--f:${m.frames};--s:${m.w}px"/></svg>`;
 }
+/* Close in, walkers are drawn bigger (see .wk in the template), so the gaps between them grow with them. */
+const grown = k => k * Math.max(1, zoomSize());
 const walking = new Map();
 function walker(i) {
   const r = DATA.routes[i], line = svg.querySelector("#rtm" + i);
-  const names = COLUMN[r.side].filter(n => DATA.march[n]);
+  const names = columnOf(r).filter(n => DATA.march[n]);
   const men = (names.length ? names : [null]).map(name => {
     const g = document.createElementNS(NS, "g");
     g.setAttribute("class", "walker");
@@ -48,10 +57,10 @@ function unwalk(i) { walking.get(i)?.men.forEach(m => m.g.remove()); walking.del
 function elapsed(o, now) { const dt = Math.min(.1, Math.max(0, (now - o.last) / 1000)); o.last = now; return dt; }
 /* Each man keeps his distance on screen from the one ahead, and faces the way the road goes where he is. */
 function stride(now) {
-  const k = parseFloat(svg.style.getPropertyValue("--k")) || 1, speed = 24 * Math.sqrt(k);
+  const k0 = parseFloat(svg.style.getPropertyValue("--k")) || 1, speed = 24 * Math.sqrt(k0), k = grown(k0);
   walking.forEach(w => {
-    /* One man when the map is far out, the whole column close in. */
-    const shown = Math.min(w.men.length, view.w > 700 ? 1 : view.w > 220 ? 3 : 8);
+    /* A couple of men when the map is far out, more as it comes closer, the whole column close in. */
+    const shown = Math.min(w.men.length, view.w > 700 ? 2 : view.w > 400 ? 5 : view.w > 220 ? 9 : w.men.length);
     const period = w.len + (w.off[shown - 1] + 30) * k;
     w.round = (w.round + elapsed(w, now) * speed / period) % 1;
     const lead = w.round * period;
@@ -97,13 +106,30 @@ function wayAt(m, len, year) {
   const u = Math.max(0, (t - m.years[k]) / (m.years[k + 1] - m.years[k]));
   return len[k] + u * (len[k + 1] - len[k]);
 }
+/* Who travels with a people on the move, front to back, where there is more than the move's own riders to show. Decoration:
+   the figures follow what the sources say these peoples fought with, but no source describes any one column. */
+const CREW = {
+  goths: ["goth-noble", "goth", "goth-archer", "goth", "goth-archer", "goth"],
+  vandals: ["vandal", "vandal-foot", "vandal-foot", "vandal", "vandal-foot"],
+  gepids: ["gepid", "gepid-foot", "gepid-foot", "gepid"],
+  lombards: ["lombard", "lombard-foot", "lombard-foot", "lombard"],
+  slavs: ["sclavene", "sclavene-javelin", "sclavene-archer", "sclavene", "sclavene-javelin", "sclavene-archer"],
+  carpi: ["carpian", "carpian-archer", "carpian", "carpian-archer"],
+  bastarnae: ["bastarnian-sword", "bastarnian", "bastarnian", "bastarnian-sword"],
+  celts: ["celt-chief", "celt", "celt", "celt-chief", "celt"],
+  scordisci: ["scordiscan", "celt-chief", "celt", "celt"],
+  scythians: ["scythian", "scythian-archer", "scythian", "scythian-archer"],
+  thracians: ["bronze-warrior", "bronze-warrior", "bronze-warrior"],
+  huns: ["hun-noble", "hun-archer", "hun-sword", "hun", "hun-archer", "hun"] };
+/* Everyone else: the move's own riders, with the first of them once more at the back. */
+const crewOf = m => (CREW[m.who] || []).filter(n => DATA.march[n]).length ? CREW[m.who] : [...m.riders, ...m.riders.slice(0, 1)];
 function mover(i) {
   const m = DATA.moves[i], len = along(m.pts), d = "M" + m.pts.map(p => p.join(",")).join("L");
   const g = document.createElementNS(NS, "g");
   g.setAttribute("class", "move " + m.certainty); g.dataset.mv = i;
   g.innerHTML = `<path class="ahead" d="${d}" marker-end="url(#ahead-move)"/><path class="trail" d="${d}"/><path class="flow" d="${d}"/><path class="grab" d="${d}"/>`;
   moveG.appendChild(g);
-  const names = m.riders.filter(n => DATA.march[n]);
+  const names = crewOf(m).filter(n => DATA.march[n]);
   const men = (names.length ? names : [null]).map(name => {
     const el = document.createElementNS(NS, "g");
     el.setAttribute("class", "walker mover"); el.dataset.mv = i;
@@ -132,7 +158,7 @@ function migrate(now) {
   if (!moving.size) { marchingOn = false; return; }
   requestAnimationFrame(migrate);
   const dt = Math.min(.1, Math.max(0, (now - lastTick) / 1000)); lastTick = now;
-  const k = parseFloat(svg.style.getPropertyValue("--k")) || 1;
+  const k0 = parseFloat(svg.style.getPropertyValue("--k")) || 1, k = grown(k0);
   moving.forEach(v => {
     const target = wayAt(v.m, v.len, Math.floor(Y));
     v.head = reduce ? target : v.head + (target - v.head) * Math.min(1, dt * 2.2);
@@ -143,11 +169,11 @@ function migrate(now) {
     const whole = v.g.querySelector(".ahead");
     const at = s => whole.getPointAtLength(Math.max(0, Math.min(total, s)));
     /* The column sets out again from far enough back to be seen travelling, pauses where it has got to, and starts over. */
-    const speed = 22 * Math.sqrt(k), run = Math.min(h, speed * 7), rest = 2.2, trip = run / speed + rest;
+    const speed = 22 * Math.sqrt(k0), run = Math.min(h, speed * 7), rest = 2.2, trip = run / speed + rest;
     v.round = (v.round + dt / trip) % 1;
     const t = reduce ? trip : v.round * trip, lead = h - run + Math.min(run, t * speed);
     let back = 0;
-    const shown = view.w > 700 ? Math.min(2, v.men.length) : v.men.length;
+    const shown = view.w > 700 ? Math.min(3, v.men.length) : v.men.length;
     v.men.forEach((x, n) => {
       if (n) back += Math.max(24, (spriteW(v.men[n - 1].name || v.men[0].name || "x") || 30) * .7);
       x.el.style.display = n < shown ? "" : "none";
@@ -176,8 +202,14 @@ function partOf(v, h) {
 /* ---- Horsemen ride to and fro over the lands of the horse peoples, Roman Dacia and the Dacian realms (decoration, like the marchers). ---- */
 const RIDE = { sarmatia: ["sarmatian", "roxolanus"], iazyges: ["iazyx"], "iazyges-118": ["iazyx", "sarmatian"], "iazyges-late": ["iazyx", "sarmatian"], roxolani: ["roxolanus"],
   huns: ["hun-noble", "hun-archer", "hun-sword"], "huns-late": ["hun-archer", "hun-sword"] };
-const RIDE_WHO = { "rome-dacia": ["ala"], dacians: ["dacian-rider"], cimmerians: ["cimmerian"], scythians: ["scythian"], scordisci: ["scordiscan"], vandals: ["vandal"],
-  taifali: ["taifal"], gepids: ["gepid"], lombards: ["lombard"], avars: ["avar"], bulgars: ["kutrigur"] };
+const RIDE_WHO = { "rome-dacia": ["ala", "legionary"], dacians: ["dacian-rider", "dacian-shield"], cimmerians: ["cimmerian"], scythians: ["scythian", "scythian-archer"],
+  scordisci: ["scordiscan", "celt-chief"], celts: ["celt-chief"], bastarnae: ["bastarnian-sword"], carpi: ["carpian", "carpian-archer"], goths: ["goth-noble", "goth-archer"],
+  vandals: ["vandal", "vandal-foot"], taifali: ["taifal"], gepids: ["gepid", "gepid-foot"], lombards: ["lombard", "lombard-foot"], slavs: ["sclavene", "sclavene-javelin"],
+  avars: ["avar"], bulgars: ["kutrigur"] };
+/* Roman provinces get one soldier each, of a type that turns over from one province to the next. Only provinces: the land
+   left after the withdrawal from Dacia shares the late empire's colours but has no garrison. */
+const PATROL = { "rome-moesia": ["legionary-mail", "auxiliary", "legionary"], "rome-balkans": ["legionary", "auxiliary"], "rome-late": ["late-legionary", "late-archer", "late-draco"] };
+const patrolOf = r => r?.kind === "roman" && PATROL[r.who] ? [PATROL[r.who][DATA.regions.indexOf(r) % PATROL[r.who].length]] : [];
 const riders = new Map();
 let riding = false;
 function ridersCheck(regs) {
@@ -185,7 +217,7 @@ function ridersCheck(regs) {
   if (reduce) return;
   regs.forEach(id => {
     if (riders.has(id)) return;
-    const r = DATA.regions.find(x => x.id === id), names = (RIDE[id] || RIDE_WHO[r?.who] || []).filter(n => DATA.march[n]);
+    const r = DATA.regions.find(x => x.id === id), names = (RIDE[id] || RIDE_WHO[r?.who] || patrolOf(r)).filter(n => DATA.march[n]);
     if (!names.length) return;
     const men = names.map((name, n) => {
       const g = document.createElementNS(NS, "g");
@@ -203,7 +235,7 @@ function ride(now) {
   if (!riders.size) { riding = false; return; }
   requestAnimationFrame(ride);
   if (flying) return;
-  const k = parseFloat(svg.style.getPropertyValue("--k")) || 1, speed = 9 * Math.sqrt(k);
+  const k0 = parseFloat(svg.style.getPropertyValue("--k")) || 1, speed = 9 * Math.sqrt(k0), k = grown(k0);
   riders.forEach(v => {
     v.round = (v.round + elapsed(v, now) * speed / (4 * v.half)) % 1;
     v.men.forEach((m, n) => {

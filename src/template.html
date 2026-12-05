@@ -267,7 +267,8 @@ body.quizzing .now,body.quizzing .borders{visibility:hidden}
 /* A Roman standard beside the name of each Roman province. */
 .std{display:none;pointer-events:none}.std.on{display:inline}.std image{image-rendering:pixelated;transform:scale(min(var(--z,1),1.1))}
 .quiz .std{display:none}
-.walker{pointer-events:none}.wk{transform:scale(var(--k))}
+/* Walkers keep their size on screen from far off and grow as the reader comes close in (up to 1.8 times, --z). */
+.walker{pointer-events:none}.wk{transform:scale(calc(var(--k) * max(1, var(--z,1))))}
 /* Ships along the coast: they rock a little as they sail. */
 .ship{pointer-events:none}
 .ship .hull{fill:#5a3a1e;stroke:#2a1808;stroke-width:.6}.ship .sail{fill:#f1e7cf;stroke:#6b5a3a;stroke-width:.5}.ship .mast{stroke:#2a1808;stroke-width:.8}
