@@ -284,7 +284,7 @@ body.fullmap #lanes{display:none}
 .std{display:none;pointer-events:none}.std.on{display:inline}.std image{image-rendering:pixelated;transform:scale(min(var(--z,1),1.1))}
 .quiz .std{display:none}
 /* Walkers keep their size on screen from far off and grow as the reader comes close in (up to 1.8 times, --z). */
-.walker{pointer-events:none}.wk{transform:scale(calc(var(--k) * max(1, var(--z,1))))}
+.walker{pointer-events:none}.mapbox svg.walkmap{pointer-events:none;cursor:auto}.mapbox:has(#map.quiz) #walk{display:none}.wk{transform:scale(calc(var(--k) * max(1, var(--z,1))))}
 /* Ships along the coast: they rock a little as they sail. */
 .ship{pointer-events:none}
 .ship .hull{fill:#5a3a1e;stroke:#2a1808;stroke-width:.6}.ship .sail{fill:#f1e7cf;stroke:#6b5a3a;stroke-width:.5}.ship .mast{stroke:#2a1808;stroke-width:.8}
@@ -324,7 +324,7 @@ body.fullmap #lanes{display:none}
 .mapbox svg.quiz~.movebar{display:none}
 .movebar button{pointer-events:auto;border:1px solid #ffd0e5;background:#a50f55e6;color:#fff;border-radius:999px;padding:3px 10px;font:inherit;cursor:pointer}
 .movebar button::after{content:" ➜"}
-.spr{overflow:hidden}.spr image{image-rendering:pixelated;animation:step calc(var(--f)*.13s) steps(var(--f)) infinite}
+.spr{overflow:hidden}.spr image{image-rendering:pixelated;animation:step calc(var(--f)*.125s) steps(var(--f)) infinite}
 @keyframes step{to{transform:translateX(calc(var(--f)*-1*var(--s,64px)))}}
 .mapbox svg .spr{position:static}
 .pip{fill:#b3261e;stroke:#fff;stroke-width:2}.pip.dacia{fill:#8a6100}
@@ -341,7 +341,7 @@ body.fullmap #lanes{display:none}
 .qguess{fill:#fff;stroke:#8c1d10;stroke-width:3}.qtrue{fill:var(--gold);stroke:#0e3039;stroke-width:2.5}
 .qtxt{font:700 12.5px "Source Sans 3",sans-serif;fill:#0e3039;paint-order:stroke;stroke:#fff;stroke-width:3.5;text-anchor:middle}
 .mk .mkart,.mk .mkart image{image-rendering:pixelated;pointer-events:none}
-.mkart .strip{animation:strip .96s steps(8) infinite}.mkart .sway{animation:sway64 1.6s ease-in-out infinite alternate;transform-origin:32px 62px}
+.mkart .strip{animation:strip 1s steps(8) infinite}.mkart .sway{animation:sway64 1.6s ease-in-out infinite alternate;transform-origin:32px 62px}
 /* The event's writing on the map. */
 #cap{cursor:pointer}#cap line{stroke:var(--gold);stroke-width:2.5}
 #cap .pin{fill:var(--gold);stroke:#0e3039;stroke-width:2}
@@ -383,7 +383,10 @@ body.fullmap #lanes{display:none}
 #deeds{pointer-events:none}#deeds image{image-rendering:pixelated}.quiz #deeds{display:none}
 .bt image,.raid image{image-rendering:pixelated}
 @media(prefers-reduced-motion:no-preference){
-#deeds .strip,.raid .strip{animation:strip .8s steps(8) infinite}
+#deeds .strip,.raid .strip{animation:strip 1s steps(8) infinite}
+/* On touch screens (mostly phones) the smooth loops on the map stand still, since each of their frames redraws the whole
+   map; the pixel-art steps (walkers, flags, flames) go on, all on one beat (alignBeat in show.js). */
+.calm .mapbox :is(.tail,.rock,.sealane,.flow,.trail,.token,.sway,.halo){animation:none!important}
 #deeds .sway{animation:sway64 1.6s ease-in-out infinite alternate;transform-origin:32px 62px}
 .deed{animation:plant .7s cubic-bezier(.3,1.5,.5,1)}}
 @keyframes strip{to{transform:translateX(-512px)}}
@@ -578,7 +581,7 @@ header .wrap,main.band>.wrap{max-width:1760px}
         <label><input type="checkbox" id="sfx" checked> Sound effects</label>
       </div></details>
       <div class="mapwrap">
-      <div class="mapbox"><svg id="map" viewBox="0 0 1000 700" preserveAspectRatio="xMidYMid meet" role="img" tabindex="0" aria-label="Map of the Carpathian and lower Danube lands with ancient territories and events for the selected year. Arrow keys move it, plus and minus zoom, 0 returns to the event."></svg>
+      <div class="mapbox"><svg id="map" viewBox="0 0 1000 700" preserveAspectRatio="xMidYMid meet" role="img" tabindex="0" aria-label="Map of the Carpathian and lower Danube lands with ancient territories and events for the selected year. Arrow keys move it, plus and minus zoom, 0 returns to the event."></svg><svg id="walkmap" class="walkmap" viewBox="0 0 1000 700" preserveAspectRatio="xMidYMid meet" aria-hidden="true"></svg>
         <div class="tip" id="tip" role="status" hidden></div>
         <div class="zbtns"><button id="zin" aria-label="Zoom in" title="Zoom in">+</button><button id="zout" aria-label="Zoom out" title="Zoom out">−</button><button id="zhome" aria-label="Back to the event" title="Back to the event">⌖</button><button type="button" id="zfull" aria-pressed="false" aria-label="Full screen" title="Full screen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button type="button" id="snd" aria-pressed="false" aria-label="Turn sound on: music and effects" title="Turn sound on: music and effects"></button></div>
         <button type="button" class="storybtn" id="storybtn">▶ Story</button>
@@ -696,12 +699,18 @@ header .wrap,main.band>.wrap{max-width:1760px}
   <p>Licences: the text, drawings and pixel art made for this page may be reused under <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>, crediting “Romania, before Romania”; the program code in the page is under the <a href="https://opensource.org/license/mit" target="_blank" rel="noopener">MIT licence</a>. The shaded areas are under the <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">Open Database License</a>, like the Ancient World Mapping Center lines they partly come from: <a id="outlines" href="/*OUTLINES*/" download="romania-before-romania-areas.geojson">download them as GeoJSON</a> (longitude and latitude, with each area’s years and how it was drawn). Pictures, sounds and the other data keep the licences given with them above. Type: Cinzel by Natanael Gama and Source Sans 3 by Paul D. Hunt for Adobe, under the <a href="https://openfontlicense.org/" target="_blank" rel="noopener">SIL Open Font License 1.1</a>, built into the page, which loads nothing from other sites.</p>
 </div></footer>
 
+<!-- The map's data, read once with JSON.parse: much faster than the browser parsing it as code. -->
+<script type="application/json" id="data">/*DATAJSON*/</script>
 <script>
 {
-/*DATA*/
+const DATA = JSON.parse(document.getElementById("data").textContent);
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const svg = $("map"), rs = $("rs"), ruler = $("ruler");
+/* Work that can wait for the first view of the map: done when the browser is idle, or within 1.5 s at the latest. */
+const later = window.requestIdleCallback ? fn => requestIdleCallback(fn, { timeout: 1500 }) : fn => setTimeout(fn, 300);
+/* The figures that walk, ride and sail are drawn on a second, see-through map laid over the first (#walkmap) and kept
+   to the same view: their steps then redraw only that small layer instead of the whole map. */
+const svg = $("map"), walkSvg = $("walkmap"), maps = [svg, walkSvg], rs = $("rs"), ruler = $("ruler");
 const EV = DATA.events, ERAS = DATA.eras;
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -772,7 +781,7 @@ const portrait = (p, attrs, cls = "", box = "-8 -12 128 192", lazy = false) => p
   : `<svg class="${cls}" viewBox="-4 -2 108 156" ${attrs}>${figSym(p.id)}</svg>`;
 /* The small card on the map. The pictures of people are cropped to trim their empty margins; square ones are shown whole. The pixel art is scaled smoothly because it is shown below its own size. */
 /* A raided place burns. */
-const sprite64Raid = n => `<svg x="-17" y="-26" width="34" height="34" viewBox="0 0 64 64"><image class="strip" href="${DATA.icons["fire-anim"]}" width="512" height="64" style="animation-delay:-${n * .31}s"/></svg>`;
+const sprite64Raid = n => `<svg x="-17" y="-26" width="34" height="34" viewBox="0 0 64 64"><image class="strip" href="${DATA.icons["fire-anim"]}" width="512" height="64" style="animation-delay:-${(n * 3 % 8) * .125}s"/></svg>`;
 /* The map's figures are many and mostly hidden: each picture is fetched only when its figure is first shown (wake). */
 const mapFig = id => WHO[id].art
   ? `<svg x="-15" y="-59" width="30" height="45" viewBox="${WHO[id].artSquare ? "0 0 112 168" : "11 6 100 150"}"><image data-src="${WHO[id].art}" width="112" height="168"/></svg>`
@@ -842,8 +851,8 @@ const zoomSize = () => Math.min(1.8, Math.max(view.w > 900 ? .55 : .75, Math.sqr
 let shownK = 0, shownZ = "";
 const fitMap = (exact = true) => {
   const k = baseK() * view.w / 1000, z = zoomSize().toFixed(2);
-  if (exact ? k.toFixed(3) !== shownK.toFixed(3) : Math.abs(k / shownK - 1) > .04) svg.style.setProperty("--k", (shownK = k).toFixed(3));
-  if (z !== shownZ) svg.style.setProperty("--z", shownZ = z);
+  if (exact ? k.toFixed(3) !== shownK.toFixed(3) : Math.abs(k / shownK - 1) > .04) { shownK = k; maps.forEach(m => m.style.setProperty("--k", k.toFixed(3))); }
+  if (z !== shownZ) { shownZ = z; maps.forEach(m => m.style.setProperty("--z", z)); }
 };
 /* Sharp relief: only the pieces in view, and only when the screen shows more detail than the overview picture holds
    (DATA.relief.px pixels across its width). A piece stays once made. */
@@ -868,10 +877,10 @@ const zoomClasses = () => { svg.classList.toggle("near", view.w < 520); svg.clas
 const applyView = (exact = true) => {
   const sr = seenRect();
   drawn = { ux: sr.x, uy: sr.y, s: fitPx() / view.w, left: 0, top: 0, ew: boxW, eh: boxH };
-  if (mapLive || svg.style.width) { mapLive = false; Object.assign(svg.style, { transform: "", left: "", top: "", width: "", height: "", right: "", bottom: "" }); }
+  if (mapLive || svg.style.width) { mapLive = false; maps.forEach(m => Object.assign(m.style, { transform: "", left: "", top: "", width: "", height: "", right: "", bottom: "" })); }
   /* During a camera flight the sharp terrain and the names wait until it lands. */
   if (!flying) sharpRelief();
-  svg.setAttribute("viewBox", `${view.x} ${view.y} ${view.w} ${view.w * .7}`); zoomClasses(); fitMap(exact); if (!flying) askLabels(); hideTip();
+  maps.forEach(m => m.setAttribute("viewBox", `${view.x} ${view.y} ${view.w} ${view.w * .7}`)); zoomClasses(); fitMap(exact); if (!flying) askLabels(); hideTip();
 };
 /* While a finger, the wheel or a slide moves the map, the picture already drawn is only shifted and scaled by the
    graphics card (a CSS transform), which costs next to nothing; the map is drawn again for the new view when the
@@ -884,7 +893,7 @@ function liveView(up = 1.8, down = 1 / 1.8, gap = .5, ask = false) {
   const tx = (drawn.ux - sr.x) * sv - drawn.left, ty = (drawn.uy - sr.y) * sv - drawn.top;
   const L = drawn.left + tx, T = drawn.top + ty, open = Math.max(L / W, (W - L - m * drawn.ew) / W, T / H, (H - T - m * drawn.eh) / H);
   if (m > up || m < down || open > gap) { if (ask) return false; return applyView(); }
-  svg.style.transform = `translate(${tx.toFixed(1)}px,${ty.toFixed(1)}px) scale(${m.toFixed(4)})`;
+  const tf = `translate(${tx.toFixed(1)}px,${ty.toFixed(1)}px) scale(${m.toFixed(4)})`; maps.forEach(el => el.style.transform = tf);
   if (!mapLive) { mapLive = true; hideTip(); }
   return true;
 }
@@ -901,8 +910,7 @@ function drawAhead(views) {
   let [x0, y0, x1, y1] = rects.reduce((a, r) => [Math.min(a[0], r[0]), Math.min(a[1], r[1]), Math.max(a[2], r[2]), Math.max(a[3], r[3])]);
   x0 = Math.max(x0, cur[2] - maxW); x1 = Math.min(x1, x0 + maxW); y0 = Math.max(y0, cur[3] - maxH); y1 = Math.min(y1, y0 + maxH);
   drawn = { ux: x0, uy: y0, s, left: (x0 - cur[0]) * s, top: (y0 - cur[1]) * s, ew: (x1 - x0) * s, eh: (y1 - y0) * s };
-  Object.assign(svg.style, { transform: "", left: drawn.left.toFixed(1) + "px", top: drawn.top.toFixed(1) + "px", width: drawn.ew.toFixed(1) + "px", height: drawn.eh.toFixed(1) + "px", right: "auto", bottom: "auto" });
-  svg.setAttribute("viewBox", `${x0} ${y0} ${x1 - x0} ${y1 - y0}`);
+  maps.forEach(m => { Object.assign(m.style, { transform: "", left: drawn.left.toFixed(1) + "px", top: drawn.top.toFixed(1) + "px", width: drawn.ew.toFixed(1) + "px", height: drawn.eh.toFixed(1) + "px", right: "auto", bottom: "auto" }); m.setAttribute("viewBox", `${x0} ${y0} ${x1 - x0} ${y1 - y0}`); });
   zoomClasses(); fitMap(); hideTip(); mapLive = true;
 }
 const frame = (cx, cy, w) => { w = Math.min(1000, w); return { w, x: Math.min(1000 - w, Math.max(0, cx - w / 2)), y: Math.min(700 - w * .7, Math.max(0, cy - w * .35)) }; };
@@ -1289,8 +1297,8 @@ const link = (url, text) => /^https?:/.test(url || "") ? `<a href="${esc(url)}" 
 const credit = p => p.drawn ? `Picture made for this page with ${link("https://pixellab.ai/", "PixelLab")}` : `${esc(p.author)} · ${link(p.licenseUrl, p.license)} · ${link(p.source, "Wikimedia Commons")}, resized`;
 const figure = p => `<figure><img src="${p.src}" alt="${esc(p.caption)}"><figcaption>${TAGS[p.match] ? `<span class="tag">${TAGS[p.match]}</span>` : ""}${esc(p.caption)}<small>${credit(p)}</small></figcaption></figure>`;
 EV.forEach(v => { const art = v.drawn && WHO[v.drawn]?.art; if (art) v.pics = [{ src: art, caption: v.drawnNote, drawn: true }]; });
-$("credits").innerHTML = [...EV.map(v => [v.title, v.pics.filter(p => !p.drawn)]), ...DATA.places.map(p => [p.n, p.pics || []]), ...[...new Map(DATA.rulers.filter(r => r.coin).map(r => [r.n, [r.n, [r.coin]]])).values()]]
-  .flatMap(([name, pics]) => pics.map(p => `<li>${esc(name)}: ${esc(p.caption)}. ${credit(p)}</li>`)).join("");
+later(() => { $("credits").innerHTML = [...EV.map(v => [v.title, v.pics.filter(p => !p.drawn)]), ...DATA.places.map(p => [p.n, p.pics || []]), ...[...new Map(DATA.rulers.filter(r => r.coin).map(r => [r.n, [r.n, [r.coin]]])).values()]]
+  .flatMap(([name, pics]) => pics.map(p => `<li>${esc(name)}: ${esc(p.caption)}. ${credit(p)}</li>`)).join(""); });
 
 function sourceName(u) {
   try {
@@ -1301,9 +1309,14 @@ function sourceName(u) {
 }
 
 /* Chronicle list, grouped by era. */
+let evBtns = [];
+const markChron = () => evBtns.forEach(b => { const i = +b.dataset.i; b.classList.toggle("act", i === cur); b.classList.toggle("fut", i > cur); });
+later(() => {
 $("chron").innerHTML = ERAS.map(e => `<div class="eh">${esc(e.label)} <span>${esc(e.span)}</span></div><p class="eintro">${esc(e.intro)}</p><div class="evs">` +
   EV.map((v, i) => v.era === e.id ? `<button class="ev${v.wider ? " wider" : ""}" data-i="${i}">${v.pics[0] ? `<img src="${v.pics[0].src}" alt="" loading="lazy">` : "<i></i>"}<span class="d">${esc(v.date)}</span><span><b>${esc(v.title)}</b><small>${esc(v.place)}</small></span></button>` : "").join("") + "</div>").join("");
-const evBtns = [...document.querySelectorAll(".ev")];
+  evBtns = [...document.querySelectorAll(".ev")];
+  markChron();
+});
 
 /* State */
 let Y = EV[0].y, cur = 0, keyMk = "", keyCur = -1, playing = null, anim = null;
@@ -1730,7 +1743,7 @@ function openRuler(i) {
 }
 const toRuler = ev => { const b = ev.target.closest("[data-ruler]"); if (b) openRuler(+b.dataset.ruler); };
 $("rnow").addEventListener("click", toRuler); $("lanes").addEventListener("click", toRuler); $("allrulers").addEventListener("click", toRuler);
-$("allrulers").innerHTML = RULERS.map((r, i) => `<button type="button" class="${r.role}" data-ruler="${i}"><b>${esc(r.n)}${r.unsure ? " (?)" : ""}</b><small>${esc(r.date + (r.half ? " · " + r.half : "") + (r.role === "claimant" ? " · claimant" : ""))}</small></button>`).join("");
+later(() => { $("allrulers").innerHTML = RULERS.map((r, i) => `<button type="button" class="${r.role}" data-ruler="${i}"><b>${esc(r.n)}${r.unsure ? " (?)" : ""}</b><small>${esc(r.date + (r.half ? " · " + r.half : "") + (r.role === "claimant" ? " · claimant" : ""))}</small></button>`).join(""); });
 
 /* Render the map + panels for the current Y / cur. */
 let lastEra = null;
@@ -1818,7 +1831,7 @@ function render() {
     $("card").scrollTop = 0; $("card").classList.toggle("wider", !!e.wider);
     $("pics").innerHTML = e.pics.map(figure).join("");
     $("count").textContent = `Event ${cur + 1} of ${EV.length}`;
-    evBtns.forEach(b => { const i = +b.dataset.i; b.classList.toggle("act", i === cur); b.classList.toggle("fut", i > cur); });
+    markChron();
     $("prev").disabled = cur === 0; $("next").disabled = cur === EV.length - 1;
   } else markDots(true);
 }
@@ -1966,8 +1979,7 @@ svg.addEventListener("click", ev => {
 const ROMAN = new Set(["capital", "fort", "fortress", "city"]);
 /* The two lists under the map leave out the early settlements and towns: those are read from the map. */
 const siteList = roman => DATA.places.map((p, i) => [p, i]).filter(([p]) => p.info && p.kind !== "neolithic" && p.kind !== "ancient" && ROMAN.has(p.kind) === roman).sort((a, b) => b[0].major - a[0].major || a[0].n.localeCompare(b[0].n)).map(([p, i]) => `<button type="button" data-site="${i}">${p.pics[0] ? `<img src="${p.pics[0].src}" alt="" loading="lazy">` : ""}<b>${esc(p.n)}</b><small>${esc(KIND[p.kind])}</small></button>`).join("");
-$("sites").innerHTML = siteList(false);
-$("rsites").innerHTML = siteList(true);
+later(() => { $("sites").innerHTML = siteList(false); $("rsites").innerHTML = siteList(true); });
 const toSite = ev => {
   const b = ev.target.closest("button"); if (!b) return;
   const p = DATA.places[b.dataset.site];
@@ -2004,9 +2016,13 @@ svg.addEventListener("click", ev => {
 });
 svg.addEventListener("dblclick", () => clearTimeout(areaTap));
 /* The gallery: every entry, with its drawing. The pictures are fetched as they come near the screen. */
-$("gal").innerHTML = DATA.peoples.map(p => `<button type="button" data-who="${p.id}">${portrait(p, 'aria-hidden="true"', "", undefined, true)}<b>${esc(p.name)}</b><small>${esc(p.dates)}</small></button>`).join("");
 const nearScreen = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { wake(e.target.querySelectorAll("image[data-src]")); nearScreen.unobserve(e.target); } }), { rootMargin: "600px 0px" });
-$("gal").querySelectorAll("button").forEach(b => nearScreen.observe(b));
+later(() => {
+  $("gal").innerHTML = DATA.peoples.map(p => `<button type="button" data-who="${p.id}">${portrait(p, 'aria-hidden="true"', "", undefined, true)}<b>${esc(p.name)}</b><small>${esc(p.dates)}</small></button>`).join("");
+  /* Each row's pictures load as it comes near; the rows are watched only once the gallery itself is near. */
+  const nearGallery = new IntersectionObserver(es => { if (!es.some(e => e.isIntersecting)) return; nearGallery.disconnect(); $("gal").querySelectorAll("button").forEach(b => nearScreen.observe(b)); }, { rootMargin: "1200px 0px" });
+  nearGallery.observe($("gal"));
+});
 $("gal").addEventListener("click", ev => {
   const b = ev.target.closest("button"); if (!b) return;
   const p = WHO[b.dataset.who], mine = DATA.regions.filter(r => r.who === p.id);

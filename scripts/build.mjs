@@ -209,7 +209,7 @@ const share = [site && `<meta property="og:url" content="${site}">`, `<meta prop
 
 fs.writeFileSync(out, tpl.replace("/*FONTS*/", () => fonts).replace("/*ICON*/", () => asset(path.join("icons", "flag-dacia.png")))
   .replace("<!--SHARE-->", () => share).replace("/*OUTLINES*/", () => SINGLE ? "data:application/geo+json;base64," + Buffer.from(areas).toString("base64") : "areas.geojson")
-  .replace("/*SOUND*/", () => script("sound.js")).replace("/*SHOW*/", () => script("show.js")).replace("/*DATA*/", () => "const DATA=" + json + ";"));
+  .replace("/*SOUND*/", () => script("sound.js")).replace("/*SHOW*/", () => script("show.js")).replace("/*DATAJSON*/", () => json));
 dump(db);
 const sizeOf = d => fs.existsSync(d) ? fs.readdirSync(d, { withFileTypes: true }).reduce((a, e) => a + (e.isDirectory() ? sizeOf(path.join(d, e.name)) : fs.statSync(path.join(d, e.name)).size), 0) : 0;
 console.log(`built ${path.relative(root, out)} (${(fs.statSync(out).size / 1024).toFixed(0)} KB${SINGLE ? ", one self-contained file" : `, plus ${(sizeOf(path.join(DIST, "files")) / 1048576).toFixed(1)} MB of pictures, sounds and terrain in dist/files`}, ${events.length} events); backup data/history.sql refreshed`);

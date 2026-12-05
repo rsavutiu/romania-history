@@ -1,14 +1,27 @@
 /* The moving and playable parts: effects on the map, chapter cards, the story mode and its "find it on the map" questions.
    Inlined into the page by the build, after sound.js, inside the same block as the rest of the page's script. */
 const NS = "http://www.w3.org/2000/svg";
-const layer = id => { const g = document.createElementNS(NS, "g"); g.id = id; svg.appendChild(g); return g; };
-const walkG = layer("walk"), fxG = layer("fx"), quizG = layer("quizmarks");
+const layer = (id, on = svg) => { const g = document.createElementNS(NS, "g"); g.id = id; on.appendChild(g); return g; };
+const walkG = layer("walk", walkSvg), fxG = layer("fx"), quizG = layer("quizmarks");
 const wide = () => matchMedia("(min-width: 700px)").matches;
-/* The figures that move by themselves are redrawn about 30 times a second at most, and not at all while the reader
-   moves the map (mapLive): the picture being moved must stay still to cost nothing. Their loops keep running and ask
-   here before drawing. */
-const ticks = {};
-const drawNow = (loop, now) => { if (mapLive || now - (ticks[loop] || 0) < 30) return false; ticks[loop] = now; return true; };
+/* The figures that move by themselves are redrawn about 30 times a second at most (15 on touch screens, which are
+   mostly phones: each step redraws the whole map), not at all while the reader moves the map (mapLive) or has
+   scrolled it away, and not during the first moments while the page is still settling. Their loops keep running and
+   ask here before drawing. */
+const touchScreen = matchMedia("(pointer: coarse)").matches, STEP_MS = touchScreen ? 125 : 31.25, FLOW_MS = touchScreen ? 250 : 62.5;
+if (touchScreen) document.documentElement.classList.add("calm");
+const ticks = {}, ambientFrom = performance.now() + 1500;
+/* A figure's place is written only when it has changed: every write makes the browser restyle it. */
+const put = (el, t) => { if (el._t !== t) { el._t = t; el.setAttribute("transform", t); } };
+const drawNow = (loop, now) => { const slot = Math.floor(now / STEP_MS); if (mapLive || !mapSeen || now < ambientFrom || slot === ticks[loop]) return false; ticks[loop] = slot; return true; };
+/* Every pixel-art step on the map (walking frames, flags, flames) changes on one beat of 125 ms, and the figures move
+   on the same grid (STEP_MS divides it): each change redraws the whole map, so they had better all fall in the same
+   frame. Their CSS animations start whenever they are made; once a second their start is moved onto the beat. */
+const BEAT = 125;
+function alignBeat() {
+  for (const el of maps) for (const a of el.getAnimations({ subtree: true })) if ((a.animationName === "step" || a.animationName === "strip") && a.startTime !== null && a.startTime % BEAT) a.startTime = Math.round(a.startTime / BEAT) * BEAT;
+}
+setInterval(alignBeat, 1000);
 /* A line's points, sampled once: a figure walking, riding or sailing along it reads its place from this table instead
    of asking the browser (getPointAtLength) several times a frame, which was the costliest part of the animations on
    phones. A line must not change its shape after it is first used here. */
@@ -88,10 +101,10 @@ function stride(now) {
     const lead = w.round * period;
     w.men.forEach((m, n) => {
       const s = lead - w.off[n] * k, out = n >= shown || s < 0 || s > w.len;
-      m.g.style.display = out ? "none" : "";
+      if (m.out !== out) { m.out = out; m.g.style.display = out ? "none" : ""; }
       if (out) return;
       const p = w.tr.at(s), q = w.tr.at(s + 2), back = w.tr.at(s - 2);
-      m.g.setAttribute("transform", `translate(${p.x.toFixed(1)} ${p.y.toFixed(1)})`);
+      put(m.g, `translate(${p.x.toFixed(1)} ${p.y.toFixed(1)})`);
       const facing = q.x - back.x < 0 ? "west" : "east";
       if (m.img && facing !== m.facing) { m.facing = facing; m.img.setAttribute("href", DATA.march[m.name][facing]); }
     });
@@ -201,13 +214,13 @@ function migrate(now) {
     const shown = view.w > 700 ? Math.min(3, v.men.length) : v.men.length;
     v.men.forEach((x, n) => {
       if (n) back += Math.max(24, (spriteW(v.men[n - 1].name || v.men[0].name || "x") || 30) * .7);
-      x.el.style.display = n < shown ? "" : "none";
+      if (x.out !== (n >= shown)) { x.out = n >= shown; x.el.style.display = x.out ? "none" : ""; }
       if (n >= shown) return;
       const s = Math.max(0, lead - back * k), p = at(s), q = at(s + 2), r = at(s - 2);
-      x.el.setAttribute("transform", `translate(${p.x.toFixed(1)} ${(p.y - (s < back * k ? n * 7 * k : 0)).toFixed(1)})`);
+      put(x.el, `translate(${p.x.toFixed(1)} ${(p.y - (s < back * k ? n * 7 * k : 0)).toFixed(1)})`);
       const facing = q.x - r.x < 0 ? "west" : "east";
       if (x.img && facing !== x.facing) { x.facing = facing; x.img.setAttribute("href", DATA.march[x.name][facing]); }
-      x.el.classList.toggle("still", t >= run / speed);
+      if (x.still !== (t >= run / speed)) { x.still = t >= run / speed; x.el.classList.toggle("still", x.still); }
     });
     const head = at(h);
     v.tag.setAttribute("transform", `translate(${head.x.toFixed(1)} ${head.y.toFixed(1)})`);
@@ -272,7 +285,7 @@ function ride(now) {
       /* Out and back, each rider at his own point of the round. */
       const t = (v.round + m.phase) % 1, east = t < .5, u = east ? t * 2 : 2 - t * 2;
       const x = v.r.c[0] + (u * 2 - 1) * v.half, y = v.r.c[1] + (30 + n * 20) * k;
-      m.g.setAttribute("transform", `translate(${x.toFixed(1)} ${y.toFixed(1)})`);
+      put(m.g, `translate(${x.toFixed(1)} ${y.toFixed(1)})`);
       const facing = east ? "east" : "west";
       if (facing !== m.facing) { m.facing = facing; m.img.setAttribute("href", DATA.march[m.name][facing]); }
     });
@@ -329,12 +342,12 @@ let flowTick = 0, flowing = false;
 function flowStep(now) {
   /* While the map moves, and between the 15 steps a second, it only waits: finding which areas are shown is a search
      of the page. */
-  if (flying || mapLive || now - flowTick < 66) { requestAnimationFrame(flowStep); return; }
+  if (flying || mapLive || Math.floor(now / FLOW_MS) === flowTick) { requestAnimationFrame(flowStep); return; }
   const shown = mapSeen ? [...flows.values()].filter(f => svg.querySelector(`path.reg.on[data-r="${f.r.id}"]`)) : [];
   flows.forEach(f => { if (mapSeen && !shown.includes(f)) f.cur = null; });
   if (!shown.length) { flowing = false; return; }
   requestAnimationFrame(flowStep);
-  flowTick = now;
+  flowTick = Math.floor(now / FLOW_MS);
   const t = now / 1000, k = Math.min(1.2, parseFloat(svg.style.getPropertyValue("--k")) || 1);
   shown.forEach(f => {
     const goal = shapeAt(f, Y);
@@ -404,7 +417,7 @@ function burst(v) {
 }
 
 /* ---- Ships sail up and down the coast from the time of the Greek cities on (decoration, like the marchers). ---- */
-const shipG = layer("ships");
+const shipG = layer("ships", walkSvg);
 svg.querySelector("defs").insertAdjacentHTML("beforeend", `<path id="lane" d="M${DATA.lane.map(p => p.join(",")).join("L")}"/>`);
 const lane = svg.querySelector("#lane"), laneLen = lane.getTotalLength();
 const SHIP = `<g class="sk"><path class="wake" d="M-9 3Q-14 2-18 4M-9 4.5Q-13 6-17 6.5"/><g class="rock"><path class="hull" d="M-8 1H8L5.5 4.5H-6Z"/><line class="mast" x1="0" y1="1" x2="0" y2="-11"/><path class="sail" d="M-5.5-10Q0-7 5.5-10V-1.5Q0 0-5.5-1.5Z"/></g></g>`;
