@@ -42,10 +42,10 @@ const ART = {
   cradle: ["Alaric is born on an island in the delta"],
   spears: ["A messenger to Zalmoxis"],
   plague: ["The Antonine plague sweeps the empire", "The plague of Justinian"],
-  crossing: ["Caesar crosses the Rubicon", "Alexander crosses the Danube", "Moesia is split; Fuscus crosses the Danube", "Kniva crosses the Danube", "The Carpi cross the Danube", "The Goths cross the Danube", "The Taifali cross the Danube"],
-  siege: ["Siege of Dyrrhachium Begins", "The siege of Sarmizegetusa", "Roman Siege Damages Byzantium Walls"],
-  ship: ["Roman Civil War Naval Clash at Actium", "The great raid by sea, and Naissus"],
-  acclaim: ["The Danube legions choose an emperor", "A Danube army makes Severus emperor", "Pacatian claims the throne on the Danube", "The Danube army raises Aemilianus", "The Danube army raises two claimants", "The legions at Sirmium proclaim Aurelian", "Proculus claims the throne at Lyon"],
+  crossing: ["Alexander crosses the Danube", "Moesia is split; Fuscus crosses the Danube", "Kniva crosses the Danube", "The Carpi cross the Danube", "The Goths cross the Danube", "The Taifali cross the Danube"],
+  siege: ["The siege of Sarmizegetusa"],
+  ship: ["The great raid by sea, and Naissus"],
+  acclaim: ["The Danube legions choose an emperor", "A Danube army makes Severus emperor", "Pacatian claims the throne on the Danube", "The Danube army raises Aemilianus", "The Danube army raises two claimants", "The legions at Sirmium proclaim Aurelian"],
   pyre: ["Marcus Aurelius dies in the middle of the war"],
   dagger: ["Caesar is murdered, and the war on Burebista never comes"],
   poison: ["Longinus chooses poison"],
@@ -61,23 +61,7 @@ const ART = {
 
 /* [year, title, place as readers see it, lon, lat]. A region is marked at a point inside it. */
 const PLACES = [
-  [-49, "Caesar crosses the Rubicon", "The river Rubicon, north Italy (exact course disputed)", 12.4, 44.09],
-  [-48, "Siege of Dyrrhachium Begins", "Dyrrhachium (Durrës)", 19.45, 41.32],
-  [-47, "Julius Caesar Triumphs Over Pharnaces II", "Zela, in Pontus", 35.89, 40.3],
-  [-46, "Labienus Engages Caesar at Ruspina", "Ruspina, near Monastir in north Africa", 10.8, 35.74],
-  [-42, "Vatinius Takes Dyrrachium and Loses Army", "Dyrrachium (Durrës)", 19.45, 41.32],
-  [-41, "Armed Resistance and Destruction of Sentinum", "Sentinum, central Italy", 12.85, 43.43],
-  [-31, "Roman Civil War Naval Clash at Actium", "Actium, on the west coast of Greece", 20.76, 38.95],
-  [-13, "Thrace rises against Rome", "Thrace (marked in the middle of the region)", 25.5, 42.0],
-  [-8, "King Maroboduus Rules and Fights", "Bohemia (marked in the middle of the region)", 14.5, 49.9],
-  [154, "The Bosporan king pays Rome", "The Bosporan kingdom (marked at Panticapaeum, Kerch)", 36.47, 45.35],
-  [194, "Roman Siege Damages Byzantium Walls", "Byzantium", 28.98, 41.01],
-  [197, "Battle of Lugdunum Ends with Albinus' Death", "Lugdunum (Lyon)", 4.83, 45.76],
-  [262, "Goths Attack Asia Minor and Destroy Temple", "Ephesus, in Asia Minor", 27.34, 37.94],
-  [268, "A year given for Naissus", "Naissus (Niš)", 21.9, 43.32],
-  [269, "Claudius II Prepares for Vandal Conflict", "Sirmium (Sremska Mitrovica)", 19.61, 44.97],
-  [280, "Proculus claims the throne at Lyon", "Lugdunum (Lyon)", 4.83, 45.76],
-  [282, "Probus heads for Sirmium", "Near Sirmium, in Pannonia", 19.61, 44.97],
+  /* [year, title, place, lon, lat]: none at present; the old fillers that used it were replaced by scripts/local-events.mjs. */
 ];
 
 const db = open();
