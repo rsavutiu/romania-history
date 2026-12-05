@@ -35,7 +35,8 @@ h1{font:700 clamp(32px,5vw,52px)/1.05 Cinzel,Georgia,serif;margin:0 0 10px;text-
 .mapbox svg:focus-visible{outline:3px solid var(--gold);outline-offset:-3px}
 .zbtns{position:absolute;right:8px;top:8px;display:flex;flex-direction:column;gap:6px}
 .zbtns button{width:44px;height:44px;border-radius:8px;border:1px solid var(--line);background:#0e3039e0;color:var(--ink);font:600 22px/1 "Source Sans 3",sans-serif;cursor:pointer}
-@media(max-width:600px){.zbtns{flex-direction:row}.zbtns button{width:36px;height:36px;font-size:19px}}
+@media(max-width:600px),(max-height:500px){.zbtns{flex-direction:row}.zbtns button{width:36px;height:36px;font-size:19px}}
+@media(max-width:360px){.zbtns{gap:4px}.zbtns button{width:32px;height:32px;font-size:17px}.mapbox .zbtns svg{width:19px;height:19px}}
 /* Land and sea: the terrain picture carries the colour (green plains, brown mountains); the sea shows its depth.
    Without terrain, the flat colours of a political map. */
 .sea{fill:var(--seac)}
@@ -848,7 +849,7 @@ const fitMap = (exact = true) => {
    (DATA.relief.px pixels across its width). A piece stays once made. */
 const sharpMade = new Set();
 function sharpRelief() {
-  const g = $("sharp"), d = DATA.relief.detail, on = fitPx() * Math.min(devicePixelRatio || 1, 2) / view.w > DATA.relief.px / DATA.relief.w * 1.05;
+  const g = $("sharp"), d = DATA.relief.detail, on = view.w < 640 && fitPx() * Math.min(devicePixelRatio || 1, 2) / view.w > DATA.relief.px / DATA.relief.w * 1.05;
   g.style.display = on ? "" : "none";
   if (!on) return;
   const s = seenRect(), c1 = Math.min(d.cols - 1, Math.floor((s.x + s.w) / d.size)), r1 = Math.min(d.rows - 1, Math.floor((s.y + s.h) / d.size));
@@ -1057,7 +1058,7 @@ $("zin").onclick = () => zoomBy(1.6); $("zout").onclick = () => zoomBy(1 / 1.6);
    where the browser allows it, the window also leaves its own bars behind (the Fullscreen API). Leaving the browser's
    full screen (Esc, the back gesture) leaves the map's too. */
 const rulerBox = document.querySelector(".rulerbox");
-new ResizeObserver(() => document.body.style.setProperty("--rulerh", rulerBox.offsetHeight + "px")).observe(rulerBox);
+new ResizeObserver(() => document.querySelector(".mapwrap").style.setProperty("--rulerh", rulerBox.offsetHeight + "px")).observe(rulerBox);
 function fullMap(on) {
   document.body.classList.toggle("fullmap", on);
   const b = $("zfull"), label = on ? "Leave full screen" : "Full screen";
