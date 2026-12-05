@@ -2,6 +2,8 @@
 
 An interactive history map of the lands of today's Romania and around them, from Europe's first modern humans (Peștera cu Oase, c. 38,000 BC) to the fall of the Danube frontier in AD 602: Cucuteni and the Stone Age, the Greek colonies, the Getae and Dacians, Burebista and Decebalus, Roman Dacia, the Goths, Huns and Avars. No modern borders are drawn: they did not exist then. Drag the time ruler, press Play, step event by event, or start the story.
 
+**Open it: https://rsavutiu.github.io/romania-history/** (rebuilt and published from `main` by GitHub Actions on every push).
+
 ```
 npm install
 npm run build      # writes dist/index.html, open it in a browser

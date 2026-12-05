@@ -3,7 +3,8 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "Romania, before Romania: today's border over 40,000 years of history, with a draggable time ruler.",
+  "description": "Romania, before Romania: an interactive history map of the lands of today's Romania from c. 38,000 BC to AD 602, with a draggable time ruler.",
+  "homepage": "https://rsavutiu.github.io/romania-history/",
   "engines": { "node": ">=22.13" },
   "scripts": {
     "build": "node --no-warnings scripts/build.mjs",
