@@ -362,10 +362,12 @@ add("pannonia-sup", "roman", 103, 292, "PANNONIA SUPERIOR", "Pannonia Superior, 
 /* ----- After Diocletian (from about 293): the smaller provinces of the Balkans and Pannonia. ----- */
 /* Junctions on the Danube and the coast where the AWMC lines meet them. */
 const L = (id, a, b) => aw("late", id, a, b);
-const LATE_NOTE = " Borders after the Ancient World Mapping Center's map of the provinces after Diocletian, based on the Barrington Atlas (ODbL); along the Danube and the coast the outline follows this map's river and coastline. They are drawn unchanged until 602, which simplifies three centuries of changes.";
+const LATE_BORDERS = " Borders after the Ancient World Mapping Center's map of the provinces after Diocletian, based on the Barrington Atlas (ODbL); along the Danube and the coast the outline follows this map's river and coastline.";
+const LATE_NOTE = LATE_BORDERS + " They are drawn unchanged until 602, which simplifies three centuries of changes.";
 /* The line between Pannonia Secunda and Savia, starting on a corner of the Sava line so that three provinces meet in one point. */
 const L94 = () => [Object.assign([17.716, 44.654], { fixed: true }), ...L(94, [17.7, 44.66], [17.94, 45.77]).slice(1)];
-const late = (id, short, name, label, who, basis, ring) => add(id, "roman", 293, 602, short, name, label, who, basis + LATE_NOTE, ring);
+/* The Pannonian provinces were lost in the 5th century and pass `to`, the last year they are drawn. */
+const late = (id, short, name, label, who, basis, ring, to = 602) => add(id, "roman", 293, to, short, name, label, who, basis + (to === 602 ? LATE_NOTE : LATE_BORDERS), ring);
 late("scythia", "SCYTHIA", "Scythia Minor, late Roman province (c. 293 – 7th c.)", [28.45, 44.55], "rome-late",
   "Made a separate province by Diocletian, between the lower Danube and the Black Sea, in today's Dobruja; it was detached from Moesia Inferior.",
   [river(D, [27.56, 44.19], [28.2, 45.4]), river(D + "+Bratul Sfintu Gheorghe", [28.2, 45.4], [29.6, 44.9]), coast("Romania", [29.6, 44.85], [28.58, 43.74]), coast("Bulgaria", [28.58, 43.74], [28.21, 43.39]), ...L(76, [28.21, 43.39], [27.56, 44.19])]);
@@ -405,15 +407,22 @@ late("europa", "EUROPA", "Europa, the Thracian province by the Bosporus (c. 293 
 late("macedonia-late", "MACEDONIA", "Macedonia after Diocletian (c. 293 – 7th c.)", [21.8, 41.4], "rome-late",
   "Macedonia without the lands that went to the new provinces around it; most of it lies south of this map.",
   [...L(86, [20.61, 41.92], [22.85, 41.77]), ...L(78, [22.85, 41.77], [24.5, 40.91]), [24.6, 40.0], [20.2, 40.0], ...L(85, [20.42, 40.3], [20.61, 41.92])]);
-late("pannonia-2", "PANNONIA II", "Pannonia Secunda, around Sirmium (c. 293 – 5th c.)", [19.0, 45.2], "rome-late",
-  "The south of the old Pannonia Inferior, formed in 296 between the Drava, the Danube and the Sava, with Sirmium as its capital. Roman rule in Pannonia faded in the 5th century.",
-  [river(D, [18.92, 45.62], [20.45, 44.83]), ...L(93, [20.45, 44.82], [17.7, 44.66]), ...L94(), ...L(95, [17.94, 45.77], [18.92, 45.62])]);
-late("valeria", "VALERIA", "Valeria, the northern part of Lower Pannonia (c. 293 – 5th c.)", [18.4, 46.8], "rome-late",
-  "The north of the old Pannonia Inferior, formed in 296, with its capital at Sopianae (Pécs). Roman rule in Pannonia faded in the 5th century.",
-  [river(D, [17.94, 47.76], [18.92, 45.62]), ...L(95, [18.92, 45.62], [17.94, 45.77]), ...L(94, [17.94, 45.77], [17.94, 47.75])]);
-late("savia", "SAVIA", "Savia, on the Sava (c. 293 – 5th c.)", [16.8, 45.5], "rome-late",
-  "The southern part of the old Pannonia Superior, along the Sava, formed in 295, with its capital at Siscia (Sisak); mostly west of this map.",
-  [...L(95, [15.68, 46.26], [17.94, 45.77]), ...L94().reverse(), ...L(93, [17.7, 44.66], [14.33, 45.46]), [14.2, 46.2]]);
+late("pannonia-2", "PANNONIA II", "Pannonia Secunda, around Sirmium (c. 293 – 440)", [19.0, 45.2], "rome-late",
+  "The south of the old Pannonia Inferior, formed in 296 between the Drava, the Danube and the Sava, with Sirmium as its capital. In 441 the Huns took Sirmium; for more than a century after that it was held by other peoples, the Ostrogoths and the Gepids among them, so the province is drawn until 440.",
+  [river(D, [18.92, 45.62], [20.45, 44.83]), ...L(93, [20.45, 44.82], [17.7, 44.66]), ...L94(), ...L(95, [17.94, 45.77], [18.92, 45.62])], 440);
+const CEDED = " In 433 the Western Empire gave Pannonia, or part of it, to the Huns; the accounts differ on how much (others date the cession to 425 or 431), and the map takes both Valeria and Savia out of Roman hands from 433.";
+late("valeria", "VALERIA", "Valeria, the northern part of Lower Pannonia (c. 293 – 432)", [18.4, 46.8], "rome-late",
+  "The north of the old Pannonia Inferior, formed in 296, with its capital at Sopianae (Pécs)." + CEDED + " Under the Huns the province went on as a unit until the Ostrogoths came.",
+  [river(D, [17.94, 47.76], [18.92, 45.62]), ...L(95, [18.92, 45.62], [17.94, 45.77]), ...L(94, [17.94, 45.77], [17.94, 47.75])], 432);
+late("savia", "SAVIA", "Savia, on the Sava (c. 293 – 432)", [16.8, 45.5], "rome-late",
+  "The southern part of the old Pannonia Superior, along the Sava, formed in 295, with its capital at Siscia (Sisak); mostly west of this map. It is dated as a province until 433." + CEDED + " In the 490s it became part of the Ostrogothic kingdom.",
+  [...L(95, [15.68, 46.26], [17.94, 45.77]), ...L94().reverse(), ...L(93, [17.7, 44.66], [14.33, 45.46]), [14.2, 46.2]], 432);
+/* The east of Pannonia Secunda round Sirmium, East Roman again after the Gepid kingdom fell. Only the city is recorded:
+   the area and its western edge (in ASSUMED) are estimates; the south is the old provincial line, shared with Dalmatia. */
+const SIRMIUM_W = [[19.01, 44.523], [19.0, 44.95], [19.03, 45.33]];
+add("sirmium-east", "roman", 568, 581, "SIRMIUM", "Sirmium, East Roman again (after 567 – 582)", [19.7, 45.0], "rome-late",
+  "After the Gepid kingdom fell in 567 Sirmium was returned to the East Roman Empire, until the Avars took and destroyed the city in 582. The sources name only the city; the land drawn round it, the eastern part of the old Pannonia Secunda on both sides of the Sava, is an estimate, and so is its western edge. The ruler shows it from 568, after the Gepid area ends." + LATE_BORDERS,
+  [river(D, [19.03, 45.33], [20.45, 44.83]), ...L(93, [20.45, 44.82], SIRMIUM_W[0]), ...SIRMIUM_W.slice(1, -1)]);
 
 /* Peoples */
 add("getae", "people", -650, -61, "GETAE", "Lands of the Getae (approximate)", [26.0, 44.35], "getae",
@@ -876,6 +885,8 @@ const ASSUMED = {
   "dacia-trajan": [[WEST_N[0], [21.0, 44.76]]],
   /* The hand-made join between the Limes Alutanus and the part of the Transalutanus taken back. */
   "dacia-malvensis-return": [[[24.32, 45.02], RETURNED[0]]],
+  /* Sirmium's land after 567: only the city is recorded, so its western edge is a guess. */
+  "sirmium-east": [[SIRMIUM_W[0], SIRMIUM_W.at(-1)]],
 };
 db.exec("UPDATE regions SET assumed_json = NULL");
 for (const [id, parts] of Object.entries(ASSUMED)) {

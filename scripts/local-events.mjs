@@ -12,6 +12,8 @@ const STRABO = "https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Strabo/7C*.ht
 const PLUTARCH = "https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Plutarch/Lives/Antony*.html";
 const THUCYDIDES = "https://en.wikisource.org/wiki/History_of_the_Peloponnesian_War/Book_2";
 const EUTROPIUS = "https://www.tertullian.org/fathers/eutropius_breviarium_2_text.htm";
+const SUETONIUS = "https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Suetonius/12Caesars/Julius*.html";
+const AMMIANUS = "https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Ammian/31*.html";
 
 /* pic: [a file already used on the page, what it shows here]. Coins come with their credits from the rulers table, other
    files from the images table. match: "related" (default) or "stand-in" (captioned "Borrowed from another entry"). */
@@ -120,9 +122,10 @@ const EVENTS = [
 ];
 
 /* Put back at the owner's request after they were first left out. The first two were confirmed on a second reading;
-   the last three are not yet confirmed on the pages cited, say so in their text, and are being rechecked by the owner. */
+   the last three were written again from the ancient texts themselves (Cassius Dio and Procopius). */
 const OVID = "https://www.poetryintranslation.com/PITBR/Latin/OvidExPontoBkFour.php";
-const RECHECK = "To be rechecked: when last read, the cited pages did not confirm this story";
+const DIO = book => `https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Cassius_Dio/${book}*.html`;
+const PROCOPIUS_8 = "https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Procopius/Wars/8D*.html";
 EVENTS.push(
   { y: -48, date: "48 BC", title: "Burebista's envoy Akornion goes to Pompey", place: "Dionysopolis (Balchik, Bulgaria)", ll: [28.16, 43.41], icon: "writing", src: wp("Burebista"),
     body: "An inscription from Dionysopolis, dated to 48 BC, honours Akornion as Burebista's “first and greatest friend”. Burebista sent him as his ambassador to Pompey.",
@@ -132,17 +135,17 @@ EVENTS.push(
     body: "Ovid writes to Vestalis that the Getae had taken Aegisos from its Thracian king, and that it was won back when Vestalis came: Vitellius brought troops down the Danube, and Vestalis, wounded, led the charge.",
     details: "The Danube, Ovid says, ran dark red with Getic blood. The cited page on Tulcea dates the Getic raids to AD 12–15.",
     pic: ["13-1.jpg", "A modern statue of Ovid in Constanța; the poem is his."] },
-  { y: -35, date: "35 BC", title: "Octavian takes Siscia", place: "Siscia (Sisak, Croatia)", ll: [16.37, 45.48], icon: "battle", src: wp("Sisak") + "\nhttps://penelope.uchicago.edu/Thayer/E/Roman/Texts/Cassius_Dio/49*.html",
-    body: "In his Illyrian war Octavian besieges and takes Siscia, the town of the Segestani on the Sava, and leaves a garrison there.",
-    details: RECHECK + ". The page on Sisak says only that the town was taken by Tiberius, in the reign of Augustus; Cassius Dio, book 49, has not been read for it.",
+  { y: -35, date: "35 BC", title: "Octavian takes Siscia", place: "Siscia (Sisak, Croatia)", ll: [16.37, 45.48], icon: "battle", src: DIO(49),
+    body: "Octavian marches on the Pannonians, who, Cassius Dio says, had done Rome no wrong: he wanted practice for his soldiers and to feed them at a foreign people's expense. He besieges Siscia on the Sava, and when the town's allies are caught in an ambush it gives in.",
+    details: "Dio (49.36–38) describes the town: strong walls, the river Colops flowing past them into the Savus, and palisades and ditches across the gap between the two rivers. The people first made terms and gave hostages, then shut their gates. Octavian had boats built by allies nearby and brought them by the Ister and the Savus into the Colops, and there were several fights on the river; in one, the defenders, in boats cut from single logs, killed Menas, once a freedman of Sextus Pompey. When allies coming to help them were ambushed and destroyed they yielded, and the rest of Pannonia came to terms.\n\nOctavian left Fufius Geminus there with a small force and went back to Rome. When the newly conquered peoples rose again, after the winter in which Antony, for the second time, and Lucius Libo were consuls (34 BC), Geminus was driven out of Siscia but won Pannonia back in a few battles. Dio names the town but not its people.",
     pic: ["53-1.jpg", "A coin of Octavian, who led the war."] },
-  { y: -10, date: "about 10 BC", title: "The Dacians cross the frozen Danube", place: "Pannonia, across the Danube", ll: [18.9, 46.2], icon: "migration", src: "https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Cassius_Dio/54*.html\n" + wp("Dacia"),
-    body: "Cassius Dio writes that the Dacians crossed the Ister on the ice and carried off booty from Pannonia, so the temple of Janus, which the Senate had voted to close, stayed open.",
-    details: RECHECK + " in full: Dio 54.36 was read only through a summary, and the page gives no year; it is placed here at about 10 BC.",
+  { y: -11, date: "11 BC", title: "The Dacians cross the frozen Danube", place: "Pannonia, across the Danube", ll: [18.9, 46.2], icon: "migration", src: DIO(54),
+    body: "The Senate votes to close the temple of Janus, since the wars have ceased, but it stays open: the Dacians cross the Ister on the ice and carry off booty from Pannonia, and the Dalmatians rise against the tribute.",
+    details: "Cassius Dio (54.36) tells it in one sentence, with no numbers and no place of crossing; Tiberius then put down the Dalmatians again. Dio gives it no year of its own: he tells it “at this same period” as the events of 11 BC, the year Augustus married his daughter Julia to Tiberius, and the map places it there.",
     pic: ["coin-augustus.jpg", "Augustus, emperor at the time, on a coin."] },
-  { y: 550, date: "c. AD 550", title: "The Gepids ferry raiders over the Danube", place: "The Danube by the Gepid lands", ll: [21.0, 44.8], icon: "migration", src: wp("Gepids"),
-    body: "The Gepid king Thurisind is said to have allied with the Kutrigurs and the Sclaveni and ferried them across the Danube to raid Roman Illyricum and Moesia.",
-    details: RECHECK + ": it was read only in a summary of the cited page. Procopius is the usual source; the story that the Gepids charged a gold coin a head has not been checked.",
+  { y: 550, date: "c. AD 550", title: "The Gepids ferry Kutrigur raiders over the Danube", place: "The Danube where the Gepid lands met it", ll: [21.0, 44.8], icon: "migration", src: PROCOPIUS_8,
+    body: "At war with the Lombards, and fearing that Rome would side with them, the Gepids call in 12,000 Kutrigur Huns. With a year of truce still to run, they ferry the Huns over the Danube themselves and turn them loose on Roman land, which the Huns plunder.",
+    details: "Procopius tells it in his Wars (8.18). The Kutrigurs lived west of the Sea of Azov and came under several commanders, Chinialon among them. The Romans were guarding the crossings in Illyricum and Thrace, so the Gepids took the Huns across where their own land touched the river. Justinian answered by sending money to the Utigur Huns east of the Sea of Azov: with 2,000 Goths called Tetraxitae they crossed the Don, routed the Kutrigurs and carried off their women and children.\n\nProcopius gives no year; he sets it in the Gepid–Lombard war of about 550. He does not mention the Sclaveni here, nor any fee taken by the Gepids.",
     pic: ["94-1.jpg", "A Gepid brooch of the 5th century."] },
 );
 
@@ -281,11 +284,21 @@ EVENTS.push(...WIDER,
 const ADD = [
   [267, "The great raid by sea, and Naissus", "The article on the battle thinks 268 most likely. Modern scholars usually credit Claudius II with the victory, though some have credited Gallienus. Zosimus claims some 50,000 Goths killed or taken; the 325,000 invaders of the Historia Augusta and Zosimus is probably a gross exaggeration.", wp("Battle_of_Naissus")],
   [270, "The legions at Sirmium proclaim Aurelian", "News had come from Sirmium that the emperor Claudius II was dead, of a “pestilence”, possibly the Plague of Cyprian, in August or September 270.", wp("Claudius_Gothicus")],
+  /* What the ancient writers themselves say. */
+  [-44, "Caesar is murdered, and the war on Burebista never comes", "Suetonius (Julius 44.3) lists among Caesar's last plans a campaign to check the Dacians, who had poured into Pontus and Thrace, and then a war on the Parthians by way of Lesser Armenia; death, he says, cut these plans short. Strabo (7.3.11) says Burebista was overthrown by men who rose against him before the Romans could send an army, and that those who came after him split his realm: into four parts at the time of the rising, and into five by the time Augustus sent an expedition against them.", SUETONIUS + "\n" + STRABO],
+  [101, "Storm over Tapae", "The surviving summary of Cassius Dio (68.8) does not mention the storm. It tells that before the battle the Buri sent Trajan a large mushroom with a message in Latin letters, urging him and his allies to turn back and keep the peace. In the battle Trajan saw many of his men wounded and many of the enemy killed; when the bandages ran out he cut up his own clothing for them, and for the soldiers who had fallen he ordered an altar raised and funeral rites held there every year.", DIO(68)],
+  [108, "Trajan’s 123 days of games", "Cassius Dio (68.15) gives the figures: in spectacles on 123 days some 11,000 animals, wild and tame, were killed, and 10,000 gladiators fought.", DIO(68)],
+  [271, "Aurelian withdraws", "Eutropius, writing about a century later (9.15), says Aurelian gave up the province Trajan had made beyond the Danube, despairing of holding it when all Illyricum and Moesia had been laid waste. He moved the Romans from its towns and fields into the middle of Moesia and called the new district Dacia; it now divides the two Moesias, Eutropius writes, and lies on the right bank of the Danube as it flows to the sea, where the old one lay on the left.", EUTROPIUS],
+  [378, "The emperor Valens dies at Adrianople", "Ammianus Marcellinus (31.12–13), who wrote within a generation, gives two accounts of the emperor's death. In one Valens fell among the common soldiers, mortally wounded by an arrow, and his body was never found. In the other he was carried wounded to a farmhouse, which the Goths, not knowing who was inside, set on fire; one of his guards got out through a window and lived to tell it. Barely a third of the army escaped, and Ammianus writes that no battle in Roman history except Cannae had been so destructive.", AMMIANUS],
+  /* Sirmium, for the map's Pannonian stages. */
+  [441, "Attila's war on the Danube cities", "In 441 the Huns also took Sirmium; for more than a century after that the city was held by other peoples, the Ostrogoths and the Gepids among them. The map stops drawing Roman Pannonia Secunda that year.", wp("Sirmium")],
+  [567, "The Gepids fall; the Avars arrive", "After 567 Sirmium was returned to the East Roman Empire, which held it until the Avars took and destroyed the city in 582.", wp("Sirmium")],
 ];
 
 /* Old entries that rest on no checked page: the one-line fillers (found by their note) and three more by title. */
 const FILLER_NOTE = "%has not been checked against other sources%";
-const DROP = ["People of Dacia rise against the Iazyges", "Eastern Germans move towards the Carpathians", "Aurelian throws back the Carpi"];
+const DROP = ["People of Dacia rise against the Iazyges", "Eastern Germans move towards the Carpathians", "Aurelian throws back the Carpi",
+  "The Gepids ferry raiders over the Danube"];
 /* An old entry the pages bear out: give it its proper source and date. [year, title, date label, body, details, sources]. */
 const FIX = [[236, "Maximinus fights Dacians and Sarmatians", "winter 235–236",
   "From his base at Sirmium the emperor Maximinus fights the Dacians and the Sarmatians through the winter of 235–236.",
