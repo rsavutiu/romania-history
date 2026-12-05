@@ -10,6 +10,13 @@ const AWAY = " This did not happen on the lands of this map.";
 
 /* Pictures of their own, by title: [file in data/img, caption, match, author, licence, licence page, source page]. */
 const OWN = {
+  "Rome opens the Colosseum": ["ev-colosseum.jpg","The Colosseum in Rome today.","direct","FeaturedPics","CC BY-SA 4.0","https://creativecommons.org/licenses/by-sa/4.0","https://commons.wikimedia.org/wiki/File:Colosseo_2020.jpg"],
+  "Trajan’s Forum, paid for by Dacia": ["ev-forum.jpg","Trajan’s Forum and Column as J. Buhlmann reconstructed them in an engraving; an imagined view.","related","J. Buhlmann","Public domain","","https://commons.wikimedia.org/wiki/File:Forum_and_Column_of_Trajan_restored_(Ancient_Rome)_engraving.jpg"],
+  "Hadrian’s Pantheon": ["ev-pantheon.jpg","The Pantheon today, with Agrippa’s name on the front.","direct","NikonZ7II","CC BY-SA 4.0","https://creativecommons.org/licenses/by-sa/4.0","https://commons.wikimedia.org/wiki/File:Pantheon_(Rome)_-_Right_side_and_front.jpg"],
+  "New baths and a new aqueduct for Rome": ["ev-baths.jpg","What stands of one of the great curved recesses of Trajan’s baths.","direct","Rabax63","CC BY-SA 4.0","https://creativecommons.org/licenses/by-sa/4.0","https://commons.wikimedia.org/wiki/File:Trajansthermen.jpg"],
+  "A second column: the war and the rain": ["ev-column-marcus.jpg","The column of Marcus Aurelius in Rome. The statue on top is a much later replacement.","direct","WikiRomaWiki","CC BY-SA 4.0","https://creativecommons.org/licenses/by-sa/4.0","https://commons.wikimedia.org/wiki/File:Colonna_di_Marco_aurelio_-_Frontale.jpg"],
+  "Rome walls itself in": ["ev-walls.jpg","A stretch of the Aurelian Walls between the Porta San Sebastiano and the Porta Ardeatina.","direct","Lalupa","Public domain","","https://commons.wikimedia.org/wiki/File:Celio_-_le_mura_tra_porta_san_Sebastiano_e_porta_Ardeatina_1974.JPG"],
+  "The Arch of Constantine, with Trajan’s Dacians": ["ev-arch.jpg","The Arch of Constantine from the south; the standing figures above the columns are Dacians.","direct","NikonZ7II (Paris Orlando)","CC BY-SA 4.0","https://creativecommons.org/licenses/by-sa/4.0","https://commons.wikimedia.org/wiki/File:Arch_of_Constantine_(Rome)_-_South_side,_from_Via_triumphalis.jpg"],
   "Caesar is murdered, and the war on Burebista never comes": ["ev-caesar.jpg","The murder of Caesar as Vincenzo Camuccini painted it, some 1,850 years later.","related","Vincenzo Camuccini","Public domain","","https://commons.wikimedia.org/wiki/File:Vincenzo_Camuccini_-_La_morte_di_Cesare_(cropped_3-2).jpg"],
   "Octavian becomes Augustus: Rome has an emperor": ["ev-augustus.jpg","The statue of Augustus found at Prima Porta, near Rome.","related","Justin Benttinen","CC BY-SA 4.0","https://creativecommons.org/licenses/by-sa/4.0","https://commons.wikimedia.org/wiki/File:Augustus_of_Prima_Porta.jpg"],
   "The Antonine plague sweeps the empire": ["ev-galen.jpg","A page of the Vienna Dioscurides, a manuscript of about 512, with Galen (top centre) among other physicians. Galen described this plague.","related","Unknown illuminator (Vienna Dioscurides)","Public domain","","https://commons.wikimedia.org/wiki/File:Galenosgruppe_(Wiener_Dioskurides).jpg"],
@@ -122,6 +129,33 @@ const EVENTS = [
   { y: 513, date: "from AD 513", title: "Vitalian rebels against Anastasius", place: "The region of Thrace and Moesia", ll: [27.6, 43.4], icon: "battle", src: wp("Vitalian_(consul)"),
     body: "Vitalian, born in Moesia and by now a senior commander in Thrace, rebels against the emperor Anastasius and quickly wins over much of the army and people of Thrace.",
     pic: ["84-1.jpg", "The late Roman walls of Histria; they do not show this revolt."] },
+  /* Rome itself: what the Dacian wars paid for, and the great sights. */
+  { y: 80, date: "AD 80", title: "Rome opens the Colosseum", place: "Rome", ll: [12.49, 41.89], off: true, icon: "monument", src: wp("Colosseum"),
+    body: "The great amphitheatre begun under Vespasian is finished under his son Titus. It could hold some 50,000 to 80,000 spectators, and Cassius Dio says over 9,000 wild animals were killed at its opening games." + AWAY, },
+  { y: 108, date: "AD 108 or 109", title: "Trajan’s 123 days of games", place: "Rome", ll: [12.49, 41.89], off: true, icon: "ruler", src: wp("Trajan", "Trajan%27s_Dacian_Wars"),
+    body: "To celebrate the conquest of Dacia, Trajan holds 123 days of games. They are said to have involved “fully 10,000” gladiators and the slaughter of thousands of animals, wild and tame.",
+    pic: ["68-1.jpg", "A bust of Trajan; it does not show the games."] },
+  { y: 109, date: "AD 109", title: "New baths and a new aqueduct for Rome", place: "Rome", ll: [12.49, 41.89], off: true, icon: "city", src: wp("Baths_of_Trajan", "Aqua_Traiana"),
+    body: "Trajan inaugurates an aqueduct that brings water from springs round Lake Bracciano, about 40 km away, and dedicates a vast bathing complex, said to be the work of Apollodorus of Damascus, who built the Danube bridge." + AWAY, },
+  { y: 112, date: "AD 112", title: "Trajan’s Forum, paid for by Dacia", place: "Rome", ll: [12.49, 41.89], off: true, icon: "monument", src: wp("Trajan%27s_Forum"),
+    body: "Rome inaugurates a new forum built on Trajan’s order with the spoils of the Dacian wars and credited to Apollodorus of Damascus. Its triumphal entrance carried scenes of the wars and statues of Dacian prisoners.", },
+  { y: 126, date: "c. AD 126", title: "Hadrian’s Pantheon", place: "Rome", ll: [12.48, 41.9], off: true, icon: "monument", src: wp("Pantheon,_Rome"),
+    body: "A new Pantheon, rebuilt after the one of Augustus’ time burnt down, is probably dedicated about this year. Hadrian had the old builder’s name, Agrippa, put on it again, which long confused its date." + AWAY, },
+  { y: 172, date: "in the 170s", title: "An emperor writes his notebooks on campaign", place: "The river Hron, in the land of the Quadi (Slovakia)", ll: [18.7, 47.9], icon: "writing", src: wp("Meditations"),
+    body: "Marcus Aurelius writes part of the private notes now called the Meditations while at war on the Danube front. One book is marked as written among the Quadi on the river Granua, today’s Hron, and another at Carnuntum.",
+    pic: ["76-1.jpg", "A head of Marcus Aurelius."] },
+  { y: 193, date: "c. AD 193", title: "A second column: the war and the rain", place: "Rome", ll: [12.48, 41.9], off: true, icon: "monument", src: wp("Column_of_Marcus_Aurelius"),
+    body: "A column in Rome carved with the wars of Marcus Aurelius on the Danube is completed. One of its best known scenes is the “rain miracle” among the Quadi, when a storm rescued Roman troops; Christians later claimed it for their God.", },
+  { y: 248, date: "April AD 248", title: "Rome turns a thousand", place: "Rome", ll: [12.49, 41.89], off: true, icon: "ruler", src: wp("Philip_the_Arab", "Secular_Games"),
+    body: "The emperor Philip leads the celebration of Rome’s thousandth birthday, counted from its legendary founding in 753 BC, with the Secular Games. The same year brings new revolts and raids on the Danube.",
+    pic: ["56-1.jpg", "A bust of Philip the Arab."], match: "related" },
+  { y: 271, date: "AD 271–275", title: "Rome walls itself in", place: "Rome", ll: [12.5, 41.88], off: true, icon: "citadel", src: wp("Aurelian_Walls"),
+    body: "In the years when he gives up Dacia, Aurelian also begins a new wall round Rome, 19 km long. The city had long outgrown its old wall; Aurelian dies before the new one is finished.", },
+  { y: 315, date: "25 July 315", title: "The Arch of Constantine, with Trajan’s Dacians", place: "Rome", ll: [12.49, 41.89], off: true, icon: "monument", src: wp("Arch_of_Constantine"),
+    body: "Constantine’s triumphal arch is opened in Rome. Much of its decoration is taken from older monuments: statues of Dacians from Trajan’s time stand above its columns, and panels from a great frieze of Trajan’s Dacian wars are set into it.", },
+  { y: 405, date: "AD 405–406", title: "Radagaisus leads a Gothic host into Italy", place: "Fiesole, near Florence", ll: [11.29, 43.81], off: true, icon: "migration", src: wp("Radagaisus"),
+    body: "A pagan Gothic king, Radagaisus, invades Italy and besieges Florence. The general Stilicho relieves the city and traps him in the hills of Fiesole. Radagaisus is executed on 23 August 406, and 12,000 of his better fighters are taken into the Roman army." + AWAY,
+    pic: ["85-1.jpg", "A 3rd-century sarcophagus showing Romans fighting barbarians; it is not this war."] },
 ];
 
 /* Added to events that already tell the same moment. */

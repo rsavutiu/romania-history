@@ -237,11 +237,11 @@ const STRIP = [fort("Praetorium (of Mehadia)"), ...CREST, ...FAGARAS, ...BEND, .
 const BANAT_SOUTH = [fort("Praetorium (of Mehadia)"), river(D, [22.4, 44.72], W_DANUBE)];
 add("dacia-trajan", "roman", 107, 117, "DACIA", "Roman province of Dacia under Trajan (106 – 117)", [23.6, 46.1], "rome-dacia",
   "Banat and Transylvania. English Wikipedia puts Oltenia, Muntenia and southern Moldavia in Moesia Inferior at this stage and says most of the Banat was given up in 118; other historians draw both differently. The western edge here, out towards the Tisza, is the weakest part.",
-  [river(D, [21.35, 44.85], [22.4, 44.72]), ...CREST, ...FAGARAS, ...FRONTIER,
+  [river(D, [21.0, 44.76], [22.4, 44.72]), ...CREST, ...FAGARAS, ...FRONTIER,
    ...WEST_N.slice().reverse(), [21.8, 46.17], [21.1, 46.2], [20.45, 46.15], [20.35, 45.65], [20.75, 45.2]]);
 add("moesia-north", "roman", 107, 117, "MOESIA INFERIOR (north bank)", "Lands north of the Danube attached to Moesia Inferior (106 – 118)", [25.6, 44.5], "rome-moesia",
-  "Oltenia, the Muntenian plain and southern Moldavia, as English Wikipedia describes them; given up or reorganised under Hadrian. The northern edge follows the Carpathian foothills and reaches the fort at Poiana (Piroboridava); it is an estimate.",
-  [river(D, [22.4, 44.72], [28.0, 45.32]), river("Siret", [27.95, 45.45], [27.35, 45.95]), [27.22, 46.015], [26.75, 45.8], ...FRONT_SE.slice().reverse(), ...FAGARAS.slice().reverse(), ...CREST.slice().reverse()]);
+  "Oltenia, the Muntenian plain and southern Moldavia, as English Wikipedia describes them; given up or reorganised under Hadrian. The northern edge follows the Carpathian foothills and reaches the fort at Poiana (Piroboridava); it is an estimate, and past the south-eastern bend it is drawn along Dacia's frontier as far as the fort of Angustia, so that the two meet.",
+  [river(D, [22.4, 44.72], [28.0, 45.32]), river("Siret", [27.95, 45.45], [27.35, 45.95]), [27.22, 46.015], ...ARC.slice(0, at(ARC, EAST_FORTS[0]) + 1).reverse(), ...FRONT_SE.slice().reverse(), ...FAGARAS.slice().reverse(), ...CREST.slice().reverse()]);
 add("dacia-superior", "roman", 118, 123, "DACIA SUPERIOR", "Dacia Superior (c. 118 – c. 123)", [23.6, 46.4], "rome-dacia",
   "Trajan's province, renamed and cut back: most of the Banat was given up, though how much is disputed. The western edge is the Barrington Atlas line of about AD 200 (via the Ancient World Mapping Center): it takes in Arcidava, Berzobis and the gold mountains of the Apuseni, and leaves the lower Mureș outside, although there were Roman forts down that river. The northern and eastern frontier is drawn just outside the frontier forts, and in the south-east along the Barrington Atlas line (via the Ancient World Mapping Center); the southern edges are estimates.",
   [...WEST_S, ...WEST_N.slice(1), ...FRONTIER.slice().reverse(), ...FAGARAS.slice().reverse(), ...CREST.slice().reverse(), ...BANAT_SOUTH]);
@@ -273,9 +273,13 @@ const AUR_W = [[21.45, 41.98], [21.3, 42.5], [21.8, 43.4], [22.05, 44.2]];
 add("aureliana", "roman", 271, 292, "DACIA AURELIANA", "Dacia Aureliana, the new Dacia south of the Danube (271/275 – c. 285)", [23.1, 43.45], "rome-late",
   "Aurelian's replacement province, with its capital at Serdica. It ran along the Danube from about Orșova to the mouth of the Iskăr and south towards Scupi and Pautalia; the inland edges are estimates. Later split into Dacia Ripensis and Dacia Mediterranea.",
   [river(D, [22.45, 44.72], [24.46, 43.74]), [24.2, 43.2], [23.75, 42.55], [22.75, 42.15], ...aw("ad200", 79, [22.28, 41.94], [21.45, 42.0]), ...AUR_W]);
+/* The two walls taken as the edge of Constantine's foothold, west to east: written once, for the outline and the walls. */
+const NOVAC_N = fixedPts([[22.7, 44.65], [24.767, 44.483], [26.02, 44.94], [26.55, 45.083]]);
+const LOWER_WALL = fixedPts([[28.19, 45.7], [28.4, 45.67], [28.62, 45.72], [28.95, 45.74], [29.25, 45.78], [29.55, 45.82]]);
 add("constantine", "roman", 328, 367, "ROMAN FOOTHOLD?", "Constantine's foothold north of the Danube (328 – c. 367); its extent is not known", [24.1, 44.1], "rome-late",
-  "Constantine had bridged the Danube at Sucidava by 328, repaired the road to Romula and, in 336, beat the Goths north of the river and took the title Dacicus Maximus, which some scholars read as a partial reconquest. The bridge was gone by Valens's war of 367. No source read for this map says how far Roman control reached. Stopping it at the northern Brazda lui Novac is an assumption made for the drawing.",
-  [river(D, [22.7, 44.55], [26.6, 44.07]), [26.5, 44.4], [26.02, 44.94], [24.767, 44.483], [22.75, 44.65]]);
+  "Constantine had bridged the Danube at Sucidava by 328, repaired the road to Romula and, in 336, beat the Goths north of the river and took the title Dacicus Maximus, which some scholars read as a partial reconquest. The bridge was gone by Valens's war of 367. No source read for this map says how far Roman control reached. Taking two walls as its edge is an assumption made for the drawing: the northern Brazda lui Novac, which some date to 322 and others to the 1st century, and the Lower Trajan's Wall in southern Bessarabia, which some researchers think Romans built under Constantine and others give to the Goth Athanaric. The stretch joining the two, from the eastern end of the Brazda to the Prut, is an estimate.",
+  [river(D, [22.7, 44.55], [28.2, 45.4]), river(D + "+Bratul Sfintu Gheorghe", [28.2, 45.4], [29.6, 44.9]), coast("Romania", [29.6, 44.85], [29.66, 45.22]), coast("Ukraine", [29.66, 45.22], [29.64, 45.83]),
+    ...LOWER_WALL.slice().reverse(), [27.9, 45.52], [27.3, 45.3], ...NOVAC_N.slice().reverse()]);
 /* The land Rome held after the first war. */
 /* Rounded once here, because a Roman and a Dacian area share it: both must get the same curve. */
 const HELD_102 = curve([[21.7, 45.4], [22.0, 45.7], [22.6, 45.75], [23.15, 45.72], [23.35, 45.45], [24.0, 45.4], [24.5, 45.2], [25.4, 45.05], [26.45, 45.22], [26.9, 45.65]])
@@ -301,7 +305,8 @@ const MEET = crossing(TH_RAW[0], TH_RAW[1], AW.ad200[80][3], AW.ad200[80][4]);
 const TH_N = [MEET, ...TH_RAW.slice(1)];
 const MAC_N = aw("ad200", 79, [19.95, 42.0], [24.57, 40.95]);
 const DAL_E = aw("ad200", 78, [20.31, 44.7], [19.59, 41.64]);
-const PANN = aw("ad200", 77, [17.94, 47.75], [17.7, 44.66]);
+/* Ends on a corner of the Sava line, so that both Pannonias and Dalmatia meet in one point. */
+const PANN = [...aw("ad200", 77, [17.94, 47.75], [17.7, 44.66]).slice(0, -1), [17.716, 44.654]];
 const SAVA_S = aw("ad200", 41, [14.33, 45.46], [20.45, 44.82]);
 /* Thracia's first northern line, north of the Haemus, with Nicopolis ad Istrum and Marcianopolis inside Thracia
    (an estimate; no AWMC line for it), from Moesia Superior's border to the coast. */
@@ -337,10 +342,10 @@ add("thracia-haemus", "roman", 200, 292, "THRACIA", "Roman province of Thracia, 
   [...TH_N, coast("Bulgaria", [27.58, 42.57], [27.98, 42.0]), [28.3, 41.2], [26.0, 40.6], [24.6, 40.6], ...MAC_E.slice().reverse(), ...aw("ad200", 80, [22.08, 42.07], MEET)]);
 add("macedonia-rep", "roman", -146, 45, "MACEDONIA", "Roman province of Macedonia (146 BC – AD 45)", [22.4, 41.6], "rome-balkans",
   "Made a province after the Fourth Macedonian War, in 146 BC. Notionally its northern border ran from Lissus on the Adriatic east to the Hebrus, the border with Thrace, but these borders were only loosely defined; this outline is an estimate. Most of it lies south of this map.",
-  [[19.5, 42.0], [20.6, 42.25], [21.6, 42.3], [22.6, 42.4], [23.4, 42.2], [24.4, 41.9], [25.6, 41.75], [26.3, 41.7], [26.3, 40.5], [19.5, 40.5]]);
+  [[19.5, 42.0], [20.6, 42.25], [21.6, 42.3], [22.356, 42.315], [22.57, 42.59], [23.4, 42.2], [24.4, 41.9], [25.6, 41.75], [26.3, 41.7], [26.3, 40.5], [19.5, 40.5]]);
 add("macedonia", "roman", 46, 292, "MACEDONIA", "Roman province of Macedonia (AD 46 – Diocletian)", [22.0, 41.55], "rome-balkans",
   "After AD 46 its north-eastern part went to the new province of Thracia. Most of the province lies south of this map." + AWMC_NOTE,
-  [...MAC_N, [24.6, 40.0], [19.5, 40.0], ...DAL_ES.filter(p => p[1] < 41.95).reverse()]);
+  [...MAC_N, [24.6, 40.6], [24.6, 40.0], [19.5, 40.0], ...DAL_ES.filter(p => p[1] < 41.95).reverse()]);
 add("dalmatia", "roman", 10, 292, "DALMATIA", "Roman province of Dalmatia (1st c. – Diocletian)", [18.3, 44.05], "rome-balkans",
   "The southern part of the old province of Illyricum, from the Adriatic coast over the Dinaric mountains towards the Sava and the Drina; it covered much of today's Croatia, Bosnia and Herzegovina, Montenegro and western Serbia. Illyricum was split into Dalmatia and Pannonia after the great revolt of AD 6 – 9, but the exact date is not clear; the ruler uses AD 10. The western part lies off this map." + AWMC_NOTE,
   [...SAVA_S, ...DAL_E, [19.4, 41.5], [17.0, 42.4], [15.4, 43.6], [14.2, 45.0]]);
@@ -358,13 +363,15 @@ add("pannonia-sup", "roman", 103, 292, "PANNONIA SUPERIOR", "Pannonia Superior, 
 /* Junctions on the Danube and the coast where the AWMC lines meet them. */
 const L = (id, a, b) => aw("late", id, a, b);
 const LATE_NOTE = " Borders after the Ancient World Mapping Center's map of the provinces after Diocletian, based on the Barrington Atlas (ODbL); along the Danube and the coast the outline follows this map's river and coastline. They are drawn unchanged until 602, which simplifies three centuries of changes.";
+/* The line between Pannonia Secunda and Savia, starting on a corner of the Sava line so that three provinces meet in one point. */
+const L94 = () => [Object.assign([17.716, 44.654], { fixed: true }), ...L(94, [17.7, 44.66], [17.94, 45.77]).slice(1)];
 const late = (id, short, name, label, who, basis, ring) => add(id, "roman", 293, 602, short, name, label, who, basis + LATE_NOTE, ring);
 late("scythia", "SCYTHIA", "Scythia Minor, late Roman province (c. 293 – 7th c.)", [28.45, 44.55], "rome-late",
   "Made a separate province by Diocletian, between the lower Danube and the Black Sea, in today's Dobruja; it was detached from Moesia Inferior.",
   [river(D, [27.56, 44.19], [28.2, 45.4]), river(D + "+Bratul Sfintu Gheorghe", [28.2, 45.4], [29.6, 44.9]), coast("Romania", [29.6, 44.85], [28.58, 43.74]), coast("Bulgaria", [28.58, 43.74], [28.21, 43.39]), ...L(76, [28.21, 43.39], [27.56, 44.19])]);
 late("moesia-2", "MOESIA II", "Moesia Secunda (c. 293 – 7th c.)", [26.0, 43.55], "rome-late",
   "The eastern part of the old Moesia Inferior, between the Danube and the Haemus.",
-  [river(D, [24.34, 43.7], [27.56, 44.19]), ...L(76, [27.56, 44.19], [28.21, 43.39]), coast("Bulgaria", [28.21, 43.39], [27.82, 42.69]), ...L(77, [27.82, 42.69], [24.11, 43.08]), ...L(78, [24.11, 43.08], [24.34, 43.7])]);
+  [river(D, [24.34, 43.7], [27.56, 44.19]), ...L(76, [27.56, 44.19], [28.21, 43.39]), coast("Bulgaria", [28.21, 43.39], [27.82, 42.69]), [27.733, 42.715], ...L(77, [27.62, 42.776], [24.11, 43.08]), ...L(78, [24.11, 43.08], [24.34, 43.7])]);
 late("dacia-rip", "DACIA RIPENSIS", "Dacia Ripensis, 'Dacia on the river bank' (after Diocletian)", [23.2, 43.85], "rome-late",
   "One of the two provinces made from Aurelian's Dacia: the strip along the Danube, with its capital at Ratiaria.",
   [river(D, [22.18, 44.48], [24.34, 43.7]), ...L(78, [24.34, 43.7], [24.11, 43.08]), ...L(88, [24.11, 43.08], [22.18, 44.48])]);
@@ -400,13 +407,13 @@ late("macedonia-late", "MACEDONIA", "Macedonia after Diocletian (c. 293 – 7th 
   [...L(86, [20.61, 41.92], [22.85, 41.77]), ...L(78, [22.85, 41.77], [24.5, 40.91]), [24.6, 40.0], [20.2, 40.0], ...L(85, [20.42, 40.3], [20.61, 41.92])]);
 late("pannonia-2", "PANNONIA II", "Pannonia Secunda, around Sirmium (c. 293 – 5th c.)", [19.0, 45.2], "rome-late",
   "The south of the old Pannonia Inferior, formed in 296 between the Drava, the Danube and the Sava, with Sirmium as its capital. Roman rule in Pannonia faded in the 5th century.",
-  [river(D, [18.92, 45.62], [20.45, 44.83]), ...L(93, [20.45, 44.82], [17.7, 44.66]), ...L(94, [17.7, 44.66], [17.94, 45.77]), ...L(95, [17.94, 45.77], [18.92, 45.62])]);
+  [river(D, [18.92, 45.62], [20.45, 44.83]), ...L(93, [20.45, 44.82], [17.7, 44.66]), ...L94(), ...L(95, [17.94, 45.77], [18.92, 45.62])]);
 late("valeria", "VALERIA", "Valeria, the northern part of Lower Pannonia (c. 293 – 5th c.)", [18.4, 46.8], "rome-late",
   "The north of the old Pannonia Inferior, formed in 296, with its capital at Sopianae (Pécs). Roman rule in Pannonia faded in the 5th century.",
   [river(D, [17.94, 47.76], [18.92, 45.62]), ...L(95, [18.92, 45.62], [17.94, 45.77]), ...L(94, [17.94, 45.77], [17.94, 47.75])]);
 late("savia", "SAVIA", "Savia, on the Sava (c. 293 – 5th c.)", [16.8, 45.5], "rome-late",
   "The southern part of the old Pannonia Superior, along the Sava, formed in 295, with its capital at Siscia (Sisak); mostly west of this map.",
-  [...L(95, [15.68, 46.26], [17.94, 45.77]), ...L(94, [17.94, 45.77], [17.7, 44.66]), ...L(93, [17.7, 44.66], [14.33, 45.46]), [14.2, 46.2]]);
+  [...L(95, [15.68, 46.26], [17.94, 45.77]), ...L94().reverse(), ...L(93, [17.7, 44.66], [14.33, 45.46]), [14.2, 46.2]]);
 
 /* Peoples */
 add("getae", "people", -650, -61, "GETAE", "Lands of the Getae (approximate)", [26.0, 44.35], "getae",
@@ -795,7 +802,7 @@ add("basarabi", "culture", -850, -651, "Basarabi", "Basarabi pottery style, earl
 /* ---------- write ---------- */
 const db = open();
 const cols = db.prepare("PRAGMA table_info(regions)").all().map(c => c.name);
-for (const c of ["people_id", "basis"]) if (!cols.includes(c)) db.exec(`ALTER TABLE regions ADD COLUMN ${c} TEXT`);
+for (const c of ["people_id", "basis", "assumed_json"]) if (!cols.includes(c)) db.exec(`ALTER TABLE regions ADD COLUMN ${c} TEXT`);
 const place = db.prepare("SELECT lon, lat FROM places WHERE name = ?");
 /* A third element, 1, marks a point on a real line (river, coast, fort, crest): the page keeps those exact when it rounds and waves a people's area. */
 const round = p => p.real ? [+p[0].toFixed(3), +p[1].toFixed(3), 1] : [+p[0].toFixed(3), +p[1].toFixed(3)];
@@ -847,6 +854,34 @@ const back = { ...trans, name: trans.name + " (after the return)", start_year: 2
   line_json: JSON.stringify(RETURNED.map(p => [p[0], p[1]])) };
 delete back.id;
 db.prepare(`INSERT INTO works (${Object.keys(back).join(",")}) VALUES (${Object.keys(back).map(() => "?").join(",")})`).run(...Object.values(back));
+/* Stretches of the empire's outer edge that rest on no source: the page draws the frontier line dashed there. Each is
+   the part of an area's outline from one point to another, going the way the ring runs. Edges drawn on a river, the
+   coast, an atlas line or beside forts stay solid, as do inner lines between provinces, which the heavy line never follows. */
+const ASSUMED = {
+  /* Its northern and eastern edges, only loosely defined; the empire's outer edge until AD 14. */
+  "macedonia-rep": [[[19.5, 42.0], [26.3, 40.5]]],
+  /* The two walls taken as its edge, the stretch joining them and the western end. */
+  constantine: [[LOWER_WALL.at(-1), [22.7, 44.55]]],
+  /* Only the names inside are sourced, not the line round them. */
+  "rome-102": [[[27.35, 45.95], [21.35, 44.85]]],
+  /* The foothill edge north of the Siret. */
+  "moesia-north": [[[27.35, 45.95], ARC[at(ARC, EAST_FORTS[0])]]],
+  /* The western edge out towards the Tisza. */
+  "dacia-trajan": [[WEST_N[0], [21.0, 44.76]]],
+  /* The hand-made join between the Limes Alutanus and the part of the Transalutanus taken back. */
+  "dacia-malvensis-return": [[[24.32, 45.02], RETURNED[0]]],
+};
+db.exec("UPDATE regions SET assumed_json = NULL");
+for (const [id, parts] of Object.entries(ASSUMED)) {
+  const ring = JSON.parse(db.prepare("SELECT ring_json FROM regions WHERE id = ?").get(id).ring_json);
+  const find = q => { const i = ring.reduce((b, p, i) => km(p, q) < km(ring[b], q) ? i : b, 0); if (km(ring[i], q) > 12) throw new Error(id + ": no corner near " + [q[0], q[1]]); return i; };
+  const lines = parts.map(([from, to]) => { const a = find(from), b = find(to), out = []; for (let i = a; ; i = (i + 1) % ring.length) { out.push(ring[i].slice(0, 2)); if (i === b) return out; } });
+  db.prepare("UPDATE regions SET assumed_json = ? WHERE id = ?").run(JSON.stringify(lines), id);
+  console.log("assumed", id, lines.map(l => l.length + " points " + JSON.stringify(l[0]) + " > " + JSON.stringify(l.at(-1))).join("; "));
+}
+const wall = (label, pts, note) => { if (db.prepare("UPDATE works SET line_json = ?, start_year = 328, end_year = 367, note = ? WHERE label = ?").run(JSON.stringify(pts.map(p => [p[0], p[1]])), note, label).changes !== 1) throw new Error("no wall " + label); };
+wall("Brazda lui Novac (north)", NOVAC_N, "Earth rampart and ditch, also called Constantine's Wall. Often dated to 322 or to Constantine's reign, but some date it to the 1st century; its eastern end and length are disputed. Shown with Constantine’s foothold, 328 – c. 367. Very rough line.");
+wall("Valul lui Traian de Jos", LOWER_WALL, "About 126 km from Vadul lui Isac on the Prut to Lake Sasyk, near Tatarbunary. Nothing shows Trajan built it. It has been dated to the 3rd century and attributed to the Goth Athanaric; more recent work gives it to the Romans under Constantine, and on that view it is shown here, 328 – c. 367, as part of the edge of his foothold. Rough line.");
 db.exec("COMMIT");
 console.log("regions:", db.prepare("SELECT count(*) n FROM regions").get().n);
 for (const t of T) console.log(t.id.padEnd(14), JSON.parse(db.prepare("SELECT ring_json FROM regions WHERE id=?").get(t.id).ring_json).length, "points");

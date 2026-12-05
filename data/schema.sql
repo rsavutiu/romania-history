@@ -35,7 +35,8 @@ CREATE TABLE IF NOT EXISTS regions (
   label_lat   REAL NOT NULL,
   ring_json   TEXT NOT NULL,          -- JSON array of [lon, lat]; approximate reconstruction
   people_id   TEXT REFERENCES peoples(id),  -- what the reader sees when clicking the area
-  basis       TEXT                    -- how the outline was drawn, shown to the reader
+  basis       TEXT,                   -- how the outline was drawn, shown to the reader
+  assumed_json TEXT                   -- stretches of a Roman edge that rest on no source ([[[lon, lat], ...], ...]): drawn dashed
 );
 
 CREATE TABLE IF NOT EXISTS events (

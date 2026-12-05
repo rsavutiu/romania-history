@@ -131,6 +131,7 @@ const data = {
     const pts = JSON.parse(r.ring_json).map(p => xy(p[0], p[1]));
     const real = JSON.parse(r.ring_json).map(p => p[2] ? 1 : 0);
     return { id: r.id, name: r.name, short: r.short, kind: r.kind, from: r.start_year, to: r.end_year, who: r.people_id, basis: r.basis || "", ...(real.includes(1) ? { real: real.join("") } : {}),
+      ...(r.assumed_json ? { soft: JSON.parse(r.assumed_json).map(l => toD(l.map(p => xy(p[0], p[1])))).join("") } : {}),
       d: "M" + pts.map(p => p.join(",")).join("L") + "Z",
       box: [0, 1].map(k => Math.min(...pts.map(p => p[k]))).concat([0, 1].map(k => Math.max(...pts.map(p => p[k])))), c: xy(r.label_lon, r.label_lat) };
   }),

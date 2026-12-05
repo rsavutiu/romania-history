@@ -69,6 +69,8 @@ h1{font:700 clamp(32px,5vw,52px)/1.05 Cinzel,Georgia,serif;margin:0 0 10px;text-
 .pl.on{opacity:1;visibility:visible}
 .pl{--b:1.6}.pl.fort{--b:1.9}.pl.fortress{--b:1.75}.pl.city{--b:1.65}.pl.citadel{--b:1.5}.pl.dava,.pl.greek,.pl.neolithic,.pl.ancient{--b:1.4}
 .pl .s{transform:scale(calc(var(--b) * var(--z,1)))}
+.pl.capital{--b:1.7}.pl.capital text{font-size:16px;fill:#5a160c}
+.pl .capart{image-rendering:pixelated;filter:drop-shadow(0 0 1px #f3f2ea) drop-shadow(0 0 1px #f3f2ea)}
 .pl .hit{fill:transparent;stroke:none}
 .pl .sym{stroke:#f3f2ea;stroke-width:.9;stroke-linejoin:round}
 .pl.fort .sym{fill:#2b2b2b}.pl.fortress .sym{fill:#8c1d10;stroke:#1c0603;stroke-width:1}.pl.city .sym{fill:#b4321f}
@@ -137,11 +139,14 @@ h1{font:700 clamp(32px,5vw,52px)/1.05 Cinzel,Georgia,serif;margin:0 0 10px;text-
 .reg.roman{stroke-width:calc(.8px*var(--k));stroke-opacity:.75}
 /* The edge of the empire as a whole, far heavier than the lines between its provinces. */
 #limes,#limes *{pointer-events:none}
-#inside path{fill:#000;stroke:#000;stroke-width:1.2;stroke-linejoin:round}
+/* The mask covers hairline slits between provinces; zoomed far in it narrows, or it would swallow the frontier itself. */
+#inside path{fill:#000;stroke:#000;stroke-width:min(1.2px,calc(2px*var(--k)));stroke-linejoin:round}
 #limes .front{fill:none;stroke-linejoin:round;stroke-linecap:round}
 #limes .front.glow{stroke:#ffd45e;stroke-opacity:.45;stroke-width:calc(19px*var(--k))}
 #limes .front.case{stroke:#fff1c9;stroke-width:calc(12.5px*var(--k))}
 #limes .front.line{stroke:#9c140d;stroke-width:calc(9px*var(--k))}
+#limes .front.soft{stroke-linecap:butt;stroke-dasharray:calc(11px*var(--k)) calc(10px*var(--k))}
+#unsure{fill:none;stroke:#000;stroke-width:calc(22px*var(--k));stroke-linejoin:round;stroke-linecap:butt}
 /* While it marches, the moving shape stands in for the provinces' own fills. */
 #marching{display:none}.advancing #marching{display:inline}.advancing #rest{display:none}
 #marching .taken{fill:#c2312a;fill-opacity:.2;stroke:none}
@@ -657,7 +662,7 @@ header .wrap,main.band>.wrap{max-width:1760px}
 <footer class="band foot"><div class="wrap">
   <p>Pink lines are peoples on the move: the strong part is how far they have come by the year on the ruler. A solid line means the accounts name the places along it, a dashed one is a modern reconstruction; in both the way between points is guessed, and most single years are placed by hand. Only peoples that a source read for this page describes as moving have a line. Tap a line, or its name above the map, to read what is known.</p>
   <p>The flags, flames and small pictures that mark events were generated with <a href="https://pixellab.ai/" target="_blank" rel="noopener">PixelLab</a> from written descriptions. They are signs for the eye: no flag here is a record of a real standard (the Dacian draco is the one with ancient pictures behind it), and flames mark a raid, sack or siege the event tells of, not proof of burning at that spot.</p>
-  <p>The heavy red line is the outer edge of all the Roman provinces as drawn here; it is not a separate record of a frontier, and client kingdoms are outside it. When the extent changes, the line marches from the old shape to the new: that is an animation, not evidence of how or how fast the border moved.</p>
+  <p>The heavy red line is the outer edge of all the Roman provinces as drawn here; it is not a separate record of a frontier, and client kingdoms are outside it. Where the line is dashed, that stretch rests on no source: it is an estimate or an assumption made for the drawing. A solid line is better grounded, though still a reconstruction. When the extent changes, the line marches from the old shape to the new: that is an animation, not evidence of how or how fast the border moved.</p>
   <p>The names and bars above the time ruler follow the tables of Wikipedia’s <a href="https://en.wikipedia.org/wiki/List_of_Roman_emperors" target="_blank" rel="noopener">List of Roman emperors</a> (<a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>), shortened; who counts as emperor is a matter of judgement. Reigns are shown by whole years, so a year of change shows everyone who ruled during it. The claimants were chosen for this page.</p>
   <p>Ancient frontiers were rarely lines. Each shaded area is a reconstruction made for this page: where a source names a river as a limit the outline follows the river, Roman Dacia is drawn through its surveyed frontier forts, and everything else is an estimate. Where a source names a mountain range as the limit, the edge follows today’s main ridge, traced from elevation data; that is an assumption, not a surveyed ancient line. The edges of peoples, cultures and Dacian realms are drawn as smooth curves through estimated points, with a wide faint band to show that nobody knows the line. Borders change on the ruler only where a source gives a dated change; between two changes they are shown as unchanged, which does not mean nothing moved. The two Borders buttons beside the ruler jump from one change to the next, and the line under the map says what changed. Campaign routes join known or proposed stops with straight lines. Tap an area to see how it was drawn. Prehistoric cultures are zones of related finds, not states. The Tisza above Szeged is traced through riverside towns. Also, several dates (Tărtăria, Helis, the early Greek foundations) are still debated. The ruler is stretched where events are dense: the Palaeolithic is compressed, antiquity is spread out. Rivers, lakes and coastline: Natural Earth. The inland borders of the Roman provinces south of the Danube and in Pannonia, and the outer frontier of Roman Dacia, follow the Barrington Atlas of the Greek and Roman World as published by the <a href="https://github.com/AWMC/geodata" target="_blank" rel="noopener">Ancient World Mapping Center</a> (provinces c. AD 200 and after Diocletian), under the <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">Open Database License</a>; the outlines made from them are under the same licence. Along the Danube and the coast they follow the Natural Earth river and coastline instead, and the late provinces are shown unchanged from about 293 to 602, which simplifies. Today's borders are not drawn: they did not exist in the times shown.</p>
   <p>Terrain: shaded relief made for this page from the <a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">Terrain Tiles</a> open dataset (<a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md" target="_blank" rel="noopener">data sources and credits</a>), which for this area draws on EU-DEM, produced using Copernicus data and information funded by the European Union, and on SRTM, GMTED2010 and ETOPO1 data from the US Geological Survey and NOAA. Zoomed in, the main area uses finer data, about 100 m between height points; the margins stay coarser. Colours show height, from green lowland to brown mountain and grey rock; the seas are shaded by depth from the same dataset. Heights are exaggerated in the shading. It shows today’s land: rivers, the delta and the coast have moved since antiquity. Names of mountains, plains, rivers and passes are modern ones, placed by hand and approximately.</p>
@@ -716,6 +721,8 @@ const ICONS = {
 const glyph = (name, scale = 1) => `<g class="glyph" transform="scale(${scale})">${ICONS[name] || ICONS.village}</g>`;
 /* The ring where the two swords meet. A path, so the markers' circle styles leave it alone. */
 const CLANK = `<path class="clank" d="M-4 0a4 4 0 1 0 8 0a4 4 0 1 0 -8 0Z"/>`;
+/* The capitals wear a picture instead of a symbol: data/icons/<name>.png. */
+const CAPITAL_ART = { Rome: "eagle", Constantinople: "newrome" };
 /* Site symbols, in screen pixels. */
 const SITE = {
   fort: `<path class="sym" d="M-3 3V-3H-1.4V-1.6H1.4V-3H3V3Z"/>`,
@@ -782,7 +789,7 @@ svg.innerHTML =
        ? `<g style="transform:translate(${g.xy[0]}px,${g.xy[1]}px) scale(var(--k))"><path class="passmark" d="M-6 3Q-2-4 0-1Q2-4 6 3Z"/></g><text class="geo pass" x="${g.xy[0]}" y="${g.xy[1] + 14}">${esc(g.n)}</text>`
        : `<text class="geo ${g.kind}" x="${g.xy[0]}" y="${g.xy[1]}" transform="rotate(${g.rot} ${g.xy[0]} ${g.xy[1]})">${esc(g.n)}</text>`).join("")}
    ${DATA.towns.map(t => `<g class="town"><circle cx="${t.xy[0]}" cy="${t.xy[1]}"/><text x="${t.xy[0] + 6}" y="${t.xy[1] - 5}">${esc(t.n)}</text></g>`).join("")}
-   ${DATA.places.map((p, i) => [p, i]).sort((a, b) => !!a[0].leg - !!b[0].leg).map(([p, i]) => `<g class="pl ${esc(p.kind)}${p.major ? " major" : ""}${p.info ? " has" : ""}" data-p="${i}"><g ${at2(p.xy)}><g class="s"><circle class="hit" r="6.5"/>${SITE[p.kind] || SITE.city}</g><text x="5" y="11">${esc(p.n.replace(/, Greek city$/, ""))}</text>${(p.leg || []).map(vexillum).join("")}</g></g>`).join("")}
+   ${DATA.places.map((p, i) => [p, i]).sort((a, b) => !!a[0].leg - !!b[0].leg).map(([p, i]) => `<g class="pl ${esc(p.kind)}${p.major ? " major" : ""}${p.info ? " has" : ""}" data-p="${i}"><g ${at2(p.xy)}><g class="s"><circle class="hit" r="${p.kind === "capital" ? 12 : 6.5}"/>${CAPITAL_ART[p.n] && DATA.icons?.[CAPITAL_ART[p.n]] ? `<image class="capart" href="${DATA.icons[CAPITAL_ART[p.n]]}" x="-13" y="-17" width="26" height="26"/>` : SITE[p.kind] || SITE.city}</g><text x="5" y="11">${esc(p.n.replace(/, Greek city$/, ""))}</text>${(p.leg || []).map(vexillum).join("")}</g></g>`).join("")}
    ${DATA.raids.map((r, i) => `<g class="raid" data-a="${i}"><g style="transform:translate(${r.xy[0]}px,${r.xy[1]}px) scale(var(--k))">${sprite64Raid(i)}</g><text x="${r.xy[0]}" y="${r.xy[1] - 12}">${esc(r.n)}</text></g>`).join("")}
    ${DATA.regions.map(r => `<text class="rlab" data-r="${esc(r.id)}" x="${r.c[0]}" y="${r.c[1]}">${esc(r.short)}</text>`).join("")}
    ${DATA.standard ? DATA.regions.filter(r => r.kind === "roman").map(r => `<g class="std" data-r="${esc(r.id)}" ${at2(r.c)}><g transform="translate(${-r.short.length * 4.9 - 4} -5)"><image href="${DATA.standard}" x="-86" y="-50" width="86" height="86"/></g></g>`).join("") : ""}
@@ -1007,7 +1014,7 @@ const shortUnit = u => u.replace(/\s*\([^)]*\)/g, "").replace(/^A numerus from P
   .replace(/\bCohors\b/, "Coh.").replace(/\bLegio\b/, "Leg.").replace(/\bNumerus\b/, "Num.").replace(/\bClassis\b/, "Cl.").replace(/\s+/g, " ").trim();
 const unitLine = (p, yr) => { const u = mapUnits(p, yr); return u.slice(0, 2).map(shortUnit).join(" · ") + (u.length > 2 ? " +" + (u.length - 2) : ""); };
 /* Half the width of a point's symbol on screen, before the zoom factor. */
-const HALF = { fort: 6, fortress: 10, city: 6.5, citadel: 8.5, dava: 8, greek: 8, neolithic: 8, ancient: 7 };
+const HALF = { capital: 14, fort: 6, fortress: 10, city: 6.5, citadel: 8.5, dava: 8, greek: 8, neolithic: 8, ancient: 7 };
 function placeLabels() {
   const els = [...svg.querySelectorAll("[data-p]")], rect = svg.getBoundingClientRect();
   const had = new Set(els.filter(el => el.classList.contains("lab")));
@@ -1059,7 +1066,7 @@ function placeLabels() {
   placeNames(k, boxes, hit);
   const here = EV[cur].xy, atEvent = p => Math.hypot(p.xy[0] - here[0], p.xy[1] - here[1]) < 3;
   els.forEach(el => el.classList.toggle("here", atEvent(DATA.places[el.dataset.p])));
-  const tier = el => el.classList.contains("on") && (view.w < 700 || el.matches(".major,.here,.city,.fortress,.citadel,.greek,.neolithic,.ancient"));
+  const tier = el => el.classList.contains("on") && (view.w < 700 || el.matches(".major,.here,.capital,.city,.fortress,.citadel,.greek,.neolithic,.ancient"));
   const z = zoomSize(), half = p => (HALF[p.kind] || 7) * z, yr = Math.floor(Y + 1e-6);
   const shown = els.filter(tier).map(el => ({ el, p: DATA.places[el.dataset.p] }))
     .filter(({ p }) => p.xy[0] >= view.x && p.xy[0] <= view.x + view.w && p.xy[1] >= view.y && p.xy[1] <= view.y + view.w * .7);
@@ -1075,7 +1082,7 @@ function placeLabels() {
     flag.style.setProperty("--vx", ((bx - x) / k).toFixed(1) + "px");
     boxes.push([bx - w, top, bx + w, foot]);
   });
-  const rank = p => (p.major ? 0 : 3) + ({ fortress: 0, citadel: .5, greek: .8, neolithic: .9, ancient: .9, city: 1, dava: 1.2 }[p.kind] ?? 2) - (p.units ? .1 : 0);
+  const rank = p => (p.major ? 0 : 3) + ({ capital: -1, fortress: 0, citadel: .5, greek: .8, neolithic: .9, ancient: .9, city: 1, dava: 1.2 }[p.kind] ?? 2) - (p.units ? .1 : 0);
   shown.sort((a, b) => atEvent(b.p) - atEvent(a.p) || !!b.p.major - !!a.p.major || had.has(b.el) - had.has(a.el) || rank(a.p) - rank(b.p) || a.p.n.localeCompare(b.p.n));
   /* Fewer names from far off; close in, every point that finds room gets one, and forts their garrison under it. */
   let room = view.w < 520 ? Infinity : view.w < 700 ? 90 : 40;
@@ -1123,7 +1130,7 @@ function placeLabels() {
 }
 
 /* Pointing at or tapping any point shows its name. */
-const KIND = { fort: "Roman fort", fortress: "Roman legionary fortress", city: "Roman city or town", citadel: "Dacian fortified site", dava: "Dacian or Getic settlement", greek: "Greek city", neolithic: "Stone or Copper Age settlement", ancient: "Early town" };
+const KIND = { capital: "Capital of the empire", fort: "Roman fort", fortress: "Roman legionary fortress", city: "Roman city or town", citadel: "Dacian fortified site", dava: "Dacian or Getic settlement", greek: "Greek city", neolithic: "Stone or Copper Age settlement", ancient: "Early town" };
 const SURE = { site: "Site known", area: "Area known, exact spot not", unknown: "Place uncertain: the marker is symbolic" };
 function nameAt(target) {
   const g = target.closest?.("[data-p],[data-a],[data-w],[data-m],[data-b],[data-r],.mk,.mkname,.town");
@@ -1255,6 +1262,7 @@ const limes = document.createElementNS("http://www.w3.org/2000/svg", "g");
 limes.id = "limes";
 limes.innerHTML = `<mask id="outside" maskUnits="userSpaceOnUse" x="-1200" y="-900" width="3400" height="2500"><rect x="-1200" y="-900" width="3400" height="2500" fill="#fff"/><g id="inside"></g><path d="${DATA.beyond}" fill="#000"/></mask>
   <mask id="home" maskUnits="userSpaceOnUse" x="-1200" y="-900" width="3400" height="2500"><rect x="-1200" y="-900" width="3400" height="2500" fill="#fff"/><path d="${DATA.beyond}" fill="#000"/></mask>
+  <mask id="sure" maskUnits="userSpaceOnUse" x="-1200" y="-900" width="3400" height="2500"><rect x="-1200" y="-900" width="3400" height="2500" fill="#fff"/><path id="unsure"/></mask>
   <g clip-path="url(#landclip)"><g id="rest" mask="url(#outside)"></g><g id="marching" mask="url(#home)"><path class="taken"/><path class="front glow"/><path class="front case"/><path class="front line"/></g></g>`;
 [...svg.querySelectorAll("path.reg")].at(-1).after(limes);
 const fields = new Map();
@@ -1320,7 +1328,11 @@ function restFrontier(list) {
   svg.classList.remove("advancing");
   const paths = list.map(r => `<path d="${r.d}"/>`).join("");
   $("inside").innerHTML = paths;
-  $("rest").innerHTML = ["glow", "case", "line"].map(c => `<g class="front ${c}">${paths}</g>`).join("");
+  /* Where the edge rests on no source, the solid line is cut away and a dashed one drawn in its place. */
+  const soft = list.map(r => r.soft || "").join("");
+  $("unsure").setAttribute("d", soft);
+  $("rest").innerHTML = `<g mask="url(#sure)">${["glow", "case", "line"].map(c => `<g class="front ${c}">${paths}</g>`).join("")}</g>` +
+    (soft ? ["case", "line"].map(c => `<path class="front ${c} soft" d="${soft}"/>`).join("") : "");
 }
 function frontier(yr) {
   const list = $("areas").checked ? romeAt(yr) : [], key = list.map(r => r.id).join();
@@ -1808,7 +1820,7 @@ svg.addEventListener("click", ev => {
   if (matchMedia("(max-width: 900px)").matches) $("panel").scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "nearest" });
 });
 /* A list of the described sites, for readers who cannot hit a small symbol. */
-const ROMAN = new Set(["fort", "fortress", "city"]);
+const ROMAN = new Set(["capital", "fort", "fortress", "city"]);
 /* The two lists under the map leave out the early settlements and towns: those are read from the map. */
 const siteList = roman => DATA.places.map((p, i) => [p, i]).filter(([p]) => p.info && p.kind !== "neolithic" && p.kind !== "ancient" && ROMAN.has(p.kind) === roman).sort((a, b) => b[0].major - a[0].major || a[0].n.localeCompare(b[0].n)).map(([p, i]) => `<button type="button" data-site="${i}">${p.pics[0] ? `<img src="${p.pics[0].src}" alt="" loading="lazy">` : ""}<b>${esc(p.n)}</b><small>${esc(KIND[p.kind])}</small></button>`).join("");
 $("sites").innerHTML = siteList(false);
@@ -1816,8 +1828,9 @@ $("rsites").innerHTML = siteList(true);
 const toSite = ev => {
   const b = ev.target.closest("button"); if (!b) return;
   const p = DATA.places[b.dataset.site];
-  stop(); cancelAnimationFrame(anim); setYear(Math.min(p.to, Math.max(p.from, ROMAN.has(p.kind) ? 160 : 90)));
-  zoomTo(frame(p.xy[0], p.xy[1], 170)); render(); openSite(+b.dataset.site);
+  stop(); cancelAnimationFrame(anim); setYear(Math.min(p.to, Math.max(p.from, p.kind === "capital" ? Math.floor(Y) : ROMAN.has(p.kind) ? 160 : 90)));
+  /* A capital lies off the home map, where frame() would stop short of it. */
+  zoomTo(outside(p.xy) ? { w: 420, x: p.xy[0] - 210, y: p.xy[1] - 147 } : frame(p.xy[0], p.xy[1], 170)); render(); openSite(+b.dataset.site);
   document.querySelector(".stage").scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
 };
 $("sites").addEventListener("click", toSite);
