@@ -146,12 +146,150 @@ EVENTS.push(
     pic: ["94-1.jpg", "A Gepid brooch of the 5th century."] },
 );
 
+/* The old one-line fillers, written again from the pages they cite. Those far from these lands are "elsewhere" entries
+   (wider: no marker, no picture, pinned to their real place); those on the Danube and in the Balkans are local entries. */
+const FAR = "It happened far from the lands on this map.";
+const WIDER = [
+  { y: -50, date: "50 – early 49 BC", title: "The Senate turns on Caesar", place: "Rome", ll: [12.49, 41.89], src: wp("Caesar%27s_civil_war"),
+    body: "As Caesar's command in Gaul nears its end, Pompey and his allies turn the Senate against him. In the first days of 49 BC it demands that he give up his provinces and his armies.",
+    details: FAR + " The war it started reached these lands too: Burebista's envoy Akornion went to Pompey." },
+  { y: -49, date: "January 49 BC", title: "Caesar crosses the Rubicon", place: "The Rubicon, north Italy (exact course disputed)", ll: [12.4, 44.09], src: wp("Crossing_the_Rubicon"),
+    body: "Caesar leads a single legion, the Thirteenth, across the Rubicon into Italy. Only elected magistrates could hold command in Italy, so crossing with an army made him a rebel.",
+    details: "Suetonius has him say “the die is cast”; Plutarch gives the words as a line of Menander. The exact date is unknown, most often put on the night of 10 to 11 January, and Suetonius shows Caesar hesitating. " + FAR },
+  { y: -48, date: "April – July 48 BC", title: "Caesar fails at Dyrrachium, then wins at Pharsalus", place: "Dyrrachium (Durrës, Albania)", ll: [19.45, 41.32], src: wp("Battle_of_Dyrrhachium_(48_BC)"),
+    body: "Caesar tries to wall in Pompey's army at Dyrrachium with siege lines about 17 miles long. Pompey breaks through, and Caesar withdraws into Thessaly.",
+    details: "The decisive battle came later that year at Pharsalus, and Caesar won it. Accounts of the losses at Dyrrachium differ. " + FAR },
+  { y: -47, date: "2 August 47 BC", title: "Veni, vidi, vici: Caesar at Zela", place: "Zela (Zile, Turkey)", ll: [35.89, 40.30], src: wp("Battle_of_Zela_(47_BC)"),
+    body: "Caesar defeats Pharnaces II of Pontus at Zela. Plutarch, writing about 150 years later, says Caesar reported it to Rome in three words: veni, vidi, vici.",
+    details: "Pharnaces fled to Sinope and then to his Bosporan kingdom on the northern Black Sea, where Asander killed him. " + FAR },
+  { y: -46, date: "4 January 46 BC", title: "Labienus checks Caesar at Ruspina", place: "Ruspina, near Monastir, Tunisia", ll: [10.80, 35.74], src: wp("Battle_of_Ruspina"),
+    body: "In Africa, Caesar's former lieutenant Labienus, now with the Pompeians, attacks Caesar's army at Ruspina. Caesar drives them back and returns to camp, but fails to gather the supplies he came for.",
+    details: "The cited page rests on a single ancient source and gives the result as a Pompeian victory. " + FAR },
+  { y: -45, date: "17 March 45 BC", title: "Munda, the last battle of Caesar's civil war", place: "Munda, southern Spain (site debated)", ll: [-5.03, 37.36], src: wp("Battle_of_Munda"),
+    body: "Caesar crushes the last Pompeian army in southern Spain. Labienus and Attius Varus are killed; Gnaeus Pompeius escapes but is soon cornered and killed, while his brother Sextus stays at large.",
+    details: "The cited page counts about 30,000 Pompeian dead, against Caesar's own claim of about 1,000 of his men, probably too low. Where Munda lay has long been debated. " + FAR },
+  { y: -43, date: "43 BC", title: "Brutus and Cassius hold the East", place: "Macedonia and the eastern provinces", ll: [22.94, 40.64], src: wp("Liberators%27_civil_war", "Battle_of_Philippi"),
+    body: "Caesar's murderers Brutus and Cassius leave Italy and take control of the eastern provinces, from Greece and Macedonia to Syria.",
+    details: "Before the decisive battle of 42 BC they gathered their legions and allied levies in Thrace. Most of this happened south and east of the lands on this map." },
+  { y: -42, date: "3 and 23 October 42 BC", title: "Philippi: the end of Brutus and Cassius", place: "Philippi, Macedonia", ll: [24.29, 41.01], src: wp("Battle_of_Philippi"),
+    body: "Antony and Octavian meet Brutus and Cassius in two battles near Philippi. On 3 October Antony beats Cassius' wing, and Cassius, wrongly believing Brutus beaten too, has his freedman kill him; on 23 October Brutus' army is destroyed and he takes his own life.",
+    details: "The cited page thinks each side most likely had 40,000–50,000 legionaries. Philippi lies south of the lands on this map." },
+  { y: -41, date: "41 – 40 BC", title: "The Perusine War", place: "Perusia (Perugia), Italy", ll: [12.39, 43.11], src: wp("Perusine_War"),
+    body: "Antony's brother Lucius Antonius, backed by Antony's wife Fulvia, raises eight legions in Italy against Octavian. Besieged in Perusia through the winter, the city surrenders from hunger.",
+    details: "Lucius and Fulvia were spared. Suetonius and Cassius Dio tell that 300 senators and knights were sacrificed at an altar to Caesar. " + FAR },
+  { y: -34, date: "autumn 34 BC", title: "The Donations of Alexandria", place: "Alexandria", ll: [29.92, 31.20], src: wp("Donations_of_Alexandria"),
+    body: "Antony and Cleopatra give lands held by Rome and Parthia to Cleopatra's children. Caesarion is proclaimed the son of the deified Caesar and King of Kings.",
+    details: "The Senate refused to confirm the gifts, and the breach between Antony and Rome became fatal. " + FAR },
+  { y: -32, date: "32 BC", title: "Rome declares war on Cleopatra", place: "Rome", ll: [12.49, 41.89], src: wp("Final_war_of_the_Roman_Republic"),
+    body: "Octavian illegally seizes Antony's will from the Temple of Vesta: it names Caesarion as Caesar's heir and asks for burial in Alexandria. The Senate declares war on Cleopatra.",
+    details: "Both consuls and about two-fifths of the Senate left Rome to join Antony. " + FAR },
+  { y: -31, date: "2 September 31 BC", title: "Actium", place: "Actium, western Greece", ll: [20.76, 38.95], src: wp("Battle_of_Actium"),
+    body: "Octavian's fleet defeats Antony and Cleopatra off Actium. A year later, beaten again at Alexandria on 1 August 30 BC, both take their own lives.",
+    details: "The size of the fleets is uncertain: the cited page gives figures from about 140 to 500 ships for Antony. On the lands of this map, the Getic king Dicomes had promised Antony an army. " + FAR },
+  { y: -9, date: "12 – 9 BC", title: "Drusus reaches the Elbe", place: "Germania, between the Rhine and the Elbe", ll: [11.0, 51.5], src: wp("Nero_Claudius_Drusus"),
+    body: "Augustus' stepson Drusus campaigns beyond the Rhine and becomes the first Roman general to reach the Weser and the Elbe. In 9 BC, as consul, he defeats the Marcomanni and the Cherusci.",
+    details: "His campaigns ended that summer, when he died after a riding accident. " + FAR },
+  { y: -8, date: "about 9 BC", title: "Maroboduus makes a kingdom in Bohemia", place: "Bohemia", ll: [14.5, 49.9], src: wp("Maroboduus"),
+    body: "Maroboduus leads the Marcomanni into the forests of Bohemia and takes the title of king, the first documented ruler of Bohemia with a government.",
+    details: "In AD 6 Augustus planned to destroy his kingdom with twelve legions under Tiberius, but the revolt in Illyricum forced a treaty recognising him as king. Bohemia lies north-west of the lands on this map." },
+  { y: 9, date: "8 – 11 September AD 9", title: "After the Teutoburg Forest, the Rhine becomes the border", place: "Teutoburg Forest (possibly Kalkriese)", ll: [8.13, 52.41], src: wp("Battle_of_the_Teutoburg_Forest"),
+    body: "Germanic tribes destroy three legions under Varus in the Teutoburg Forest. Tiberius and Germanicus later lead successful campaigns of revenge, but the Rhine becomes the empire's border.",
+    details: FAR },
+  { y: 19, date: "AD 18 or 19", title: "Maroboduus is overthrown", place: "Bohemia", ll: [14.5, 49.9], src: wp("Maroboduus", "Catualda"),
+    body: "Catualda, a Marcomannic noble in exile among the Gutones, returns with a strong force, wins over the nobles and drives out Maroboduus, perhaps with Roman help. Maroboduus flees to Italy.",
+    details: "Tiberius kept him at Ravenna for 18 years; he died there in AD 37. Catualda was soon beaten by Vibilius of the Hermunduri and settled at Forum Julii in Gaul. The cited pages differ on the year. Bohemia lies north-west of the lands on this map." },
+  { y: 83, date: "about AD 83", title: "Domitian pushes the Rhine frontier forward", place: "Upper Germany (Mainz)", ll: [8.27, 50.00], src: wp("Limes_Germanicus"),
+    body: "Domitian advances from Moguntiacum (Mainz), takes in new land to the east and closes it off with blockhouses, with larger forts behind them.",
+    details: "One of the blockhouses grew into the fort of the Saalburg near Bad Homburg. A line from the Main to the upper Neckar was also built, at a date not known. " + FAR },
+  { y: 154, date: "2nd century AD", title: "The Bosporan kingdom, Rome's client on the Black Sea", place: "Panticapaeum (Kerch)", ll: [36.47, 45.35], src: wp("Bosporan_Kingdom"),
+    body: "On the far shore of the Black Sea, the Bosporan kings rule as clients of Rome, protected by Roman garrisons and helped by Roman fleets against Scythians and Sarmatians.",
+    details: "Hardly any events of their reigns are recorded; the year here only gives the entry a place on the ruler. In AD 63–68 the kingdom had been joined to Moesia Inferior, the province on the lower Danube." },
+  { y: 194, date: "194 – 196", title: "Severus defeats Niger; Byzantium falls in 196", place: "Byzantium", ll: [28.98, 41.01], src: wp("Septimius_Severus", "Clodius_Albinus"),
+    body: "Septimius Severus defeats his eastern rival Pescennius Niger at Issus in Cilicia in 194. Byzantium fell to Severus only in 196.",
+    details: "Issus is far from the lands on this map; Byzantium is at its south-eastern edge." },
+  { y: 196, date: "autumn 196", title: "Clodius Albinus claims the throne", place: "Britain and Gaul", ll: [2.35, 47.0], src: wp("Clodius_Albinus"),
+    body: "Albinus, who had accepted the rank of Caesar under Severus, proclaims himself emperor when Severus names his own son Caracalla Caesar, and crosses to Gaul with part of the army of Britain.",
+    details: "He beat Severus' legate Virius Lupus and made Lugdunum his base, but could not win over the Rhine legions. " + FAR },
+  { y: 197, date: "19 February 197", title: "Severus wins at Lugdunum", place: "Lugdunum (Lyon)", ll: [4.83, 45.76], src: wp("Battle_of_Lugdunum", "Clodius_Albinus"),
+    body: "Severus defeats Albinus in a battle at Lugdunum that lasts over two days; Cassius Dio puts both armies together at 150,000 men. Albinus flees into the city and takes his own life.",
+    details: "Severus had the body beheaded and sent the head to Rome. Another page says Albinus may instead have been captured and executed. " + FAR },
+  { y: 254, date: "c. 253 – 254", title: "Two emperors share the work", place: "Rome", ll: [12.49, 41.89], src: wp("Valerian_(emperor)"),
+    body: "Valerian and his son Gallienus split the problems of the empire between them: Gallienus takes the West, and Valerian heads east against Persia.",
+    details: "Valerian was consul in 254, 255 and 257. His later captivity and death are still debated by historians. " + FAR },
+  { y: 262, date: "262 (date uncertain)", title: "Goths burn the Temple of Artemis at Ephesus", place: "Ephesus, in Asia Minor", ll: [27.34, 37.94], src: wp("Temple_of_Artemis"),
+    body: "Gothic raiders plunder and destroy the Temple of Artemis at Ephesus.",
+    details: "The cited page gives 262 in its opening, but the year is uncertain. " + FAR },
+  { y: 276, date: "276", title: "Florian and Probus: two emperors", place: "Tarsus, in Cilicia", ll: [34.89, 36.92], src: wp("Florianus"),
+    body: "When the emperor Tacitus dies, Florian proclaims himself and wins a victory over the Goths, but the eastern provinces back Probus. At Tarsus Florian's army sickens in the summer heat, and after 88 days his own men kill him.",
+    details: "Probus had Egypt, Syria, Palestine and Phoenicia behind him, and Egypt's grain. " + FAR },
+  { y: 280, date: "280 – c. 281", title: "Proculus claims the throne at Lugdunum", place: "Lugdunum (Lyon)", ll: [4.83, 45.76], src: wp("Proculus"),
+    body: "The people of Lugdunum ask Proculus to take the purple against Probus, and he proclaims himself emperor together with Bonosus. Driven north, he is betrayed by the Franks and handed to Probus, who has him killed but spares his family.",
+    details: "Whether Proculus really existed is now disputed. " + FAR },
+].map(v => ({ ...v, wider: 1, icon: "ruler" }));
+EVENTS.push(...WIDER,
+  { y: -12, date: "12 BC", title: "Tiberius takes command in Pannonia", place: "Pannonia", ll: [18.0, 45.6], icon: "battle", src: wp("Tiberius"),
+    body: "Augustus' stepson Tiberius receives military commands in Pannonia and Germania. His conquests of Pannonia, Dalmatia and Raetia laid the foundations of the empire's northern frontier.",
+    pic: ["coin-tiberius.jpg", "Tiberius on a coin."] },
+  { y: 7, date: "AD 7", title: "The battle of the Volcaean Marshes", place: "Pannonia, perhaps near Cibalae (Vinkovci)", ll: [18.80, 45.29], icon: "battle", src: wp("Battle_of_the_Volcaean_Marshes"),
+    body: "In the great revolt of Pannonia and Dalmatia, the rebels attack a Roman army under Caecina Severus and Plautius Silvanus in marshland. The Thracian king Rhoemetalces leads the Thracian cavalry, and the Romans win.",
+    details: "Velleius and Cassius Dio do not say where the marshes were; modern scholars suggest the ancient Cibalae, near Vinkovci. The two accounts differ in detail, for example on which of the rebel leaders named Bato was there.",
+    pic: ["coin-augustus.jpg", "Augustus, emperor at the time, on a coin."] },
+  { y: 150, date: "mid-2nd century AD", title: "The Goths' forebears move south-east", place: "Between the Vistula and the Black Sea (place symbolic)", ll: [25.0, 49.6], icon: "migration", src: wp("Goths", "Marcomannic_Wars"),
+    body: "In the middle of the 2nd century the Wielbark culture, linked with the Goths, shifts south-east from the lower Vistula. The movement helped set off the Marcomannic Wars.",
+    pic: ["88-1.jpg", "A brooch found at Brzeźnica in Poland; not tied to this movement."], match: "stand-in" },
+  { y: 220, date: "early 3rd century", title: "Goths before the raids", place: "North of the lower Danube (place symbolic)", ll: [28.0, 47.0], icon: "migration", src: wp("Goths"),
+    body: "By about 200 the Goths of the Wielbark culture were probably being recruited into the Roman army. Their first recorded attack on the empire is the sack of Histria in 238.",
+    details: "The first raids into Asia Minor, in 253–256, are put down to the Boranoi; whether Goths took part is unknown. The first writers to mention the Goths call them Scythians.",
+    pic: ["27-1.jpg", "A page of the Gothic Bible, from some three centuries later."] },
+  { y: 257, date: "250s", title: "Aurelian beats the Goths, by one account", place: "Illyricum and Thrace (place symbolic)", ll: [24.5, 43.0], icon: "battle", src: wp("Aurelian"),
+    body: "The Historia Augusta tells that Aurelian, then a legate, beat the Goths in Illyricum and Thrace with 2,500 auxiliaries and the armies of four Germanic chieftains.",
+    details: "Scholars hold the Historia Augusta unreliable on his early life, and many doubt that Ulpius Crinitus, his patron in the story, ever existed.",
+    pic: ["coin-aurelian.jpg", "Aurelian as emperor, on a coin."] },
+  { y: 258, date: "early 258", title: "Valerian the Younger dies on the Danube", place: "Sirmium", ll: [19.61, 44.97], icon: "ruler", src: wp("Valerian_II"),
+    body: "Gallienus' young son Valerian, made Caesar in 256 and placed at Sirmium to represent the family in the Illyrian provinces, dies in suspicious circumstances.",
+    details: "His guardian was Ingenuus, governor of the Illyrian provinces. Gallienus tried to demote him, and Ingenuus rebelled. Gallienus' other son, Saloninus, was later made Caesar in Gaul.",
+    pic: ["coin-gallienus.jpg", "His father Gallienus on a coin."] },
+  { y: 261, date: "autumn 261", title: "The Macriani are beaten in the Balkans", place: "Illyricum (place not recorded)", ll: [21.5, 43.5], icon: "battle", src: wp("Macrianus_Minor"),
+    body: "After Valerian's capture the Macriani, father and son, claim the throne in the East and march west against Gallienus. In autumn 261 Aureolus defeats them in the Balkans, and both die.",
+    details: "The cited page says they were killed by their own soldiers at the father's request, a statement it marks as needing a citation.",
+    pic: ["coin-gallienus.jpg", "Gallienus, the emperor they fought, on a coin."] },
+  { y: 277, date: "277", title: "Probus beats the Goths on the lower Danube", place: "The lower Danube", ll: [26.0, 43.9], icon: "battle", src: wp("Probus_(emperor)"),
+    body: "Probus defeats the Goths along the lower Danube and takes the title Gothicus; the Goths then ask for a treaty.",
+    details: "The cited page marks the title as needing a citation. Probus made defeated peoples supply men for the army and let tribes settle on Roman land.",
+    pic: ["coin-probus.jpg", "Probus on a coin."] },
+  { y: 284, date: "283/284 – 285", title: "Julian claims the throne in Pannonia", place: "Pannonia; his coins were struck at Siscia", ll: [16.37, 45.48], icon: "ruler", src: wp("Julian_of_Pannonia"),
+    body: "Julian, a governor in northern Italy, rises in Pannonia on the news of an emperor's death and strikes coins at Siscia. Early in 285 Carinus defeats and kills him, possibly near Verona.",
+    details: "The cited page warns that up to four usurpers of similar name may have existed, and gives his end as 285 or 286.",
+    pic: ["coin-carinus.jpg", "Carinus, who defeated him, on a coin."] },
+  { y: 285, date: "autumn 285", title: "Diocletian's first Sarmatian war", place: "The Danube frontier", ll: [20.4, 45.0], icon: "battle", src: wp("Diocletian"),
+    body: "Diocletian meets a Sarmatian tribe on the Danube and fights it, without a complete victory: the Sarmatians would have to be fought again.",
+    pic: ["87-1.jpg", "A bust of Diocletian in Istanbul."] },
+  { y: 289, date: "289, and again 294", title: "Diocletian beats the Sarmatians", place: "The Danube frontier", ll: [19.5, 46.5], icon: "fort", src: wp("Diocletian"),
+    body: "After a campaign in 289 Diocletian takes the title Sarmaticus Maximus, which suggests a success. In 294, probably in the autumn, he fights them again and builds forts north of the Danube.",
+    details: "The forts of the Ripa Sarmatica stood at places such as Aquincum, Bononia, Ulcisia Vetera, Castra Florentium, Intercisa and Onagrinum; the cited page gives no date for each.",
+    pic: ["87-1.jpg", "A bust of Diocletian in Istanbul."] },
+  { y: 299, date: "297 – 300", title: "Galerius on the Danube", place: "The lower Danube", ll: [27.0, 44.2], icon: "battle", src: wp("Galerius", "Diocletian"),
+    body: "Galerius campaigns across the Danube against the Carpi, defeating them in 297 and 300; in 299 it is his turn to campaign victoriously on the Danube.",
+    details: "The cited pages differ on how often and when he beat the Carpi; he went on to claim the title Carpicus several times.",
+    pic: ["coin-galerius.jpg", "Galerius on a coin."] },
+  { y: 357, date: "AD 357", title: "The Limigantes rise against their masters", place: "The Banat, by the Tisza", ll: [20.6, 45.6], icon: "battle", src: wp("Limigantes"),
+    body: "The Limigantes, whom Ammianus calls the slaves of the Sarmatians, rebel against their Iazyges masters and invade Roman land near where the Tisza meets the Danube.",
+    details: "The Romans routed them; the survivors surrendered and were given land, but in 358 they broke the treaty and raided again. Whether they were an under-class of Sarmatians or another people is unclear.",
+    pic: ["82-1.jpg", "A gold necklace from a Sarmatian grave at Sânnicolau Mare, Timiș."] },
+);
+/* More text for entries other scripts write. [year, title, text, source]; run this script after rome-events.mjs. */
+const ADD = [
+  [267, "The great raid by sea, and Naissus", "The article on the battle thinks 268 most likely. Modern scholars usually credit Claudius II with the victory, though some have credited Gallienus. Zosimus claims some 50,000 Goths killed or taken; the 325,000 invaders of the Historia Augusta and Zosimus is probably a gross exaggeration.", wp("Battle_of_Naissus")],
+  [270, "The legions at Sirmium proclaim Aurelian", "News had come from Sirmium that the emperor Claudius II was dead, of a “pestilence”, possibly the Plague of Cyprian, in August or September 270.", wp("Claudius_Gothicus")],
+];
+
 /* Old entries that rest on no checked page: the one-line fillers (found by their note) and three more by title. */
 const FILLER_NOTE = "%has not been checked against other sources%";
 const DROP = ["People of Dacia rise against the Iazyges", "Eastern Germans move towards the Carpathians", "Aurelian throws back the Carpi"];
-/* An old entry the pages bear out: give it its proper source and date. [year, title, date label, body, sources]. */
+/* An old entry the pages bear out: give it its proper source and date. [year, title, date label, body, details, sources]. */
 const FIX = [[236, "Maximinus fights Dacians and Sarmatians", "winter 235–236",
-  "From his base at Sirmium the emperor Maximinus fights the Dacians and the Sarmatians through the winter of 235–236.", wp("Maximinus_Thrax")]];
+  "From his base at Sirmium the emperor Maximinus fights the Dacians and the Sarmatians through the winter of 235–236.",
+  "His first campaign, against the Alemanni, had won him the title Germanicus Maximus. In 238, with Aquileia holding out against him, his own Second Parthian legion killed him.", wp("Maximinus_Thrax")]];
 
 const eraFor = (eras, y) => eras.filter(e => e.start_year <= y).at(-1).id;
 const db = open();
@@ -161,13 +299,14 @@ db.exec("BEGIN");
 let dropped = 0;
 for (const { id } of db.prepare("SELECT id FROM events WHERE wider = 1 AND details LIKE ?").all(FILLER_NOTE)) { drop(id); dropped++; }
 for (const t of DROP) for (const { id } of db.prepare("SELECT id FROM events WHERE title = ?").all(t)) { drop(id); dropped++; }
-for (const [y, title, date, body, src] of FIX) {
-  if (db.prepare("UPDATE events SET date_label = ?, body = ?, details = NULL, sources = ? WHERE start_year = ? AND title = ?").run(date, body, src, y, title).changes !== 1) throw new Error("no event " + title);
+for (const [y, title, date, body, details, src] of FIX) {
+  if (db.prepare("UPDATE events SET date_label = ?, body = ?, details = ?, sources = ? WHERE start_year = ? AND title = ?").run(date, body, details, src, y, title).changes !== 1) throw new Error("no event " + title);
 }
 for (const v of EVENTS) {
   for (const old of db.prepare("SELECT id FROM events WHERE title = ?").all(v.title)) drop(old.id);
-  const id = db.prepare("INSERT INTO events (era_id, start_year, date_label, title, place, lon, lat, body, details, sources, icon, wider, off_map, sort) VALUES (?,?,?,?,?,?,?,?,?,?,?,0,0,6)")
-    .run(eraFor(eras, v.y), v.y, v.date, v.title, v.place, v.ll[0], v.ll[1], v.body, v.details || null, v.src, v.icon).lastInsertRowid;
+  const id = db.prepare("INSERT INTO events (era_id, start_year, date_label, title, place, lon, lat, body, details, sources, icon, wider, off_map, sort) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,0,6)")
+    .run(eraFor(eras, v.y), v.y, v.date, v.title, v.place, v.ll[0], v.ll[1], v.body, v.details || null, v.src, v.icon, v.wider ? 1 : 0).lastInsertRowid;
+  if (v.wider) continue;
   const [file, what] = v.pic, match = v.match || "related";
   const coin = file.startsWith("coin-") && db.prepare("SELECT coin_author a, coin_license l, coin_license_url u, coin_source_url s FROM rulers WHERE coin_file = ? LIMIT 1").get(file);
   const from = coin ? { author: coin.a, license: coin.l, license_url: coin.u, source_url: coin.s } : db.prepare("SELECT * FROM images WHERE file = ? LIMIT 1").get(file);
@@ -175,6 +314,12 @@ for (const v of EVENTS) {
   db.prepare("INSERT INTO images (event_id, sort, file, caption, match, author, license, license_url, source_url) VALUES (?,0,?,?,?,?,?,?,?)")
     .run(id, file, (match === "stand-in" ? "Borrowed from another entry. " : "") + what, match, from.author, from.license, from.license_url, from.source_url);
 }
+for (const [y, title, text, src] of ADD) {
+  const e = db.prepare("SELECT id, details, sources FROM events WHERE start_year = ? AND title = ?").get(y, title);
+  if (!e) throw new Error("no event " + title);
+  if ((e.details || "").includes(text)) continue;
+  db.prepare("UPDATE events SET details = ?, sources = ? WHERE id = ?").run([e.details, text].filter(Boolean).join("\n\n"), [...new Set([...(e.sources || "").split("\n"), src].filter(Boolean))].join("\n"), e.id);
+}
 db.exec("COMMIT");
-console.log("added", EVENTS.length, "removed", dropped, "fixed", FIX.length);
+console.log("added", EVENTS.length, "removed", dropped, "fixed", FIX.length, "added to", ADD.length);
 db.close();
