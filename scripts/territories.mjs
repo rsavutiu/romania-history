@@ -513,9 +513,14 @@ add("scordisci", "people", -278, -150, "SCORDISCI", "Scordisci around the Sava a
 add("scordisci-great", "people", -149, 13, "SCORDISCI", "Scordisci at their height (2nd – 1st c. BC)", [21.2, 43.95], "scordisci",
   "In the 2nd century BC they held much of what became Moesia Superior. The 'Lesser Scordisci' lived downstream along the Danube, around Vidin and Vratsa in today's Bulgaria; Strabo puts the line between the two groups at the Danube. Some modern accounts also place Lesser Scordisci north of the river, in Oltenia; that is not drawn here. Burebista later subdued them, and Tiberius defeated them, probably in 14 BC; after that they appear only as allies of Rome, until Moesia was organised. The outline is an estimate built on those descriptions.",
   [[18.3, 45.6], [19.2, 45.72], [19.9, 45.45], river(D, [20.05, 45.2], [24.45, 43.72]), [24.0, 43.2], [22.6, 42.5], [21.4, 42.1], [20.5, 42.6], [19.45, 43.7], [18.7, 44.45], [18.2, 44.75], [17.95, 45.2]]);
+/* Where the free Dacians of the east meet the 'Great Dacians' of the north-west: from the frontier halfway between the
+   forts of Samum and Arcobara, north to the edge of the hills. Written once, for both outlines, so they meet exactly. */
+const DACI_JOIN_AT = Math.round((onArc("Arcobara") + onArc("Samum")) / 2);
+const DACI_JOIN = fixed(curve([ARC[DACI_JOIN_AT], [23.99, 47.37], [23.95, 47.55]]));
+const DACI_JOIN_NOTE = " North of the province the free Dacians of the east and the 'Great Dacians' of the north-west are drawn meeting on a line halfway between the forts of Samum and Arcobara; no source gives a border between them.";
 add("dacii-liberi", "dacian", 107, 271, "FREE DACIANS", "'Free Dacians' outside the Roman province (107 – 271)", [25.75, 46.85], "dacians",
-  "Dacians outside the province, called 'neighbouring Dacians' by Dio Cassius, raided it between about 120 and 272. They were most likely concentrated in the valleys and foothills of the Eastern Carpathians, between the Roman frontier in Transylvania and the Siret, where no Sarmatian rule is reported. The western edge here is simply drawn up to the frontier forts; north of Sărățeni that stretches the area west past the Eastern Carpathians. How Romanised or how hostile to Rome they were is debated.",
-  [...ARC.slice(0, onArc("Arcobara") + 1).reverse(), [26.25, 45.85], river("Siret", [26.95, 46.1], [26.2, 47.75]), [25.3, 47.85], [24.35, 47.55]]);
+  "Dacians outside the province, called 'neighbouring Dacians' by Dio Cassius, raided it between about 120 and 272. They were most likely concentrated in the valleys and foothills of the Eastern Carpathians, between the Roman frontier in Transylvania and the Siret, where no Sarmatian rule is reported. The western edge here is simply drawn up to the frontier forts; north of Sărățeni that stretches the area west past the Eastern Carpathians. How Romanised or how hostile to Rome they were is debated." + DACI_JOIN_NOTE,
+  [...ARC.slice(0, DACI_JOIN_AT + 1).reverse(), [26.25, 45.85], river("Siret", [26.95, 46.1], [26.2, 47.75]), [25.3, 47.85], [24.35, 47.55], ...DACI_JOIN.slice(1).reverse()]);
 add("dacians-siret", "dacian", -43, 139, "DACIANS", "Dacians between the Siret and the Prut (after Burebista – c. 140)", [27.3, 46.95], "dacians",
   "Ptolemy names Dacian towns along the Siret, such as Zargidava, Tamasidava and Piroboridava, and Dacian hill forts stood between the Siret and the Prut, at Cotnari, Stâncești and Poiana cu Cetate. Who ruled them after Burebista is not known, and the kingdoms of Decebalus' time are usually drawn only to the Siret, so this land is shown on its own. The Prut as the eastern limit, against the Bastarnae, is an estimate. From about 140 Ptolemy puts the Carpi here.",
   [river("Siret", [26.2, 47.75], [28.0, 45.45]), river("Prut", [28.2, 45.5], [26.9, 48.1]), [26.35, 48.0]]);
@@ -537,9 +542,9 @@ add("getae-muntenia-late", "dacian", 246, 247, "FREE GETAE", "Free Getae and Dac
 add("getae-muntenia-return", "dacian", 248, 270, "FREE GETAE", "Free Getae and Dacians of Muntenia (c. 248 – 270)", [25.9, 44.85], "dacians",
   "The Romans came back to part of the line east of the Olt, in a year no page gives; the Goths then came to dominate these lands." + FREE_NOTE,
   [...FRONT_SE.slice(FRONT_SE.findIndex(p => p[0] === 25.45)), [26.25, 45.85], ...MUNT_SE.slice(0, 1), river(D, [28.0, 45.32], [24.97, 43.72]), ...RETURNED.slice().reverse(), [24.6, 45.01], ...ALUTA.slice().reverse(), ...FAGARAS]);
-add("dacii-mari", "dacian", 107, 270, "GREAT DACIANS", "The 'Great Dacians' of the north-west, outside the province (107 – 270)", [21.6, 47.1], "dacians",
-  "North-west of the province, in Crișana, Satu Mare and Zarand, between the Roman frontier on the Meseș and the Tisza." + FREE_NOTE,
-  [[22.8, 46.6], ...ARC.slice(onArc("Samum")).reverse(), [23.95, 47.45], [23.93, 47.72], ...TISZA_UP.slice(0, 7), river("Tisa", [20.18, 46.26], [20.28, 46.2]), river("Mures", [20.3, 46.2], W_MURES), ...WEST_ZARAND, ...WEST_N.slice(1, -1)]);
+add("dacii-mari", "dacian", 107, 271, "GREAT DACIANS", "The 'Great Dacians' of the north-west, outside the province (107 – 271)", [21.6, 47.1], "dacians",
+  "North-west of the province, in Crișana, Satu Mare and Zarand, between the Roman frontier on the Meseș and the Tisza." + FREE_NOTE + DACI_JOIN_NOTE,
+  [[22.8, 46.6], ...ARC.slice(DACI_JOIN_AT).reverse(), ...DACI_JOIN.slice(1), [23.93, 47.72], ...TISZA_UP.slice(0, 7), river("Tisa", [20.18, 46.26], [20.28, 46.2]), river("Mures", [20.3, 46.2], W_MURES), ...WEST_ZARAND, ...WEST_N.slice(1, -1)]);
 
 add("anartes", "people", 107, 200, "ANARTES & TAURISCI", "Anartes and Taurisci in the northern Carpathians (Ptolemy, 2nd c. AD)", [24.4, 48.05], "anartes",
   "Ptolemy places them in the northernmost part of Decebalus' former kingdom, the northern Carpathians and Bukovina; they were probably Celtic. No source gives their limits: the outline only marks that area.",
