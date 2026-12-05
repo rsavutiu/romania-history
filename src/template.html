@@ -860,24 +860,50 @@ function sharpRelief() {
     g.insertAdjacentHTML("beforeend", `<image href="${DATA.relief.pieces[key]}" x="${c * d.size - d.pad}" y="${r * d.size - d.pad}" width="${d.size + 2 * d.pad}" height="${d.size + 2 * d.pad}" preserveAspectRatio="none"/>`);
   }
 }
-/* Drawing the map for the current view. `drawn` is the view the map was last drawn for. */
-let drawn = { ...view }, mapLive = false;
+/* What the map was last drawn as: the map point at the drawing's top left corner (ux, uy), pixels per map unit (s),
+   and where the drawing lies in the box (left, top) and how big it is (ew, eh). Normally the drawing is the box itself. */
+let drawn = { ux: 0, uy: 0, s: 1, left: 0, top: 0, ew: 1, eh: 1 }, mapLive = false;
+const zoomClasses = () => { svg.classList.toggle("near", view.w < 520); svg.classList.toggle("mid", view.w < 700); svg.classList.toggle("z2", view.w < 300); svg.classList.toggle("z3", view.w < 180); };
+/* Drawing the map for the current view. */
 const applyView = (exact = true) => {
-  drawn = { ...view };
-  if (mapLive) { mapLive = false; svg.style.transform = ""; }
-  sharpRelief(); svg.setAttribute("viewBox", `${view.x} ${view.y} ${view.w} ${view.w * .7}`); svg.classList.toggle("near", view.w < 520); svg.classList.toggle("mid", view.w < 700); svg.classList.toggle("z2", view.w < 300); svg.classList.toggle("z3", view.w < 180); fitMap(exact); askLabels(); hideTip();
+  const sr = seenRect();
+  drawn = { ux: sr.x, uy: sr.y, s: fitPx() / view.w, left: 0, top: 0, ew: boxW, eh: boxH };
+  if (mapLive || svg.style.width) { mapLive = false; Object.assign(svg.style, { transform: "", left: "", top: "", width: "", height: "", right: "", bottom: "" }); }
+  /* During a camera flight the sharp terrain and the names wait until it lands. */
+  if (!flying) sharpRelief();
+  svg.setAttribute("viewBox", `${view.x} ${view.y} ${view.w} ${view.w * .7}`); zoomClasses(); fitMap(exact); if (!flying) askLabels(); hideTip();
 };
 /* While a finger, the wheel or a slide moves the map, the picture already drawn is only shifted and scaled by the
    graphics card (a CSS transform), which costs next to nothing; the map is drawn again for the new view when the
-   movement stops (settle), or sooner if the picture has been stretched or shifted too far. Drawing the whole map anew
-   on every frame was what made moving it slow on phones. The figures that move on their own wait meanwhile (mapLive). */
-function liveView() {
-  const W = boxW, H = boxH, f = fitPx(), s = f / view.w, m = drawn.w / view.w;
-  const dx = (drawn.x - view.x) * s, dy = (drawn.y - view.y) * s;
-  if (m < .55 || m > 1.8 || Math.abs(dx) > W * .5 || Math.abs(dy) > H * .5) return applyView();
-  const ox = (W - f) / 2, oy = (H - f * .7) / 2;
-  svg.style.transform = `translate(${(ox * (1 - m) + dx).toFixed(1)}px,${(oy * (1 - m) + dy).toFixed(1)}px) scale(${m.toFixed(4)})`;
+   movement stops (settle), or sooner if the picture has been stretched or slid too far. Drawing the whole map anew on
+   every frame was what made moving it slow on phones. The figures that move on their own wait meanwhile (mapLive).
+   The picture may be scaled up to `up` times and down to `down` times its drawn size, and an empty strip as wide as
+   `gap` (a share of the box) may open at an edge. Returns false, without drawing, if `ask` is set and a limit is passed. */
+function liveView(up = 1.8, down = 1 / 1.8, gap = .5, ask = false) {
+  const W = boxW, H = boxH, sv = fitPx() / view.w, sr = seenRect(), m = sv / drawn.s;
+  const tx = (drawn.ux - sr.x) * sv - drawn.left, ty = (drawn.uy - sr.y) * sv - drawn.top;
+  const L = drawn.left + tx, T = drawn.top + ty, open = Math.max(L / W, (W - L - m * drawn.ew) / W, T / H, (H - T - m * drawn.eh) / H);
+  if (m > up || m < down || open > gap) { if (ask) return false; return applyView(); }
+  svg.style.transform = `translate(${tx.toFixed(1)}px,${ty.toFixed(1)}px) scale(${m.toFixed(4)})`;
   if (!mapLive) { mapLive = true; hideTip(); }
+  return true;
+}
+/* A camera flight draws the map larger than its box, over the stretch the camera will cover in the next moments
+   (`views`, the current one first), so that the moved picture needs drawing again only now and then and never shows
+   an empty edge. The drawing is kept to at most AHEAD times the box each way, and to AHEAD_PX screen pixels in all,
+   so that a large screen does not ask for a huge picture. */
+const AHEAD = 2.2, AHEAD_PX = 16e6;
+function drawAhead(views) {
+  const W = boxW, H = boxH, f = fitPx(), s = f / views[0].w;
+  const rects = views.map(v => { const u = v.w / f, mx = (W - f) / 2 * u, my = (H - f * .7) / 2 * u; return [v.x - mx, v.y - my, v.x + v.w + mx, v.y + v.w * .7 + my]; });
+  const most = Math.max(1.2, Math.min(AHEAD, Math.sqrt(AHEAD_PX / (W * H * (devicePixelRatio || 1) ** 2))));
+  const cur = rects[0], maxW = W * most / s, maxH = H * most / s;
+  let [x0, y0, x1, y1] = rects.reduce((a, r) => [Math.min(a[0], r[0]), Math.min(a[1], r[1]), Math.max(a[2], r[2]), Math.max(a[3], r[3])]);
+  x0 = Math.max(x0, cur[2] - maxW); x1 = Math.min(x1, x0 + maxW); y0 = Math.max(y0, cur[3] - maxH); y1 = Math.min(y1, y0 + maxH);
+  drawn = { ux: x0, uy: y0, s, left: (x0 - cur[0]) * s, top: (y0 - cur[1]) * s, ew: (x1 - x0) * s, eh: (y1 - y0) * s };
+  Object.assign(svg.style, { transform: "", left: drawn.left.toFixed(1) + "px", top: drawn.top.toFixed(1) + "px", width: drawn.ew.toFixed(1) + "px", height: drawn.eh.toFixed(1) + "px", right: "auto", bottom: "auto" });
+  svg.setAttribute("viewBox", `${x0} ${y0} ${x1 - x0} ${y1 - y0}`);
+  zoomClasses(); fitMap(); hideTip(); mapLive = true;
 }
 const frame = (cx, cy, w) => { w = Math.min(1000, w); return { w, x: Math.min(1000 - w, Math.max(0, cx - w / 2)), y: Math.min(700 - w * .7, Math.max(0, cy - w * .35)) }; };
 /* A place outside the home map (Rome, Gaul, Asia Minor) is shown by pulling back until it and the home lands are in
@@ -940,12 +966,16 @@ function zoomTo(to) {
   /* Eases in and out with no jolt at either end. */
   const ease = k => k * k * k * (k * (6 * k - 15) + 10);
   cancelAnimationFrame(glideAnim); glideAnim = 0; coasting = false;
+  const viewAt = k => { const [cx, cy, w] = k >= 1 ? [to.x + to.w / 2, to.y + to.w * .35, to.w] : path.at(ease(k)); return { w, x: cx - w / 2, y: cy - w * .35 }; };
   const step = now => {
     const k = dur ? Math.min(1, Math.max(0, (now - t0) / dur)) : 1;
-    const [cx, cy, w] = k >= 1 ? [to.x + to.w / 2, to.y + to.w * .35, to.w] : path.at(ease(k));
-    view = { w, x: cx - w / 2, y: cy - w * .35 };
-    applyView(k >= 1);
-    if (k < 1) zoomAnim = requestAnimationFrame(step); else flying = false;
+    view = viewAt(k);
+    /* In flight the picture drawn ahead is moved like a drag, and drawn ahead again once the camera nears its edge or
+       has come in close enough to blur it; it lands with a full drawing, names and all. */
+    if (k < 1) {
+      if (!liveView(1.3, 0, .004, true)) drawAhead([0, .2, .4, .6, .8, 1].map(j => viewAt(Math.min(1, k + j * 900 / dur))));
+      zoomAnim = requestAnimationFrame(step);
+    } else { flying = false; applyView(); }
   };
   zoomAnim = requestAnimationFrame(step);
   return dur;
@@ -1095,6 +1125,21 @@ const shortUnit = u => u.replace(/\s*\([^)]*\)/g, "").replace(/^A numerus from P
 const unitLine = (p, yr) => { const u = mapUnits(p, yr); return u.slice(0, 2).map(shortUnit).join(" · ") + (u.length > 2 ? " +" + (u.length - 2) : ""); };
 /* Half the width of a point's symbol on screen, before the zoom factor. */
 const HALF = { capital: 14, fort: 6, fortress: 10, city: 6.5, citadel: 8.5, dava: 8, greek: 8, neolithic: 8, ancient: 7 };
+/* The names are measured on a canvas in their own font and remembered, instead of in the map: there each measurement
+   made the browser lay out the page again, once per name. The sizes are those of `.pl text` and `.pl text .u` in the
+   style sheet; keep them in step. Widths are kept only once the fonts have loaded. */
+const measurer = document.createElement("canvas").getContext("2d"), widths = new Map();
+const UNIT_FONT = 'italic 600 10.5px "Source Sans 3", sans-serif';
+const labelSize = p => p.kind === "capital" ? 16 : p.kind === "fort" ? 11.5 : 13;
+function textWidth(s, font) {
+  const key = font + "|" + s;
+  if (widths.has(key)) return widths.get(key);
+  measurer.font = font;
+  const w = measurer.measureText(s).width;
+  if (document.fonts.status === "loaded") widths.set(key, w);
+  return w;
+}
+document.fonts.ready.then(() => askLabels());
 function placeLabels() {
   const els = [...svg.querySelectorAll("[data-p]")], rect = mapbox.getBoundingClientRect();
   const had = new Set(els.filter(el => el.classList.contains("lab")));
@@ -1170,8 +1215,8 @@ function placeLabels() {
     if (room <= 0) break;
     const text = el.querySelector("text"), name = p.n.replace(/, Greek city$/, ""), [x, y] = p.xy, r = HALF[p.kind] || 7;
     text.textContent = name; text.style.fontSize = ""; el.classList.add("lab");
-    const nameW = text.getComputedTextLength() * k, h = parseFloat(getComputedStyle(text).fontSize);
-    const act = atEvent(p) && svg.querySelector("#mk .mk.act .dot")?.getBBox();
+    const h = labelSize(p), nameW = textWidth(name, `600 ${h}px Cinzel, Georgia, serif`) * k;
+    const act = atEvent(p) && mark;
     const spotFor = (w, extra) => {
       /* A spot is an offset in screen pixels: [zx, zy] grows with the symbol (--z), [dx, dy] does not.
          Beside the symbol first, then at its corners, below and above. */
@@ -1195,7 +1240,7 @@ function placeLabels() {
     if (units) {
       second = document.createElementNS("http://www.w3.org/2000/svg", "tspan");
       second.setAttribute("class", "u"); second.textContent = units; text.appendChild(second);
-      spot = spotFor(Math.max(nameW, second.getComputedTextLength() * k), 12);
+      spot = spotFor(Math.max(nameW, textWidth(units, UNIT_FONT) * k), 12);
       if (!spot) { second.remove(); second = null; }
     }
     spot ||= spotFor(nameW, 0);

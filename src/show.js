@@ -327,11 +327,13 @@ function shapeAt(f, year) {
 }
 let flowTick = 0, flowing = false;
 function flowStep(now) {
+  /* While the map moves, and between the 15 steps a second, it only waits: finding which areas are shown is a search
+     of the page. */
+  if (flying || mapLive || now - flowTick < 66) { requestAnimationFrame(flowStep); return; }
   const shown = mapSeen ? [...flows.values()].filter(f => svg.querySelector(`path.reg.on[data-r="${f.r.id}"]`)) : [];
   flows.forEach(f => { if (mapSeen && !shown.includes(f)) f.cur = null; });
   if (!shown.length) { flowing = false; return; }
   requestAnimationFrame(flowStep);
-  if (flying || mapLive || now - flowTick < 66) return;
   flowTick = now;
   const t = now / 1000, k = Math.min(1.2, parseFloat(svg.style.getPropertyValue("--k")) || 1);
   shown.forEach(f => {
