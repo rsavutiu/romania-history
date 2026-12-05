@@ -119,6 +119,33 @@ const EVENTS = [
     pic: ["25-1.jpg", "A Roman building at Tomis, the besieged city."] },
 ];
 
+/* Put back at the owner's request after they were first left out. The first two were confirmed on a second reading;
+   the last three are not yet confirmed on the pages cited, say so in their text, and are being rechecked by the owner. */
+const OVID = "https://www.poetryintranslation.com/PITBR/Latin/OvidExPontoBkFour.php";
+const RECHECK = "To be rechecked: when last read, the cited pages did not confirm this story";
+EVENTS.push(
+  { y: -48, date: "48 BC", title: "Burebista's envoy Akornion goes to Pompey", place: "Dionysopolis (Balchik, Bulgaria)", ll: [28.16, 43.41], icon: "writing", src: wp("Burebista"),
+    body: "An inscription from Dionysopolis, dated to 48 BC, honours Akornion as Burebista's “first and greatest friend”. Burebista sent him as his ambassador to Pompey.",
+    details: "The cited page says that through Akornion Pompey gained Burebista's support in the civil war against Caesar.",
+    pic: ["11-1.jpg", "A gold Koson coin of the 1st century BC; a link to Burebista is not established."] },
+  { y: 12, date: "c. AD 12 – 15", title: "The Getae take Aegisos, and Vestalis wins it back", place: "Aegisos (Tulcea)", ll: [28.80, 45.18], icon: "battle", src: OVID + "\n" + wp("Tulcea"),
+    body: "Ovid writes to Vestalis that the Getae had taken Aegisos from its Thracian king, and that it was won back when Vestalis came: Vitellius brought troops down the Danube, and Vestalis, wounded, led the charge.",
+    details: "The Danube, Ovid says, ran dark red with Getic blood. The cited page on Tulcea dates the Getic raids to AD 12–15.",
+    pic: ["13-1.jpg", "A modern statue of Ovid in Constanța; the poem is his."] },
+  { y: -35, date: "35 BC", title: "Octavian takes Siscia", place: "Siscia (Sisak, Croatia)", ll: [16.37, 45.48], icon: "battle", src: wp("Sisak") + "\nhttps://penelope.uchicago.edu/Thayer/E/Roman/Texts/Cassius_Dio/49*.html",
+    body: "In his Illyrian war Octavian besieges and takes Siscia, the town of the Segestani on the Sava, and leaves a garrison there.",
+    details: RECHECK + ". The page on Sisak says only that the town was taken by Tiberius, in the reign of Augustus; Cassius Dio, book 49, has not been read for it.",
+    pic: ["53-1.jpg", "A coin of Octavian, who led the war."] },
+  { y: -10, date: "about 10 BC", title: "The Dacians cross the frozen Danube", place: "Pannonia, across the Danube", ll: [18.9, 46.2], icon: "migration", src: "https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Cassius_Dio/54*.html\n" + wp("Dacia"),
+    body: "Cassius Dio writes that the Dacians crossed the Ister on the ice and carried off booty from Pannonia, so the temple of Janus, which the Senate had voted to close, stayed open.",
+    details: RECHECK + " in full: Dio 54.36 was read only through a summary, and the page gives no year; it is placed here at about 10 BC.",
+    pic: ["coin-augustus.jpg", "Augustus, emperor at the time, on a coin."] },
+  { y: 550, date: "c. AD 550", title: "The Gepids ferry raiders over the Danube", place: "The Danube by the Gepid lands", ll: [21.0, 44.8], icon: "migration", src: wp("Gepids"),
+    body: "The Gepid king Thurisind is said to have allied with the Kutrigurs and the Sclaveni and ferried them across the Danube to raid Roman Illyricum and Moesia.",
+    details: RECHECK + ": it was read only in a summary of the cited page. Procopius is the usual source; the story that the Gepids charged a gold coin a head has not been checked.",
+    pic: ["94-1.jpg", "A Gepid brooch of the 5th century."] },
+);
+
 /* Old entries that rest on no checked page: the one-line fillers (found by their note) and three more by title. */
 const FILLER_NOTE = "%has not been checked against other sources%";
 const DROP = ["People of Dacia rise against the Iazyges", "Eastern Germans move towards the Carpathians", "Aurelian throws back the Carpi"];
