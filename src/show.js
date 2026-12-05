@@ -18,10 +18,10 @@ function reveal(i) {
 }
 /* Who marches, front to back. Sprites are strips of walking frames, data/march/<name>-east.png and -west.png. */
 const COLUMN = {
-  rome: ["eagle", "signifer", "centurion", "cornicen", "legionary", "legionary-mail", "legionary", "legionary-mail", "auxiliary", "archer", "slinger", "club-ally", "ala"],
+  rome: ["eagle", "signifer", "guard-rider", "centurion", "cornicen", "legionary", "legionary-mail", "legionary", "legionary-mail", "auxiliary", "archer", "slinger", "club-ally", "ala", "mauri", "mauri"],
   dacia: ["draco", "tarabostes", "chieftain", "falxman", "dacian-shield", "spearman", "dacian-archer", "noble", "dacian-javelin", "dacian", "axeman", "falxman", "dacian-archer", "dacian-rider"] };
 /* A route whose own label names allies brings them along at the back. */
-const ALLIES = [[/Roxolani/, ["roxolanus", "roxolanus"]]];
+const ALLIES = [[/Roxolani/, ["cataphract", "roxolanus", "cataphract"]]];
 const columnOf = r => [...COLUMN[r.side], ...ALLIES.filter(([re]) => re.test(r.label || "")).flatMap(([, who]) => who)];
 /* The newer figures fill more of their frame than the first ones, so they are drawn smaller: everyone walks at about the same height, and a rider stands as tall as a horse.
    Frames of 66 px are cut tight round a figure about 60 px tall. */
@@ -109,20 +109,23 @@ function wayAt(m, len, year) {
 /* Who travels with a people on the move, front to back, where there is more than the move's own riders to show. Decoration:
    the figures follow what the sources say these peoples fought with, but no source describes any one column. */
 const CREW = {
-  goths: ["goth-noble", "goth", "goth-archer", "goth", "goth-archer", "goth"],
+  goths: ["goth-rider", "goth-noble", "goth", "goth-archer", "goth", "goth-archer", "goth-rider"],
   vandals: ["vandal", "vandal-foot", "vandal-foot", "vandal", "vandal-foot"],
   gepids: ["gepid", "gepid-foot", "gepid-foot", "gepid"],
   lombards: ["lombard", "lombard-foot", "lombard-foot", "lombard"],
   slavs: ["sclavene", "sclavene-javelin", "sclavene-archer", "sclavene", "sclavene-javelin", "sclavene-archer"],
   carpi: ["carpian", "carpian-archer", "carpian", "carpian-archer"],
-  bastarnae: ["bastarnian-sword", "bastarnian", "bastarnian", "bastarnian-sword"],
-  celts: ["celt-chief", "celt", "celt", "celt-chief", "celt"],
-  scordisci: ["scordiscan", "celt-chief", "celt", "celt"],
-  scythians: ["scythian", "scythian-archer", "scythian", "scythian-archer"],
+  bastarnae: ["bastarnian-rider", "bastarnian-sword", "bastarnian", "bastarnian", "bastarnian-sword"],
+  celts: ["celt-rider", "celt-chief", "celt", "celt", "celt-chief", "celt"],
+  scordisci: ["scordiscan", "celt-rider", "celt-chief", "celt", "celt"],
+  scythians: ["scythian-noble", "scythian", "scythian-archer", "scythian", "scythian-archer"],
   thracians: ["bronze-warrior", "bronze-warrior", "bronze-warrior"],
-  huns: ["hun-noble", "hun-archer", "hun-sword", "hun", "hun-archer", "hun"] };
+  huns: ["hun-noble", "hun-archer", "hun-sword", "hun", "hun-archer", "hun"],
+  avars: ["avar-lancer", "avar", "avar", "avar-lancer"],
+  /* "*" stands for the move's own riders. */
+  sarmatians: ["cataphract", "*", "cataphract"] };
 /* Everyone else: the move's own riders, with the first of them once more at the back. */
-const crewOf = m => (CREW[m.who] || []).filter(n => DATA.march[n]).length ? CREW[m.who] : [...m.riders, ...m.riders.slice(0, 1)];
+const crewOf = m => (CREW[m.who] || []).filter(n => DATA.march[n]).length ? CREW[m.who].flatMap(n => n === "*" ? m.riders : [n]) : [...m.riders, ...m.riders.slice(0, 1)];
 function mover(i) {
   const m = DATA.moves[i], len = along(m.pts), d = "M" + m.pts.map(p => p.join(",")).join("L");
   const g = document.createElementNS(NS, "g");
@@ -200,25 +203,30 @@ function partOf(v, h) {
 }
 
 /* ---- Horsemen ride to and fro over the lands of the horse peoples, Roman Dacia and the Dacian realms (decoration, like the marchers). ---- */
-const RIDE = { sarmatia: ["sarmatian", "roxolanus"], iazyges: ["iazyx"], "iazyges-118": ["iazyx", "sarmatian"], "iazyges-late": ["iazyx", "sarmatian"], roxolani: ["roxolanus"],
+const RIDE = { sarmatia: ["sarmatian", "cataphract", "roxolanus"], iazyges: ["iazyx", "cataphract"], "iazyges-118": ["iazyx", "sarmatian", "cataphract"], "iazyges-late": ["iazyx", "sarmatian"], roxolani: ["roxolanus", "cataphract"],
   huns: ["hun-noble", "hun-archer", "hun-sword"], "huns-late": ["hun-archer", "hun-sword"] };
-const RIDE_WHO = { "rome-dacia": ["ala", "legionary"], dacians: ["dacian-rider", "dacian-shield"], cimmerians: ["cimmerian"], scythians: ["scythian", "scythian-archer"],
-  scordisci: ["scordiscan", "celt-chief"], celts: ["celt-chief"], bastarnae: ["bastarnian-sword"], carpi: ["carpian", "carpian-archer"], goths: ["goth-noble", "goth-archer"],
+const RIDE_WHO = { "rome-dacia": ["ala", "legionary", "mauri"], dacians: ["dacian-rider", "dacian-shield"], cimmerians: ["cimmerian"], scythians: ["scythian-noble", "scythian", "scythian-archer"],
+  getae: ["getic-rider"], odrysians: ["odrysian-rider"], scordisci: ["scordiscan", "celt-chief"], celts: ["celt-rider", "celt-chief"], bastarnae: ["bastarnian-rider", "bastarnian-sword"],
+  carpi: ["carpian", "carpian-archer"], goths: ["goth-rider", "goth-noble", "goth-archer"],
   vandals: ["vandal", "vandal-foot"], taifali: ["taifal"], gepids: ["gepid", "gepid-foot"], lombards: ["lombard", "lombard-foot"], slavs: ["sclavene", "sclavene-javelin"],
-  avars: ["avar"], bulgars: ["kutrigur"] };
+  avars: ["avar-lancer", "avar"], bulgars: ["kutrigur"] };
 /* Roman provinces get one soldier each, of a type that turns over from one province to the next. Only provinces: the land
    left after the withdrawal from Dacia shares the late empire's colours but has no garrison. */
-const PATROL = { "rome-moesia": ["legionary-mail", "auxiliary", "legionary"], "rome-balkans": ["legionary", "auxiliary"], "rome-late": ["late-legionary", "late-archer", "late-draco"] };
-const patrolOf = r => r?.kind === "roman" && PATROL[r.who] ? [PATROL[r.who][DATA.regions.indexOf(r) % PATROL[r.who].length]] : [];
+/* From 500 the late provinces get the armoured horse archers of Justinian's time instead of 4th-century troops. */
+const PATROL = { "rome-moesia": ["legionary-mail", "auxiliary", "legionary"], "rome-balkans": ["legionary", "auxiliary"], "rome-late": ["late-legionary", "late-rider", "late-archer", "late-draco"],
+  "rome-late-6": ["east-rider", "late-legionary", "east-rider", "late-archer"] };
+const patrolEra = r => r?.who === "rome-late" && Y >= 500 ? "rome-late-6" : r?.who;
+const patrolOf = r => r?.kind === "roman" && PATROL[patrolEra(r)] ? [PATROL[patrolEra(r)][DATA.regions.indexOf(r) % PATROL[patrolEra(r)].length]] : [];
 const riders = new Map();
 let riding = false;
 function ridersCheck(regs) {
   riders.forEach((v, id) => { if (!regs.has(id)) { v.men.forEach(m => m.g.remove()); riders.delete(id); } });
   if (reduce) return;
   regs.forEach(id => {
-    if (riders.has(id)) return;
+    if (riders.has(id) && riders.get(id).era === patrolEra(riders.get(id).r)) return;
+    riders.get(id)?.men.forEach(m => m.g.remove());
     const r = DATA.regions.find(x => x.id === id), names = (RIDE[id] || RIDE_WHO[r?.who] || patrolOf(r)).filter(n => DATA.march[n]);
-    if (!names.length) return;
+    if (!names.length) { riders.delete(id); return; }
     const men = names.map((name, n) => {
       const g = document.createElementNS(NS, "g");
       g.setAttribute("class", "walker");
@@ -227,7 +235,7 @@ function ridersCheck(regs) {
       return { g, name, img: g.querySelector("image"), facing: "east", phase: n / names.length };
     });
     /* They ride along a line under the region's name, a fifth of its width either way. */
-    riders.set(id, { r, half: Math.max(10, Math.min(60, (r.box[2] - r.box[0]) * .2)), men, round: 0, last: performance.now() });
+    riders.set(id, { r, era: patrolEra(r), half: Math.max(10, Math.min(60, (r.box[2] - r.box[0]) * .2)), men, round: 0, last: performance.now() });
   });
   if (riders.size && !riding) { riding = true; requestAnimationFrame(ride); }
 }
