@@ -44,9 +44,9 @@ h1{font:700 clamp(32px,5vw,52px)/1.05 Cinzel,Georgia,serif;margin:0 0 10px;text-
 .surf{fill:none;stroke:#d6efe9;stroke-opacity:.32;stroke-width:calc(4.5px*var(--k));stroke-linejoin:round}
 .nbr,.ro{fill:var(--landc)}
 /* No modern borders are drawn: they did not exist in the times this map shows. */
-#map.noterrain :is(.nbr,.ro){fill:var(--land2)}
-#map.noterrain .sea{fill:var(--sea)}
-#map.noterrain :is(.seabed,.surf,.wash,.borderline){display:none}
+.noterrain :is(.nbr,.ro){fill:var(--land2)}
+.noterrain .sea{fill:var(--sea)}
+.noterrain :is(.seabed,.surf,.wash,.borderline){display:none}
 .roline{fill:none;stroke:#0e3039;stroke-width:calc(2.2px*var(--k));stroke-dasharray:calc(7px*var(--k)) calc(4px*var(--k));stroke-linejoin:round}
 .riv{fill:none;stroke:#3f86a8;stroke-opacity:.85;stroke-width:calc(.8px*var(--k));stroke-linecap:round;stroke-linejoin:round}
 .riv.major{stroke-opacity:1;stroke-width:calc(1.5px*var(--k))}
@@ -405,8 +405,14 @@ body.fullmap #lanes{display:none}
 /* The base map (sea floor, land, terrain, coast, lakes, rivers) is shown as picture tiles (baseTiles); the same layers
    drawn from vectors (.vbase) are used only zoomed in past the finest tiles (.vecbase) and without terrain. */
 #basetiles,#basetiles image{pointer-events:none}
-#map:not(.vecbase):not(.noterrain) .vbase{display:none}
-#map.vecbase #basetiles,#map.noterrain #basetiles{display:none}
+#basemap:not(.vecbase):not(.noterrain) .vbase{display:none}
+/* Areas painted on the canvas (drawRegions): the SVG outlines only take taps. */
+#map.cv path.edge{display:none}
+#map.cv path.reg{fill:none!important;stroke:none!important;animation:none!important}
+#map.cv path.reg.on{pointer-events:fill}
+#basemap.vecbase #basetiles,#basemap.noterrain #basetiles{display:none}
+.mapbox svg.basemap{pointer-events:none;cursor:auto}
+.mapbox canvas.regmap{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;transform-origin:0 0;will-change:transform}
 .geo{pointer-events:none;text-anchor:middle;paint-order:stroke;stroke:#f3f2eab0;stroke-width:calc(2.6px*var(--k));stroke-linejoin:round}
 .geo.range{font:italic 700 calc(13px*var(--k)) Cinzel,Georgia,serif;fill:#5c4325;letter-spacing:.12em}
 .geo.plain{font:italic 600 calc(12px*var(--k)) "Source Sans 3",sans-serif;fill:#5d6b3d;letter-spacing:.1em}
@@ -414,7 +420,7 @@ body.fullmap #lanes{display:none}
 .geo.pass{display:none;font:700 calc(10.5px*var(--k)) "Source Sans 3",sans-serif;fill:#4a2f12}
 .passmark{display:none;pointer-events:none;fill:#fff;stroke:#4a2f12;stroke-width:1.5}
 #map.near .geo.pass,#map.near .passmark{display:inline}
-#map.noterrain .relief,#map.noterrain .geo,#map.noterrain .passmark{display:none}
+.noterrain .relief,#map.noterrain .geo,#map.noterrain .passmark{display:none}
 /* Events from elsewhere in the empire: set apart in the card, the list and the ruler. */
 .card .elsewhere{display:none;margin:0 0 6px;padding:2px 8px;border:1px dashed var(--mute);border-radius:6px;font-size:12.5px;color:var(--mute)}
 .card.wider .elsewhere{display:inline-block}
@@ -594,7 +600,7 @@ header .wrap,main.band>.wrap{max-width:1760px}
         <label><input type="checkbox" id="sfx" checked> Sound effects</label>
       </div></details>
       <div class="mapwrap">
-      <div class="mapbox"><svg id="map" viewBox="0 0 1000 700" preserveAspectRatio="xMidYMid meet" role="img" tabindex="0" aria-label="Map of the Carpathian and lower Danube lands with ancient territories and events for the selected year. Arrow keys move it, plus and minus zoom, 0 returns to the event."></svg><svg id="walkmap" class="walkmap" viewBox="0 0 1000 700" preserveAspectRatio="xMidYMid meet" aria-hidden="true"></svg>
+      <div class="mapbox"><svg id="basemap" class="basemap" viewBox="0 0 1000 700" preserveAspectRatio="xMidYMid meet" aria-hidden="true"></svg><canvas id="regmap" class="regmap" aria-hidden="true"></canvas><svg id="map" viewBox="0 0 1000 700" preserveAspectRatio="xMidYMid meet" role="img" tabindex="0" aria-label="Map of the Carpathian and lower Danube lands with ancient territories and events for the selected year. Arrow keys move it, plus and minus zoom, 0 returns to the event."></svg><svg id="walkmap" class="walkmap" viewBox="0 0 1000 700" preserveAspectRatio="xMidYMid meet" aria-hidden="true"></svg>
         <div class="tip" id="tip" role="status" hidden></div>
         <div class="zbtns"><button id="zin" aria-label="Zoom in" title="Zoom in">+</button><button id="zout" aria-label="Zoom out" title="Zoom out">−</button><button id="zhome" aria-label="Back to the event" title="Back to the event">⌖</button><button type="button" id="zfull" aria-pressed="false" aria-label="Full screen" title="Full screen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button type="button" id="snd" aria-pressed="false" aria-label="Turn sound on: music and effects" title="Turn sound on: music and effects"></button></div>
         <button type="button" class="storybtn" id="storybtn">▶ Story</button>
@@ -723,7 +729,7 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">"
 const later = window.requestIdleCallback ? fn => requestIdleCallback(fn, { timeout: 1500 }) : fn => setTimeout(fn, 300);
 /* The figures that walk, ride and sail are drawn on a second, see-through map laid over the first (#walkmap) and kept
    to the same view: their steps then redraw only that small layer instead of the whole map. */
-const svg = $("map"), walkSvg = $("walkmap"), maps = [svg, walkSvg], rs = $("rs"), ruler = $("ruler");
+const svg = $("map"), walkSvg = $("walkmap"), baseSvg = $("basemap"), regCanvas = $("regmap"), maps = [baseSvg, regCanvas, svg, walkSvg], rs = $("rs"), ruler = $("ruler");
 const EV = DATA.events, ERAS = DATA.eras;
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -812,16 +818,20 @@ document.querySelectorAll("[data-key]").forEach(el => {
   el.insertAdjacentHTML("afterbegin", `<svg class="key" viewBox="-10 -10 20 20" aria-hidden="true" ${fill ? `style="fill:${fill};stroke:#f3f2ea;stroke-width:.8"` : ""}>${inner}</svg>`);
 });
 
-/* Map: static layers once. */
-svg.innerHTML =
-  `<defs>${DATA.peoples.map(p => `<symbol id="fig-${p.id}" viewBox="0 0 100 150">${p.figure}</symbol>`).join("")}<marker id="ahead-sea" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="seahead" d="M0 0L10 5L0 10Z"/></marker><marker id="ahead-move" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="mvhead" d="M0 0L10 5L0 10Z"/></marker><clipPath id="clip-round" clipPathUnits="objectBoundingBox"><circle cx=".5" cy=".5" r=".5"/></clipPath>${["rome", "dacia"].map(s => `<marker id="ahead-${s}" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path class="ahead ${s}" d="M0 0L10 5L0 10Z"/></marker>`).join("")}</defs>
+/* The base map lies in its own layer under the rest (#basemap), so that the areas can be painted between the two on a
+   canvas (#regmap, see drawRegions). */
+$("basemap").innerHTML = `
    <rect class="sea" x="-4000" y="-3000" width="9000" height="6700" style="--seac:rgb(${DATA.relief.sea})"/>
    <g id="basetiles">${(DATA.base?.levels || []).map(() => "<g></g>").join("")}</g>
    <image class="seabed vbase" href="${DATA.relief.seaSrc}" x="${DATA.relief.x}" y="${DATA.relief.y}" width="${DATA.relief.w}" height="${DATA.relief.h}" preserveAspectRatio="none"/>
    <path class="surf vbase" d="${DATA.land}${DATA.ro}"/>
    <g class="vbase" style="--landc:rgb(${DATA.relief.land})"><path class="nbr" d="${DATA.land}"/><path class="ro" d="${DATA.ro}"/></g>
-   <clipPath id="landclip"><path d="${DATA.land}"/><path d="${DATA.ro}"/></clipPath><g class="relief vbase" clip-path="url(#landclip)"><image href="${DATA.relief.src}" x="${DATA.relief.x}" y="${DATA.relief.y}" width="${DATA.relief.w}" height="${DATA.relief.h}" preserveAspectRatio="none"/><g id="sharp"></g></g>
-   <path class="lake vbase" d="${DATA.lakes}"/><path class="riv vbase" d="${DATA.rivers}"/><path class="riv major vbase" d="${DATA.rivers2}"/><path class="danube casing vbase" d="${DATA.big}"/><path class="danube vbase" d="${DATA.big}"/>
+   <clipPath id="landclip-b"><path d="${DATA.land}"/><path d="${DATA.ro}"/></clipPath><g class="relief vbase" clip-path="url(#landclip-b)"><image href="${DATA.relief.src}" x="${DATA.relief.x}" y="${DATA.relief.y}" width="${DATA.relief.w}" height="${DATA.relief.h}" preserveAspectRatio="none"/><g id="sharp"></g></g>
+   <path class="lake vbase" d="${DATA.lakes}"/><path class="riv vbase" d="${DATA.rivers}"/><path class="riv major vbase" d="${DATA.rivers2}"/><path class="danube casing vbase" d="${DATA.big}"/><path class="danube vbase" d="${DATA.big}"/>`;
+/* Map: static layers once. */
+svg.innerHTML =
+  `<defs>${DATA.peoples.map(p => `<symbol id="fig-${p.id}" viewBox="0 0 100 150">${p.figure}</symbol>`).join("")}<marker id="ahead-sea" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="seahead" d="M0 0L10 5L0 10Z"/></marker><marker id="ahead-move" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="mvhead" d="M0 0L10 5L0 10Z"/></marker><clipPath id="clip-round" clipPathUnits="objectBoundingBox"><circle cx=".5" cy=".5" r=".5"/></clipPath>${["rome", "dacia"].map(s => `<marker id="ahead-${s}" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path class="ahead ${s}" d="M0 0L10 5L0 10Z"/></marker>`).join("")}</defs>
+   <clipPath id="landclip"><path d="${DATA.land}"/><path d="${DATA.ro}"/></clipPath>
    ${REGS.map(r => `<clipPath id="rc-${esc(r.id)}"><path d="${r.d}"/></clipPath><path class="edge ${esc(r.kind)}" data-r="${esc(r.id)}" d="${r.d}" clip-path="url(#rc-${esc(r.id)})"/><path class="reg ${esc(r.kind)}${/roman|dacian/.test(r.kind) ? " drawn" : ""}" data-r="${esc(r.id)}" d="${r.d}"${/roman|dacian/.test(r.kind) ? ' pathLength="1"' : ""}/>`).join("")}
    ${["roadbed", "road"].map(c => DATA.roads.map(r => `<path class="${c} ${esc(r.cls)}" d="${r.d}"/>`).join("")).join("")}
    ${DATA.works.map((w, i) => `<path class="work" data-w="${i}" d="${w.d}"></path><path id="wkl${i}" d="${w.ld}" fill="none" stroke="none" pointer-events="none"></path>`).join("")}
@@ -876,9 +886,9 @@ const fitMap = (exact = true) => {
 const baseMade = new Set();
 function baseTiles() {
   const B = DATA.base;
-  if (!B) { svg.classList.add("vecbase"); return; }
+  if (!B) { baseSvg.classList.add("vecbase"); return; }
   const c = 1000 / (baseK() * view.w), top = B.levels.at(-1);
-  if (svg.classList.toggle("vecbase", c > top.c * 1.6)) return;
+  if (baseSvg.classList.toggle("vecbase", c > top.c * 1.6)) return;
   let L = 0;
   B.levels.forEach((l, i) => { if (Math.abs(Math.log(c / l.c)) < Math.abs(Math.log(c / B.levels[L].c))) L = i; });
   const groups = $("basetiles").children, x0 = drawn.ux, y0 = drawn.uy, x1 = x0 + drawn.ew / drawn.s, y1 = y0 + drawn.eh / drawn.s;
@@ -893,9 +903,47 @@ function baseTiles() {
     }
   }
 }
+/* Areas on touch screens: painted once on a canvas between the base map and the rest, whenever the map is drawn
+   again or an area changes, instead of being drawn by the graphics chip as SVG strokes tile by tile. The SVG paths
+   stay for taps (pointer-events: fill) but paint nothing (#map.cv). The look follows the style sheet's .reg/.edge rules. */
+const CANVAS_AREAS = matchMedia("(pointer: coarse)").matches && !!regCanvas.getContext;
+const regCtx = CANVAS_AREAS ? regCanvas.getContext("2d", { willReadFrequently: true }) : null;
+if (CANVAS_AREAS) svg.classList.add("cv"); else regCanvas.style.display = "none";
+const BAND = { roman: [.2, 5], dacian: [.36, 13], people: [.2, 26], culture: [.2, 26], other: [.2, 26] };
+const path2d = el => { const d = el.getAttribute("d"); if (el._d !== d) { el._d = d; el._p = new Path2D(d); } return el._p; };
+const withAlpha = (c, a) => { const h = c.trim().replace("#", ""); return `rgba(${parseInt(h.slice(0, 2), 16)},${parseInt(h.slice(2, 4), 16)},${parseInt(h.slice(4, 6), 16)},${a})`; };
+let regFrame = 0;
+const askRegions = () => { if (CANVAS_AREAS && !regFrame) regFrame = requestAnimationFrame(drawRegions); };
+function drawRegions() {
+  cancelAnimationFrame(regFrame); regFrame = 0;
+  if (!CANVAS_AREAS) return;
+  /* At most about 6 million pixels, sharp up to twice the CSS pixels. */
+  const q = Math.min(devicePixelRatio || 1, 2, Math.sqrt(6e6 / Math.max(1, drawn.ew * drawn.eh)));
+  const W = Math.max(1, Math.round(drawn.ew * q)), H = Math.max(1, Math.round(drawn.eh * q)), ctx = regCtx;
+  if (regCanvas.width !== W || regCanvas.height !== H) { regCanvas.width = W; regCanvas.height = H; }
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, W, H);
+  const u = drawn.s * q, k = parseFloat(svg.style.getPropertyValue("--k")) || 1, advancing = svg.classList.contains("advancing");
+  ctx.setTransform(u, 0, 0, u, -drawn.ux * u, -drawn.uy * u);
+  ctx.lineJoin = "round";
+  for (const el of svg.querySelectorAll("path.reg.on")) {
+    const cl = el.classList, kind = ["roman", "dacian", "people", "culture", "other"].find(x => cl.contains(x));
+    if (advancing && kind === "roman") continue;
+    /* The colour is read once per area: reading it later would make the browser restyle the map first. */
+    const c = el._c ||= getComputedStyle(el).getPropertyValue("--c").trim() || "#a3231c", p = path2d(el), sel = cl.contains("sel");
+    const [bo, bw] = BAND[kind] || [.34, 14];
+    ctx.save(); ctx.clip(p); ctx.setLineDash([]); ctx.strokeStyle = withAlpha(c, bo); ctx.lineWidth = bw * k; ctx.stroke(p); ctx.restore();
+    ctx.fillStyle = withAlpha(c, sel ? .32 : kind === "people" ? .19 : .09); ctx.fill(p);
+    ctx.strokeStyle = withAlpha(c, kind === "roman" && !sel ? .75 : 1);
+    ctx.lineWidth = (sel ? 3.5 : kind === "roman" ? .8 : 1.6) * k;
+    ctx.setLineDash(kind === "people" ? [6 * k, 4 * k] : kind === "culture" || kind === "other" ? [3 * k, 3 * k] : []);
+    ctx.stroke(p);
+  }
+}
+/* Any change of an area's class or shape, or of the map's own class (advancing, quiz), paints the canvas again. */
+if (CANVAS_AREAS) new MutationObserver(recs => { if (recs.some(r => r.target === svg || r.target.matches?.("path.reg"))) askRegions(); }).observe(svg, { subtree: true, attributes: true, attributeFilter: ["class", "d"] });
 const sharpMade = new Set();
 function sharpRelief() {
-  const g = $("sharp"), d = DATA.relief.detail, on = svg.classList.contains("vecbase") && view.w < 640 && fitPx() * Math.min(devicePixelRatio || 1, 2) / view.w > DATA.relief.px / DATA.relief.w * 1.05;
+  const g = $("sharp"), d = DATA.relief.detail, on = baseSvg.classList.contains("vecbase") && view.w < 640 && fitPx() * Math.min(devicePixelRatio || 1, 2) / view.w > DATA.relief.px / DATA.relief.w * 1.05;
   g.style.display = on ? "" : "none";
   if (!on) return;
   /* All the drawn picture, margin included, so that a drag into the margin is sharp too. */
@@ -930,7 +978,7 @@ const applyView = (exact = true, moving = false) => {
   if (!flying) sharpRelief();
   maps.forEach(m => m.setAttribute("viewBox", `${drawn.ux} ${drawn.uy} ${drawn.ew / s} ${drawn.eh / s}`)); /* Mid-gesture the line widths and symbol sizes (--k) wait for the rest: changing them restyled all 6,000 shapes
      inside the finger's move event (60-80 ms on a phone). */
-  if (!moving) { zoomClasses(); fitMap(exact); } if (!flying && !moving) askLabels(); hideTip();
+  if (!moving) { zoomClasses(); fitMap(exact); } drawRegions(); if (!flying && !moving) askLabels(); hideTip();
 };
 /* While a finger, the wheel or a slide moves the map, the picture already drawn is only shifted and scaled by the
    graphics card (a CSS transform), which costs next to nothing; the map is drawn again for the new view when the
@@ -964,7 +1012,7 @@ function drawAhead(views) {
   x0 = Math.max(x0, cur[2] - maxW); x1 = Math.min(x1, x0 + maxW); y0 = Math.max(y0, cur[3] - maxH); y1 = Math.min(y1, y0 + maxH);
   drawn = { ux: x0, uy: y0, s, left: (x0 - cur[0]) * s, top: (y0 - cur[1]) * s, ew: (x1 - x0) * s, eh: (y1 - y0) * s };
   maps.forEach(m => { Object.assign(m.style, { transform: "", left: drawn.left.toFixed(1) + "px", top: drawn.top.toFixed(1) + "px", width: drawn.ew.toFixed(1) + "px", height: drawn.eh.toFixed(1) + "px", right: "auto", bottom: "auto" }); m.setAttribute("viewBox", `${x0} ${y0} ${x1 - x0} ${y1 - y0}`); });
-  zoomClasses(); fitMap(); baseTiles(); hideTip(); mapLive = true;
+  zoomClasses(); fitMap(); baseTiles(); drawRegions(); hideTip(); mapLive = true;
 }
 const frame = (cx, cy, w) => { w = Math.min(1000, w); return { w, x: Math.min(1000 - w, Math.max(0, cx - w / 2)), y: Math.min(700 - w * .7, Math.max(0, cy - w * .35)) }; };
 /* A place outside the home map (Rome, Gaul, Asia Minor) is shown by pulling back until it and the home lands are in
@@ -2258,7 +2306,7 @@ $("towns").onchange = ev => svg.classList.toggle("hidetowns", !ev.target.checked
 $("roads").onchange = $("forts").onchange = $("areas").onchange = $("figs").onchange = $("battles").onchange = $("march").onchange = $("mig").onchange = () => render();
 $("pix").onchange = () => { keyMk = ""; render(); };
 $("writing").onchange = () => render();
-$("terrain").onchange = ev => svg.classList.toggle("noterrain", !ev.target.checked);
+$("terrain").onchange = ev => [svg, baseSvg].forEach(m => m.classList.toggle("noterrain", !ev.target.checked));
 $("zoom").onchange = () => { zoomTo(viewFor(EV[cur])); render(); };
 
 /* Wide screens: the event card scrolls by itself and ends just above the ruler, which is stuck to the bottom. */
