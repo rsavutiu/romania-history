@@ -102,7 +102,7 @@ function stride(now) {
   const k0 = parseFloat(svg.style.getPropertyValue("--k")) || 1, speed = 24 * Math.sqrt(k0), k = grown(k0);
   walking.forEach(w => {
     /* A couple of men when the map is far out, more as it comes closer, the whole column close in. */
-    const shown = Math.min(w.men.length, view.w > 700 ? 2 : view.w > 400 ? 5 : view.w > 220 ? 9 : w.men.length);
+    const shown = Math.min(w.men.length, view.w > 700 ? (smallMap() ? 1 : 2) : view.w > 400 ? (smallMap() ? 3 : 5) : view.w > 220 ? 9 : w.men.length);
     const period = w.len + (w.off[shown - 1] + 30) * k;
     w.round = (w.round + elapsed(w, now) * speed / period) % 1;
     const lead = w.round * period;
@@ -222,7 +222,7 @@ function migrate(now) {
     v.round = (v.round + dt / trip) % 1;
     const t = reduce ? trip : v.round * trip, lead = h - run + Math.min(run, t * speed);
     let back = 0;
-    const shown = view.w > 700 ? Math.min(3, v.men.length) : v.men.length;
+    const shown = view.w > 700 ? Math.min(smallMap() ? 1 : 3, v.men.length) : smallMap() && view.w > 400 ? Math.min(3, v.men.length) : v.men.length;
     v.men.forEach((x, n) => {
       if (n) back += Math.max(24, (spriteW(v.men[n - 1].name || v.men[0].name || "x") || 30) * .7);
       if (x.out !== (n >= shown)) { x.out = n >= shown; x.el.style.display = x.out ? "none" : ""; }
@@ -275,7 +275,7 @@ function ridersCheck(regs) {
     if (!names.length) { riders.delete(id); return; }
     const men = names.map((name, n) => {
       const g = document.createElementNS(NS, "g");
-      g.setAttribute("class", "walker");
+      g.setAttribute("class", "walker rider");
       g.innerHTML = `<g class="wk">${sprite(name)}</g>`;
       walkG.appendChild(g);
       return { g, name, img: g.querySelector("image"), facing: "east", phase: n / names.length };
@@ -288,7 +288,8 @@ function ridersCheck(regs) {
 function ride(now) {
   if (!riders.size) { riding = false; return; }
   requestAnimationFrame(ride);
-  if (flying || !drawNow("ride", now)) return;
+  /* Hidden far out on a phone-sized map (style sheet): nothing to move. */
+  if (flying || (smallMap() && view.w >= 520) || !drawNow("ride", now)) return;
   const k0 = parseFloat(svg.style.getPropertyValue("--k")) || 1, speed = 9 * Math.sqrt(k0), k = grown(k0);
   riders.forEach(v => {
     v.round = (v.round + elapsed(v, now) * speed / (4 * v.half)) % 1;
@@ -481,7 +482,7 @@ function sail(now) {
   shipG.style.display = on ? "" : "none";
   if (!on || !mapSeen) { sailing = false; return; }
   requestAnimationFrame(sail);
-  if (flying || !drawNow("sail", now) || laneBox[2] < view.x || laneBox[0] > view.x + view.w || laneBox[3] < view.y || laneBox[1] > view.y + view.w * .7) return;
+  if (flying || (smallMap() && view.w >= 700) || !drawNow("sail", now) || laneBox[2] < view.x || laneBox[0] > view.x + view.w || laneBox[3] < view.y || laneBox[1] > view.y + view.w * .7) return;
   const k = parseFloat(svg.style.getPropertyValue("--k")) || 1, period = laneLen / 5 * 2000;
   ships.forEach(s => {
     /* Out along the lane and back again. */

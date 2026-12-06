@@ -280,9 +280,6 @@ body.fullmap #lanes{display:none}
 .types figure{margin:0;display:flex;gap:8px;align-items:flex-start;background:var(--bg3);border-radius:8px;padding:6px}
 .types img{width:72px;height:72px;object-fit:contain;image-rendering:pixelated;background:#e9e4d4;border-radius:6px;flex:none}
 .types figcaption{font-size:13px;line-height:1.35;color:#dce6e4}.types b{display:block;color:var(--ink)}
-/* A Roman standard beside the name of each Roman province. */
-.std{display:none;pointer-events:none}.std.on{display:inline}.std image{image-rendering:pixelated;transform:scale(min(var(--z,1),1.1))}
-.quiz .std{display:none}
 /* Walkers keep their size on screen from far off and grow as the reader comes close in (up to 1.8 times, --z). */
 .walker{pointer-events:none}.mapbox svg.walkmap{pointer-events:none;cursor:auto}.mapbox:has(#map.quiz) #walk{display:none}.wk{transform:scale(calc(var(--k) * max(1, var(--z,1))))}
 /* Ships along the coast: they rock a little as they sail. */
@@ -387,6 +384,13 @@ body.fullmap #lanes{display:none}
 /* On touch screens (mostly phones) the smooth loops on the map stand still, since each of their frames redraws the whole
    map; the pixel-art steps (walkers, flags, flames) go on, all on one beat (alignBeat in show.js). */
 .calm .mapbox :is(.tail,.rock,.sealane,.flow,.trail,.token,.sway,.halo,.raid .strip){animation:none!important}
+/* A phone-sized map is cleared until the reader comes closer: far out, no forts, legion banners, walls' names, raid
+   names, passes or modern towns; the event markers other than the current one stand still; the decorative riders and
+   coastal ships only appear close in. Names of forts wait for a close zoom (placeLabels). */
+#map.small:not(.mid) :is(.pl.fort,.wlab,.raid text,.town){display:none}
+#map.small:not(.near) .pl .vex.on{display:none}
+#map.small #mk .mk:not(.act) .mkart .strip,#map.small #mk .mk:not(.act) .mkart .sway{animation:none}
+.walkmap.small:not(.near) .walker.rider,.walkmap.small:not(.mid) .ship{display:none}
 .calm .reg,.calm .edge,.calm .rlab{transition:none!important}
 .calm .pl text,.calm .pl.lab.fresh text,.calm .reg.fresh,.calm .reg.gone,.calm .edge.fresh,.calm #mk .mk.pop{animation:none!important}
 #deeds .sway{animation:sway64 1.6s ease-in-out infinite alternate;transform-origin:32px 62px}
@@ -825,7 +829,7 @@ svg.innerHTML =
    ${DATA.places.map((p, i) => [p, i]).sort((a, b) => !!a[0].leg - !!b[0].leg).map(([p, i]) => `<g class="pl ${esc(p.kind)}${p.major ? " major" : ""}${p.info ? " has" : ""}" data-p="${i}"><g ${at2(p.xy)}><g class="s"><circle class="hit" r="${p.kind === "capital" ? 12 : 6.5}"/>${CAPITAL_ART[p.n] && DATA.icons?.[CAPITAL_ART[p.n]] ? `<image class="capart" href="${DATA.icons[CAPITAL_ART[p.n]]}" x="-13" y="-17" width="26" height="26"/>` : SITE[p.kind] || SITE.city}</g><text x="5" y="11">${esc(p.n.replace(/, Greek city$/, ""))}</text>${(p.leg || []).map(vexillum).join("")}</g></g>`).join("")}
    ${DATA.raids.map((r, i) => `<g class="raid" data-a="${i}"><g style="transform:translate(${r.xy[0]}px,${r.xy[1]}px) scale(var(--k))">${sprite64Raid(i)}</g><text x="${r.xy[0]}" y="${r.xy[1] - 12}">${esc(r.n)}</text></g>`).join("")}
    ${DATA.regions.map(r => `<text class="rlab" data-r="${esc(r.id)}" x="${r.c[0]}" y="${r.c[1]}">${esc(r.short)}</text>`).join("")}
-   ${DATA.standard ? DATA.regions.filter(r => r.kind === "roman").map(r => `<g class="std" data-r="${esc(r.id)}" ${at2(r.c)}><g transform="translate(${-r.short.length * 4.9 - 4} -5)"><image href="${DATA.standard}" x="-86" y="-50" width="86" height="86"/></g></g>`).join("") : ""}
+   <!-- No standard beside each Roman province: the same picture over every province said nothing the colour does not. -->
    <text class="seal" x="${DATA.labels.rome[0]}" y="${DATA.labels.rome[1] + 34}" style="fill:#0e3039;opacity:1;paint-order:stroke;stroke:#f3f2ea;stroke-width:calc(4px*var(--k))">ROMA</text>
    ${DATA.battles.map((b, i) => `<g class="bt${b.certainty === "site" ? "" : " vague"}" data-b="${i}"><g ${at2(b.xy)}><circle r="9"/>${DATA.icons.battle ? `<image href="${DATA.icons.battle}" x="-14" y="-19" width="28" height="28"/>` : glyph("battle", .85) + CLANK}</g></g>`).join("")}
    <g id="figures">${REGS.map(r => WHO[r.who] && r.id !== "dacia-left" ? `<g class="fig" data-r="${esc(r.id)}" data-fig="${esc(r.id)}"><g ${at2(r.c)}><rect class="fb" x="-17" y="-60" width="34" height="48" rx="6"/>${mapFig(r.who)}</g></g>` : "").join("")}</g>
@@ -875,7 +879,9 @@ function sharpRelief() {
 /* What the map was last drawn as: the map point at the drawing's top left corner (ux, uy), pixels per map unit (s),
    and where the drawing lies in the box (left, top) and how big it is (ew, eh). Normally the drawing is the box itself. */
 let drawn = { ux: 0, uy: 0, s: 1, left: 0, top: 0, ew: 1, eh: 1 }, mapLive = false;
-const zoomClasses = () => { svg.classList.toggle("near", view.w < 520); svg.classList.toggle("mid", view.w < 700); svg.classList.toggle("z2", view.w < 300); svg.classList.toggle("z3", view.w < 180); };
+/* "small": a phone-sized map, which is cleared of minor things until the reader zooms in (see the style sheet). */
+const smallMap = () => (boxW || 1000) < 700;
+const zoomClasses = () => maps.forEach(m => { m.classList.toggle("near", view.w < 520); m.classList.toggle("mid", view.w < 700); m.classList.toggle("z2", view.w < 300); m.classList.toggle("z3", view.w < 180); m.classList.toggle("small", smallMap()); });
 /* Drawing the map for the current view. */
 /* The map is drawn with a margin all round (MARGIN of the box on each side, kept within AHEAD_PX pixels), so that a
    drag shows map already drawn instead of an empty edge until the finger lets go. */
@@ -1212,7 +1218,9 @@ function placeLabels() {
   placeNames(k, boxes, hit);
   const here = EV[cur].xy, atEvent = p => Math.hypot(p.xy[0] - here[0], p.xy[1] - here[1]) < 3;
   els.forEach(el => el.classList.toggle("here", atEvent(DATA.places[el.dataset.p])));
-  const tier = el => el.classList.contains("on") && (view.w < 700 || el.matches(".major,.here,.capital,.city,.fortress,.citadel,.greek,.neolithic,.ancient"));
+  const small = smallMap();
+  const tier = el => el.classList.contains("on") && (small && el.classList.contains("fort") ? view.w < 300 || el.classList.contains("here")
+    : view.w < 700 || el.matches(".major,.here,.capital,.city,.fortress,.citadel,.greek,.neolithic,.ancient"));
   const z = zoomSize(), half = p => (HALF[p.kind] || 7) * z, yr = Math.floor(Y + 1e-6);
   const shown = els.filter(tier).map(el => ({ el, p: DATA.places[el.dataset.p] }))
     .filter(({ p }) => p.xy[0] >= sr.x && p.xy[0] <= sr.x + sr.w && p.xy[1] >= sr.y && p.xy[1] <= sr.y + sr.h);
@@ -1230,7 +1238,7 @@ function placeLabels() {
   const rank = p => (p.major ? 0 : 3) + ({ capital: -1, fortress: 0, citadel: .5, greek: .8, neolithic: .9, ancient: .9, city: 1, dava: 1.2 }[p.kind] ?? 2) - (p.units ? .1 : 0);
   shown.sort((a, b) => atEvent(b.p) - atEvent(a.p) || !!b.p.major - !!a.p.major || had.has(b.el) - had.has(a.el) || rank(a.p) - rank(b.p) || a.p.n.localeCompare(b.p.n));
   /* Fewer names from far off; close in, every point that finds room gets one, and forts their garrison under it. */
-  let room = view.w < 520 ? Infinity : view.w < 700 ? 90 : 40;
+  let room = small ? (view.w < 300 ? Infinity : view.w < 520 ? 30 : view.w < 700 ? 18 : 10) : view.w < 520 ? Infinity : view.w < 700 ? 90 : 40;
   for (const { el, p } of shown) {
     if (room <= 0) break;
     const text = el.querySelector("text"), name = p.n.replace(/, Greek city$/, ""), [x, y] = p.xy, r = HALF[p.kind] || 7;
