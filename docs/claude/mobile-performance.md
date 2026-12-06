@@ -3,7 +3,7 @@
 Already done (see git log): JSON data block, `later()` idle building of lists, `#walkmap` second layer, 125 ms beat,
 `liveView` CSS-transform drags, `drawAhead` for flights, `.calm` class on `(pointer: coarse)`.
 
-Done in commit 4ec92c0 (touch only): `.strip` pixel-art animations off, region/label transitions + pop-in off,
+Done in commit 4ec92c0 (touch only): `.strip` pixel-art animations off (later restored except raid fires: frozen frames looked like hanging), region/label transitions + pop-in off,
 `AHEAD` 1.5 / `AHEAD_PX` 5e6 (desktop 2.2 / 16e6).
 
 Main-thread review (Dec 2026), fixed:
@@ -13,6 +13,7 @@ Main-thread review (Dec 2026), fixed:
   handle + year every frame, full render only when year/event changes and at most every `RENDER_MS` (180 touch / 70).
 - Roman frontier march traced `contour()` of a 521x361 field on the main thread every frame for 2.8 s. Now the worker
   (`marchWork`) computes fields + `MARCH_FRAMES` (22 touch / 56) contour strings; `playMarch` only swaps `d`.
+  One march in flight, newest request waits (`sendMarch`); worker error falls back to `restFrontier`.
   Main-thread fallback kept for browsers without OffscreenCanvas.
 - Flowing people areas (`flowStep`) rewrote 3 big paths in the main map 4x/s forever (waves). On touch they now only
   ease to their shape and stop; `shapeAt` memoised per year; `roomOf` cached; `.reg.on` read from a cached element.

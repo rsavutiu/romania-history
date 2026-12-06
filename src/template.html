@@ -386,7 +386,7 @@ body.fullmap #lanes{display:none}
 #deeds .strip,.raid .strip{animation:strip 1s steps(8) infinite}
 /* On touch screens (mostly phones) the smooth loops on the map stand still, since each of their frames redraws the whole
    map; the pixel-art steps (walkers, flags, flames) go on, all on one beat (alignBeat in show.js). */
-.calm .mapbox :is(.tail,.rock,.sealane,.flow,.trail,.token,.sway,.halo,.strip){animation:none!important}
+.calm .mapbox :is(.tail,.rock,.sealane,.flow,.trail,.token,.sway,.halo,.raid .strip){animation:none!important}
 .calm .reg,.calm .edge,.calm .rlab{transition:none!important}
 .calm .pl text,.calm .pl.lab.fresh text,.calm .reg.fresh,.calm .reg.gone,.calm .edge.fresh,.calm #mk .mk.pop{animation:none!important}
 #deeds .sway{animation:sway64 1.6s ease-in-out infinite alternate;transform-origin:32px 62px}
@@ -1474,7 +1474,7 @@ try {
   if (window.Worker && typeof OffscreenCanvas !== "undefined") {
     fieldWorker = new Worker(URL.createObjectURL(new Blob([`${squared}\n${fieldIn}\n${contour}\n${marchWork}`], { type: "text/javascript" })));
     fieldWorker.onmessage = e => marched(e.data);
-    fieldWorker.onerror = () => { fieldWorker = null; ahead = null; idle(prepare); };
+    fieldWorker.onerror = () => { fieldWorker = null; ahead = null; idle(prepare); marchBusy = false; marchNext = null; if (marchList) { const l = marchList; marchList = null; restFrontier(l); } };
   }
 } catch { fieldWorker = null; }
 /* The line where the field is zero, as closed loops (marching squares). */
@@ -1530,21 +1530,29 @@ function playMarch(ds, list) {
   };
   romeAnim = requestAnimationFrame(step);
 }
-function marched(m) { if (m.march === marchId && marchList) playMarch(m.ds, marchList); }
+/* One march is traced at a time and only the newest request waits: a finger dragged across several border changes
+   would otherwise queue a whole march for each, and the last one would come seconds late. */
+let marchBusy = false, marchNext = null;
+function sendMarch(q) { if (marchBusy) { marchNext = q; return; } marchBusy = true; fieldWorker.postMessage(q); }
+function marched(m) {
+  marchBusy = false;
+  if (marchNext) { const q = marchNext; marchNext = null; sendMarch(q); }
+  else if (m.march === marchId && marchList) playMarch(m.ds, marchList);
+}
 function frontier(yr) {
   const list = $("areas").checked ? romeAt(yr) : [], key = list.map(r => r.id).join();
   const toggled = $("areas").checked !== romeAreas; romeAreas = $("areas").checked;
   if (key === romeKey) return;
   const first = romeKey === null || toggled;
   romeKey = key; cancelAnimationFrame(romeAnim);
-  if (first || reduce || !$("areas").checked) { romeField = null; marchId++; marchList = null; restFrontier(list); return; }
+  if (first || reduce || !$("areas").checked) { romeField = null; marchId++; marchList = null; marchNext = null; restFrontier(list); return; }
   const shown = limes.dataset.was ? limes.dataset.was.split(",") : [];
   if (fieldWorker) {
     /* A march cut short goes on from where its line stood. */
     const wasList = DATA.regions.filter(r => shown.includes(r.id));
     const from = marchK >= 0 ? { last: marchK } : { key: fieldKey(wasList), paths: wasList.map(r => r.d) };
     marchList = list;
-    fieldWorker.postMessage({ march: ++marchId, from, to: { key, paths: list.map(r => r.d) }, none: !shown.length && marchK < 0, empty: !list.length, n: MARCH_FRAMES, grid: GRID });
+    sendMarch({ march: ++marchId, from, to: { key, paths: list.map(r => r.d) }, none: !shown.length && marchK < 0, empty: !list.length, n: MARCH_FRAMES, grid: GRID });
     return;
   }
   let from = romeField;
