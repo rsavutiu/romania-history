@@ -863,7 +863,8 @@ function sharpRelief() {
   const g = $("sharp"), d = DATA.relief.detail, on = view.w < 640 && fitPx() * Math.min(devicePixelRatio || 1, 2) / view.w > DATA.relief.px / DATA.relief.w * 1.05;
   g.style.display = on ? "" : "none";
   if (!on) return;
-  const s = seenRect(), c1 = Math.min(d.cols - 1, Math.floor((s.x + s.w) / d.size)), r1 = Math.min(d.rows - 1, Math.floor((s.y + s.h) / d.size));
+  /* All the drawn picture, margin included, so that a drag into the margin is sharp too. */
+  const s = { x: drawn.ux, y: drawn.uy, w: drawn.ew / drawn.s, h: drawn.eh / drawn.s }, c1 = Math.min(d.cols - 1, Math.floor((s.x + s.w) / d.size)), r1 = Math.min(d.rows - 1, Math.floor((s.y + s.h) / d.size));
   for (let r = Math.max(0, Math.floor(s.y / d.size)); r <= r1; r++) for (let c = Math.max(0, Math.floor(s.x / d.size)); c <= c1; c++) {
     const key = c + "-" + r;
     if (sharpMade.has(key)) continue;
@@ -879,7 +880,7 @@ const zoomClasses = () => { svg.classList.toggle("near", view.w < 520); svg.clas
 /* The map is drawn with a margin all round (MARGIN of the box on each side, kept within AHEAD_PX pixels), so that a
    drag shows map already drawn instead of an empty edge until the finger lets go. */
 const MARGIN = matchMedia("(pointer: coarse)").matches ? .3 : .25;
-const applyView = (exact = true) => {
+const applyView = (exact = true, moving = false) => {
   const sr = seenRect(), s = fitPx() / view.w, W = boxW || 1, H = boxH || 1;
   const m = Math.max(0, Math.min(MARGIN, (Math.sqrt(AHEAD_PX / (W * H * (devicePixelRatio || 1) ** 2)) - 1) / 2)), mx = W * m, my = H * m;
   drawn = { ux: sr.x - mx / s, uy: sr.y - my / s, s, left: -mx, top: -my, ew: W + 2 * mx, eh: H + 2 * my };
@@ -887,7 +888,7 @@ const applyView = (exact = true) => {
   maps.forEach(el => Object.assign(el.style, { transform: "", left: drawn.left.toFixed(1) + "px", top: drawn.top.toFixed(1) + "px", width: drawn.ew.toFixed(1) + "px", height: drawn.eh.toFixed(1) + "px", right: "auto", bottom: "auto" }));
   /* During a camera flight the sharp terrain and the names wait until it lands. */
   if (!flying) sharpRelief();
-  maps.forEach(m => m.setAttribute("viewBox", `${drawn.ux} ${drawn.uy} ${drawn.ew / s} ${drawn.eh / s}`)); zoomClasses(); fitMap(exact); if (!flying) askLabels(); hideTip();
+  maps.forEach(m => m.setAttribute("viewBox", `${drawn.ux} ${drawn.uy} ${drawn.ew / s} ${drawn.eh / s}`)); zoomClasses(); fitMap(exact); if (!flying && !moving) askLabels(); hideTip();
 };
 /* While a finger, the wheel or a slide moves the map, the picture already drawn is only shifted and scaled by the
    graphics card (a CSS transform), which costs next to nothing; the map is drawn again for the new view when the
@@ -901,7 +902,8 @@ function liveView(up = 1.8, down = 1 / 1.8, gap = .02, ask = false) {
   const W = boxW, H = boxH, sv = fitPx() / view.w, sr = seenRect(), m = sv / drawn.s;
   const tx = (drawn.ux - sr.x) * sv - drawn.left, ty = (drawn.uy - sr.y) * sv - drawn.top;
   const L = drawn.left + tx, T = drawn.top + ty, open = Math.max(L / W, (W - L - m * drawn.ew) / W, T / H, (H - T - m * drawn.eh) / H);
-  if (m > up || m < down || open > gap) { if (ask) return false; return applyView(); }
+  /* Drawn again mid-gesture: the names wait for the map to come to rest (settle). */
+  if (m > up || m < down || open > gap) { if (ask) return false; return applyView(true, true); }
   const tf = `translate(${tx.toFixed(1)}px,${ty.toFixed(1)}px) scale(${m.toFixed(4)})`; maps.forEach(el => el.style.transform = tf);
   if (!mapLive) { mapLive = true; hideTip(); }
   return true;
