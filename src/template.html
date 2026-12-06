@@ -224,7 +224,9 @@ h1{font:700 clamp(32px,5vw,52px)/1.05 Cinzel,Georgia,serif;margin:0 0 10px;text-
 .mapwrap{position:relative}
 .storybtn{position:absolute;left:8px;top:8px;z-index:3;display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 16px;border-radius:999px;border:2px solid #fff3cc;background:var(--gold);color:#0e3039;font:700 15px Cinzel,Georgia,serif;cursor:pointer;box-shadow:0 4px 14px #0007}
 .storybtn[hidden]{display:none}
-@media(prefers-reduced-motion:no-preference){.storybtn{animation:beckon 2.6s ease-in-out infinite}}
+/* Three pulses only: a box-shadow animation cannot run off the main thread, and running forever it repainted the page
+   on every frame (on a phone, 14% of the main thread with nothing else happening). */
+@media(prefers-reduced-motion:no-preference){.storybtn{animation:beckon 2.6s ease-in-out 3}}
 @keyframes beckon{0%,70%,100%{box-shadow:0 4px 14px #0007,0 0 0 0 #e0a62e99}85%{box-shadow:0 4px 14px #0007,0 0 0 9px #e0a62e00}}
 .mapbox .zbtns svg{position:static;width:22px;height:22px;vertical-align:middle;cursor:pointer}
 /* While the story is told the ruler stays in its place, so it does not cover the story's text. */
@@ -885,7 +887,9 @@ const zoomClasses = () => { svg.classList.toggle("near", view.w < 520); svg.clas
    drag shows map already drawn instead of an empty edge until the finger lets go. */
 /* The margin has a pixel budget of its own: within the flights' AHEAD_PX a phone's margin was only a tenth of the box,
    so a drag of a few centimetres already made the whole map be drawn again under the finger. */
-const MARGIN = matchMedia("(pointer: coarse)").matches ? .3 : .25, MARGIN_PX = matchMedia("(pointer: coarse)").matches ? 8e6 : 16e6;
+/* Every full redraw costs the phone's graphics chip time in proportion to the area drawn (measured on a moto g54:
+   about 510 ms with a margin of .3, 255 ms without), so on touch screens the margin is kept small. */
+const MARGIN = matchMedia("(pointer: coarse)").matches ? .1 : .25, MARGIN_PX = matchMedia("(pointer: coarse)").matches ? 8e6 : 16e6;
 const applyView = (exact = true, moving = false) => {
   const sr = seenRect(), s = fitPx() / view.w, W = boxW || 1, H = boxH || 1;
   const m = Math.max(0, Math.min(MARGIN, (Math.sqrt(MARGIN_PX / (W * H * (devicePixelRatio || 1) ** 2)) - 1) / 2)), mx = W * m, my = H * m;
@@ -894,7 +898,9 @@ const applyView = (exact = true, moving = false) => {
   maps.forEach(el => Object.assign(el.style, { transform: "", left: drawn.left.toFixed(1) + "px", top: drawn.top.toFixed(1) + "px", width: drawn.ew.toFixed(1) + "px", height: drawn.eh.toFixed(1) + "px", right: "auto", bottom: "auto" }));
   /* During a camera flight the sharp terrain and the names wait until it lands. */
   if (!flying) sharpRelief();
-  maps.forEach(m => m.setAttribute("viewBox", `${drawn.ux} ${drawn.uy} ${drawn.ew / s} ${drawn.eh / s}`)); zoomClasses(); fitMap(exact); if (!flying && !moving) askLabels(); hideTip();
+  maps.forEach(m => m.setAttribute("viewBox", `${drawn.ux} ${drawn.uy} ${drawn.ew / s} ${drawn.eh / s}`)); /* Mid-gesture the line widths and symbol sizes (--k) wait for the rest: changing them restyled all 6,000 shapes
+     inside the finger's move event (60-80 ms on a phone). */
+  if (!moving) { zoomClasses(); fitMap(exact); } if (!flying && !moving) askLabels(); hideTip();
 };
 /* While a finger, the wheel or a slide moves the map, the picture already drawn is only shifted and scaled by the
    graphics card (a CSS transform), which costs next to nothing; the map is drawn again for the new view when the
@@ -904,7 +910,7 @@ const applyView = (exact = true, moving = false) => {
    `gap` (a share of the box) may open at an edge: hardly any, since the margin drawn round the view (applyView) is
    there to be dragged into; past it the map is drawn again rather than shown with an empty edge. Returns false,
    without drawing, if `ask` is set and a limit is passed. */
-function liveView(up = 1.8, down = 1 / 1.8, gap = .02, ask = false) {
+function liveView(up = 1.8, down = 1 / 1.8, gap = matchMedia("(pointer: coarse)").matches ? .2 : .02, ask = false) {
   const W = boxW, H = boxH, sv = fitPx() / view.w, sr = seenRect(), m = sv / drawn.s;
   const tx = (drawn.ux - sr.x) * sv - drawn.left, ty = (drawn.uy - sr.y) * sv - drawn.top;
   const L = drawn.left + tx, T = drawn.top + ty, open = Math.max(L / W, (W - L - m * drawn.ew) / W, T / H, (H - T - m * drawn.eh) / H);
@@ -1022,7 +1028,7 @@ let settleFrom = 0;
 const settle = (again = false) => {
   clearTimeout(redraw); if (!again) settleFrom = performance.now();
   /* A finger the page never saw leave (no pointerup) holds it back for 3 s at most. */
-  redraw = setTimeout(() => { if (ptrs.size && performance.now() - settleFrom < 3000) return settle(true); if (mapLive) applyView(); render(); }, 160);
+  redraw = setTimeout(() => { if (ptrs.size && performance.now() - settleFrom < 3000) return settle(true); if (mapLive) applyView(); else { zoomClasses(); fitMap(); } render(); }, 160);
 };
 function userView(w, cx, cy) {
   takeOver();
