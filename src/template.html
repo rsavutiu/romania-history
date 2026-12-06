@@ -1163,40 +1163,42 @@ function placeLabels() {
   svg.querySelectorAll(".fig.on").forEach(g => { const r = DATA.regions.find(r => r.id === g.dataset.fig); boxes.push([r.c[0] - 17 * k, r.c[1] - 60 * k, r.c[0] + 17 * k, r.c[1] - 12 * k]); });
   svg.querySelectorAll(".rlab.on").forEach(t => { const b = t.getBBox(); boxes.push([b.x, b.y, b.x + b.width, b.y + b.height]); });
   DATA.battles.forEach((b, i) => { if (svg.querySelector(`[data-b="${i}"]`).classList.contains("on")) boxes.push([b.xy[0] - 9 * k, b.xy[1] - 9 * k, b.xy[0] + 9 * k, b.xy[1] + 9 * k]); });
+  const mark = svg.querySelector("#mk .mk.act .dot")?.getBBox();
   /* Walls and routes: write the name along the line where there is room. A wall that has no such room still gets
      its name, level beside the line: clear of everything if possible, and in any case clear of other wall names. */
   const sr = seenRect(), seen = q => q[0] >= sr.x && q[2] <= sr.x + sr.w && q[1] >= sr.y && q[3] <= sr.y + sr.h;
   const lineBoxes = [], clash = b => lineBoxes.some(o => b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1]);
-  svg.querySelectorAll(".wlab").forEach(t => t.classList.remove("fit"));
-  svg.querySelectorAll(".wlab.on[data-line]").forEach(t => {
-    t.classList.add("fit");
-    const line = document.getElementById(t.dataset.line), path = t.firstElementChild, len = line.getTotalLength();
-    path.setAttribute("startOffset", "50%");
-    const w = path.getComputedTextLength(), n = Math.max(2, Math.ceil(w / (12 * k)));
+  /* Everything is worked out first and written at the end, and the names are measured on the canvas and the lines read
+     from their sampled tables: asking the map for a length between two changes made it lay itself out again each time. */
+  const WFONT = '700 11.5px "Source Sans 3", sans-serif', fits = new Set(), writes = [];
+  const wAlong = [...svg.querySelectorAll(".wlab.on[data-line]")];
+  wAlong.forEach(t => {
+    const tr = track(document.getElementById(t.dataset.line)), len = tr.len;
+    const w = textWidth(t.textContent, WFONT) * k, n = Math.max(2, Math.ceil(w / (12 * k)));
     for (const at of [.5, .38, .62, .26, .74, .15, .85]) {
       if (at * len - w / 2 < 0 || at * len + w / 2 > len) continue;
-      const mine = Array.from({ length: n + 1 }, (_, i) => { const q = line.getPointAtLength(at * len - w / 2 + i * w / n); return [q.x - 5 * k, q.y - 13 * k, q.x + 5 * k, q.y - k]; });
+      const mine = Array.from({ length: n + 1 }, (_, i) => { const q = tr.at(at * len - w / 2 + i * w / n); return [q.x - 5 * k, q.y - 13 * k, q.x + 5 * k, q.y - k]; });
       if (!mine.every(seen) || mine.some(hit) || mine.some(clash)) continue;
-      path.setAttribute("startOffset", at * 100 + "%"); boxes.push(...mine); lineBoxes.push(...mine);
+      fits.add(t); writes.push(() => t.firstElementChild.setAttribute("startOffset", at * 100 + "%")); boxes.push(...mine); lineBoxes.push(...mine);
       return;
     }
-    t.classList.remove("fit");
   });
   svg.querySelectorAll(".wlab.flat.on").forEach(t => {
     const along = svg.querySelector(`.wlab[data-line="${t.dataset.flat}"]`);
-    if (along.classList.contains("fit")) return;
-    t.classList.add("fit");
-    const line = document.getElementById(t.dataset.flat), len = line.getTotalLength(), w = t.getComputedTextLength(), spots = [];
+    if (fits.has(along)) return;
+    const tr = track(document.getElementById(t.dataset.flat)), len = tr.len, w = textWidth(t.textContent, WFONT) * k, spots = [];
     for (const dy of [-7, 15, -21, 29, -35, 43]) for (const at of [.5, .3, .7, .15, .85, 0, 1]) {
-      const q = line.getPointAtLength(at * len), x = clamp(q.x, view.x + w / 2 + 2 * k, view.x + view.w - w / 2 - 2 * k), y = q.y + dy * k;
+      const q = tr.at(at * len), x = clamp(q.x, view.x + w / 2 + 2 * k, view.x + view.w - w / 2 - 2 * k), y = q.y + dy * k;
       if (Math.abs(x - q.x) > w / 2 + 8 * k) continue;
       const box = [x - w / 2, y - 11 * k, x + w / 2, y + 3 * k];
       if (seen(box)) spots.push({ x, y, box });
     }
     const spot = spots.find(s => !hit(s.box) && !clash(s.box)) || spots.find(s => !clash(s.box));
-    if (!spot) { t.classList.remove("fit"); return; }
-    t.setAttribute("x", spot.x); t.setAttribute("y", spot.y); boxes.push(spot.box); lineBoxes.push(spot.box);
+    if (!spot) return;
+    fits.add(t); writes.push(() => { t.setAttribute("x", spot.x); t.setAttribute("y", spot.y); }); boxes.push(spot.box); lineBoxes.push(spot.box);
   });
+  svg.querySelectorAll(".wlab").forEach(t => t.classList.toggle("fit", fits.has(t)));
+  writes.forEach(f => f());
   if (capBox) boxes.push([capBox.xy[0] + capBox.x * k, capBox.xy[1] + capBox.y * k, capBox.xy[0] + (capBox.x + capBox.w) * k, capBox.xy[1] + (capBox.y + capBox.h) * k]);
   placeNames(k, boxes, hit);
   const here = EV[cur].xy, atEvent = p => Math.hypot(p.xy[0] - here[0], p.xy[1] - here[1]) < 3;
@@ -1207,7 +1209,6 @@ function placeLabels() {
     .filter(({ p }) => p.xy[0] >= sr.x && p.xy[0] <= sr.x + sr.w && p.xy[1] >= sr.y && p.xy[1] <= sr.y + sr.h);
   shown.forEach(({ p }) => { const r = half(p) * k; boxes.push([p.xy[0] - r, p.xy[1] - r, p.xy[0] + r, p.xy[1] + r]); });
   /* Banners: one that would sit under the current event's marker steps to the nearer side of it. */
-  const mark = svg.querySelector("#mk .mk.act .dot")?.getBBox();
   shown.forEach(({ el, p }) => {
     const flag = el.querySelector(".vex.on"); if (!flag) return;
     const [x, y] = p.xy, w = 22 * z * k, top = y - 103 * z * k, foot = y - 8 * z * k;
@@ -1384,10 +1385,12 @@ function toChange(dir) {
   if (c === undefined) return;
   stop(); cancelAnimationFrame(anim); closePanel(); Sound.play("border"); Sound.setEra(eraOf(c).id);
   if (!$("areas").checked) $("areas").checked = true;
-  setYear(c);
+  setYear(c, true);
   zoomTo(frame(DATA.labels.ro[0] - 20, DATA.labels.ro[1] + 15, 640)); render();
   const fresh = new Set(regionsAt(c).filter(r => r.from === c).map(r => r.id));
-  svg.querySelectorAll("path.reg").forEach(el => { el.classList.remove("fresh"); if (fresh.has(el.dataset.r)) { el.getBoundingClientRect(); el.classList.add("fresh"); } });
+  /* All restart together after one layout of the page, not one layout per outline. */
+  const again = [...svg.querySelectorAll("path.reg")].filter(el => { el.classList.remove("fresh"); return fresh.has(el.dataset.r); });
+  if (again.length) { svg.getBoundingClientRect(); again.forEach(el => el.classList.add("fresh")); }
 }
 $("bprev").onclick = () => toChange(-1);
 $("bnext").onclick = () => toChange(1);
@@ -1447,17 +1450,36 @@ function fieldOf(list) {
 }
 /* The fields of every extent are made ahead of time in a worker, off the page's own thread, so that neither reading
    the page nor a march waits for them. Where a browser cannot draw in a worker, they are made between frames instead. */
+/* The worker also traces the frames of each march (see frontier): the fields of both extents, then the line between
+   them at every step, all off the page's thread. Traced here frame by frame, each frame took tens of milliseconds on a
+   phone, and nothing else on the page could move meanwhile. */
+const MARCH_FRAMES = matchMedia("(pointer: coarse)").matches ? 22 : 56;
+const marchWork = `const fields = new Map(); let last = null;
+const fieldFor = (spec, grid) => { if (!fields.has(spec.key)) fields.set(spec.key, fieldIn(new OffscreenCanvas(grid.w, grid.h), spec.paths, grid)); return fields.get(spec.key); };
+const mixed = (a, b, k) => { const m = new Float32Array(a.length); for (let i = 0; i < a.length; i++) m[i] = a[i] + (b[i] - a[i]) * k; return m; };
+onmessage = e => {
+  const q = e.data, grid = q.grid;
+  if (q.key) { fieldFor(q, grid); return; }
+  const to = fieldFor(q.to, grid);
+  let from = q.from.last !== undefined && last ? mixed(last[0], last[1], q.from.last) : q.from.key !== undefined ? fieldFor(q.from, grid) : null;
+  if (!from || q.none) from = to.map(v => v + 40);
+  const goal = q.empty ? from.map(v => v + 40) : to;
+  last = [from, goal];
+  const ds = [];
+  for (let j = 0; j <= q.n; j++) { const k = j / q.n; ds.push(contour(mixed(from, goal, k * k * (3 - 2 * k)), grid)); }
+  postMessage({ march: q.march, ds });
+};`;
 let fieldWorker = null;
 try {
   if (window.Worker && typeof OffscreenCanvas !== "undefined") {
-    fieldWorker = new Worker(URL.createObjectURL(new Blob([`${squared}\n${fieldIn}\nonmessage = e => { const { key, paths, grid } = e.data; const f = fieldIn(new OffscreenCanvas(grid.w, grid.h), paths, grid); postMessage({ key, f }, [f.buffer]); };`], { type: "text/javascript" })));
-    fieldWorker.onmessage = e => fields.set(e.data.key, e.data.f);
+    fieldWorker = new Worker(URL.createObjectURL(new Blob([`${squared}\n${fieldIn}\n${contour}\n${marchWork}`], { type: "text/javascript" })));
+    fieldWorker.onmessage = e => marched(e.data);
     fieldWorker.onerror = () => { fieldWorker = null; ahead = null; idle(prepare); };
   }
 } catch { fieldWorker = null; }
 /* The line where the field is zero, as closed loops (marching squares). */
-function contour(f) {
-  const { x, y, s, w, h } = GRID, next = new Map(), at = new Map();
+function contour(f, grid = GRID) {
+  const { x, y, s, w, h } = grid, next = new Map(), at = new Map();
   const val = (i, j) => i === 0 || j === 0 || i === w - 1 || j === h - 1 ? Math.max(1, f[j * w + i]) : f[j * w + i];
   for (let j = 0; j < h - 1; j++) for (let i = 0; i < w - 1; i++) {
     const a = val(i, j), b = val(i + 1, j), c = val(i + 1, j + 1), d = val(i, j + 1);
@@ -1479,9 +1501,10 @@ function contour(f) {
   }
   return d;
 }
-let romeKey = null, romeField = null, romeAnim = 0, romeAreas = true;
+let romeKey = null, romeField = null, romeAnim = 0, romeAreas = true, marchId = 0, marchList = null, marchK = -1;
 function restFrontier(list) {
   svg.classList.remove("advancing");
+  marchK = -1;
   const paths = list.map(r => `<path d="${r.d}"/>`).join("");
   $("inside").innerHTML = paths;
   /* Where the edge rests on no source, the solid line is cut away and a dashed one drawn in its place. */
@@ -1490,14 +1513,41 @@ function restFrontier(list) {
   $("rest").innerHTML = `<g mask="url(#sure)">${["glow", "case", "line"].map(c => `<g class="front ${c}">${paths}</g>`).join("")}</g>` +
     (soft ? ["case", "line"].map(c => `<path class="front ${c} soft" d="${soft}"/>`).join("") : "");
 }
+/* The line marches in 2.8 s from the old extent to the new; frames already traced are only shown, each once. */
+function playMarch(ds, list) {
+  const [taken, ...lines] = $("marching").children, n = ds.length - 1;
+  let spent = -250, last = 0, shown = -1;
+  const show = j => { if (j === shown) return; shown = j; taken.setAttribute("d", ds[j]); lines.forEach(l => l.setAttribute("d", ds[j])); const k = j / n; marchK = k * k * (3 - 2 * k); };
+  svg.classList.add("advancing"); show(0);
+  const step = now => {
+    const dt = last ? Math.min(64, now - last) : 0; last = now;
+    /* The march begins once the camera has arrived, and stands still while it flies again. */
+    if (flying) { romeAnim = requestAnimationFrame(step); return; }
+    spent += dt;
+    const k = Math.max(0, Math.min(1, spent / 2800));
+    show(Math.round(k * n));
+    if (k < 1) romeAnim = requestAnimationFrame(step); else restFrontier(list);
+  };
+  romeAnim = requestAnimationFrame(step);
+}
+function marched(m) { if (m.march === marchId && marchList) playMarch(m.ds, marchList); }
 function frontier(yr) {
   const list = $("areas").checked ? romeAt(yr) : [], key = list.map(r => r.id).join();
   const toggled = $("areas").checked !== romeAreas; romeAreas = $("areas").checked;
   if (key === romeKey) return;
   const first = romeKey === null || toggled;
   romeKey = key; cancelAnimationFrame(romeAnim);
-  if (first || reduce || !$("areas").checked) { romeField = null; restFrontier(list); return; }
-  let from = romeField; const shown = limes.dataset.was ? limes.dataset.was.split(",") : [];
+  if (first || reduce || !$("areas").checked) { romeField = null; marchId++; marchList = null; restFrontier(list); return; }
+  const shown = limes.dataset.was ? limes.dataset.was.split(",") : [];
+  if (fieldWorker) {
+    /* A march cut short goes on from where its line stood. */
+    const wasList = DATA.regions.filter(r => shown.includes(r.id));
+    const from = marchK >= 0 ? { last: marchK } : { key: fieldKey(wasList), paths: wasList.map(r => r.d) };
+    marchList = list;
+    fieldWorker.postMessage({ march: ++marchId, from, to: { key, paths: list.map(r => r.d) }, none: !shown.length && marchK < 0, empty: !list.length, n: MARCH_FRAMES, grid: GRID });
+    return;
+  }
+  let from = romeField;
   if (!from) from = fieldOf(DATA.regions.filter(r => shown.includes(r.id)));
   const to = fieldOf(list), none = !shown.length && !romeField;
   /* Out of nothing, or into nothing, the empire swells from its heart or draws back into it. */
@@ -1516,7 +1566,6 @@ function frontier(yr) {
   let spent = -250, last = 0;
   const step = now => {
     const dt = last ? Math.min(64, now - last) : 0; last = now;
-    /* The march begins once the camera has arrived, and stands still while it flies again. */
     if (flying) { romeAnim = requestAnimationFrame(step); return; }
     spent += dt;
     const k = Math.max(0, Math.min(1, spent / 2800));
@@ -1985,7 +2034,7 @@ later(() => { $("sites").innerHTML = siteList(false); $("rsites").innerHTML = si
 const toSite = ev => {
   const b = ev.target.closest("button"); if (!b) return;
   const p = DATA.places[b.dataset.site];
-  stop(); cancelAnimationFrame(anim); setYear(Math.min(p.to, Math.max(p.from, p.kind === "capital" ? Math.floor(Y) : ROMAN.has(p.kind) ? 160 : 90)));
+  stop(); cancelAnimationFrame(anim); setYear(Math.min(p.to, Math.max(p.from, p.kind === "capital" ? Math.floor(Y) : ROMAN.has(p.kind) ? 160 : 90)), true);
   /* A capital lies off the home map, where frame() would stop short of it. */
   zoomTo(outside(p.xy) ? { w: 420, x: p.xy[0] - 210, y: p.xy[1] - 147 } : frame(p.xy[0], p.xy[1], 170)); render(); openSite(+b.dataset.site);
   document.querySelector(".stage").scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
@@ -1998,7 +2047,7 @@ $("panel").addEventListener("click", ev => {
   if (b.dataset.close !== undefined) closePanel();
   else if (b.dataset.open) openRegion(b.dataset.open);
   else if (b.dataset.ev !== undefined) { closePanel(); goTo(+b.dataset.ev); }
-  else if (b.dataset.ryear !== undefined) { closePanel(); cancelAnimationFrame(anim); setYear(+b.dataset.ryear); }
+  else if (b.dataset.ryear !== undefined) { closePanel(); cancelAnimationFrame(anim); setYear(+b.dataset.ryear, true); }
 });
 addEventListener("keydown", ev => { if (ev.key === "Escape") closePanel(); });
 let areaTap = 0;
@@ -2029,7 +2078,7 @@ $("gal").addEventListener("click", ev => {
   const b = ev.target.closest("button"); if (!b) return;
   const p = WHO[b.dataset.who], mine = DATA.regions.filter(r => r.who === p.id);
   const region = mine.find(r => r.from <= p.year && p.year <= r.to) || mine[0];
-  stop(); cancelAnimationFrame(anim); setYear(p.year);
+  stop(); cancelAnimationFrame(anim); setYear(p.year, true);
   if (region) { const [x0, y0, x1, y1] = region.box; zoomTo(frame((x0 + x1) / 2, (y0 + y1) / 2, Math.max(POINT_W, (x1 - x0) * 1.2, (y1 - y0) * 1.2 / .7))); render(); }
   openPanel(p.id, region);
   document.querySelector(".stage").scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
@@ -2040,7 +2089,26 @@ $("gal").addEventListener("click", ev => {
 /* The next event in a direction, passing over the wider-empire ones when they are switched off. */
 const step = (i, dir) => { if (!$("widerev").checked) while (EV[i]?.wider) i += dir; return EV[i] ? i : cur; };
 /* Moving the year by hand leaves the map where it is; the flight starts when the ruler settles on an event. */
-function setYear(y) { heading = null; Y = Math.min(MAXY, Math.max(MINY, y)); cur = curFor(Y); render(); }
+/* While the ruler slides or is dragged, the handle and the year follow every frame, but the whole map is brought up to
+   date only when the year or the event has changed, and then at most every RENDER_MS. Doing all of render() on every
+   frame (every search of the map, the markers, the names) is what kept phones busy during each move to an event. */
+const RENDER_MS = matchMedia("(pointer: coarse)").matches ? 180 : 70;
+let renderedAt = 0, renderedKey = "", renderLate = 0;
+function renderSome(force) {
+  const key = Math.floor(Y + 1e-6) + "|" + cur, now = performance.now();
+  clearTimeout(renderLate);
+  if (force || (key !== renderedKey && now - renderedAt >= RENDER_MS)) { renderedKey = key; renderedAt = now; render(); return; }
+  placeHandle(); $("yr").textContent = fmt(Y);
+  /* A finger that stops on the ruler still gets the map of the year it rests on. */
+  if (key !== renderedKey) renderLate = setTimeout(() => renderSome(false), RENDER_MS - (now - renderedAt) + 5);
+}
+let dragY = null, dragFrame = 0;
+function setYear(y, now) {
+  heading = null; Y = Math.min(MAXY, Math.max(MINY, y)); cur = curFor(Y);
+  if (now) return renderSome(true);
+  dragY = Y;
+  if (!dragFrame) dragFrame = requestAnimationFrame(() => { dragFrame = 0; if (dragY !== null) renderSome(false); });
+}
 function goTo(i, instant) {
   i = Math.max(0, Math.min(EV.length - 1, i));
   closePanel();
@@ -2052,7 +2120,7 @@ function goTo(i, instant) {
     const k = dur ? Math.min(1, (now - t0) / dur) : 1, e = 1 - (1 - k) ** 3;
     Y = yearAt(from + (to - from) * e); cur = k < 1 ? Math.min(curFor(Y), i) : i;
     if (k >= 1) { Y = EV[i].y; cur = i; heading = null; history.replaceState(null, "", "#ev-" + EV[i].id); }
-    render();
+    renderSome(k >= 1);
     if (k >= 1) arrive(i, instant);
     if (k < 1) anim = requestAnimationFrame(step);
   };
@@ -2090,7 +2158,7 @@ ruler.addEventListener("pointerdown", ev => {
   setYear(yearAt(T(xOf(ev))));
 });
 ruler.addEventListener("pointermove", ev => { if (drag) setYear(yearAt(T(xOf(ev)))); });
-const end = () => { if (drag) { drag = false; snap(); } };
+const end = () => { if (drag) { drag = false; dragY = null; cancelAnimationFrame(dragFrame); dragFrame = 0; snap(); } };
 ruler.addEventListener("pointerup", end); ruler.addEventListener("pointercancel", end);
 ruler.addEventListener("keydown", ev => {
   const k = ev.key; let used = true; stop();

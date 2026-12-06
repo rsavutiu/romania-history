@@ -6,6 +6,21 @@ Already done (see git log): JSON data block, `later()` idle building of lists, `
 Done in commit 4ec92c0 (touch only): `.strip` pixel-art animations off, region/label transitions + pop-in off,
 `AHEAD` 1.5 / `AHEAD_PX` 5e6 (desktop 2.2 / 16e6).
 
+Main-thread review (Dec 2026), fixed:
+- `alignBeat` ran `getAnimations({subtree:true})` on both whole maps every second (full style flush -> 1 s hitch).
+  Now `alignSoon()` after `watchMap`, scanning only walkG, #deeds, #mk, #voyages.
+- `render()` ran on every frame of `goTo`'s 650 ms ruler slide and on every ruler pointermove. Now `renderSome()`:
+  handle + year every frame, full render only when year/event changes and at most every `RENDER_MS` (180 touch / 70).
+- Roman frontier march traced `contour()` of a 521x361 field on the main thread every frame for 2.8 s. Now the worker
+  (`marchWork`) computes fields + `MARCH_FRAMES` (22 touch / 56) contour strings; `playMarch` only swaps `d`.
+  Main-thread fallback kept for browsers without OffscreenCanvas.
+- Flowing people areas (`flowStep`) rewrote 3 big paths in the main map 4x/s forever (waves). On touch they now only
+  ease to their shape and stop; `shapeAt` memoised per year; `roomOf` cached; `.reg.on` read from a cached element.
+- `migrate` re-queried `.flow`/`.ahead` every tick; head now snaps to target so trail `d` stops changing.
+- Layout thrash: `flare` (getBoundingClientRect per region), `toChange`, and `placeLabels` wall/route names
+  (getComputedTextLength/getPointAtLength between writes). Now batched / canvas `textWidth` + `track()` tables.
+- Burst sparks moved to `#walkmap` (fxG), fewer on touch. Touch `STEP_MS` 125 -> 62.5 (smoother walkers on the light layer).
+
 Remaining suspects, unmeasured, in rough order:
 1. Relief `<image>` under `clip-path="url(#landclip)"` with the 143 KB land path: expensive to re-raster.
 2. Device pixel ratio 3: raster cost ~ pixels; idea = size the svg smaller and scale up (touches `liveView`/`drawAhead` maths).

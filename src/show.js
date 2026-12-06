@@ -2,13 +2,15 @@
    Inlined into the page by the build, after sound.js, inside the same block as the rest of the page's script. */
 const NS = "http://www.w3.org/2000/svg";
 const layer = (id, on = svg) => { const g = document.createElementNS(NS, "g"); g.id = id; on.appendChild(g); return g; };
-const walkG = layer("walk", walkSvg), fxG = layer("fx"), quizG = layer("quizmarks");
+/* The burst where an event is reached lies on the see-through map too: its dozens of moving sparks would otherwise
+   make the browser paint the whole map again on every frame for seconds. */
+const walkG = layer("walk", walkSvg), fxG = layer("fx", walkSvg), quizG = layer("quizmarks");
 const wide = () => matchMedia("(min-width: 700px)").matches;
 /* The figures that move by themselves are redrawn about 30 times a second at most (15 on touch screens, which are
    mostly phones: each step redraws the whole map), not at all while the reader moves the map (mapLive) or has
    scrolled it away, and not during the first moments while the page is still settling. Their loops keep running and
    ask here before drawing. */
-const touchScreen = matchMedia("(pointer: coarse)").matches, STEP_MS = touchScreen ? 125 : 31.25, FLOW_MS = touchScreen ? 250 : 62.5;
+const touchScreen = matchMedia("(pointer: coarse)").matches, STEP_MS = touchScreen ? 62.5 : 31.25, FLOW_MS = touchScreen ? 250 : 62.5;
 if (touchScreen) document.documentElement.classList.add("calm");
 const ticks = {}, ambientFrom = performance.now() + 1500;
 /* A figure's place is written only when it has changed: every write makes the browser restyle it. */
@@ -16,12 +18,17 @@ const put = (el, t) => { if (el._t !== t) { el._t = t; el.setAttribute("transfor
 const drawNow = (loop, now) => { const slot = Math.floor(now / STEP_MS); if (mapLive || !mapSeen || now < ambientFrom || slot === ticks[loop]) return false; ticks[loop] = slot; return true; };
 /* Every pixel-art step on the map (walking frames, flags, flames) changes on one beat of 125 ms, and the figures move
    on the same grid (STEP_MS divides it): each change redraws the whole map, so they had better all fall in the same
-   frame. Their CSS animations start whenever they are made; once a second their start is moved onto the beat. */
+   frame. Their CSS animations start whenever they are made; after anything new is drawn their start is moved onto the
+   beat. Only the layers that hold such pictures are searched: asking the whole map for its animations every second made
+   the browser restyle thousands of shapes, a stall felt as a hitch in every moving figure. */
 const BEAT = 125;
+let aligning = 0;
 function alignBeat() {
-  for (const el of maps) for (const a of el.getAnimations({ subtree: true })) if ((a.animationName === "step" || a.animationName === "strip") && a.startTime !== null && a.startTime % BEAT) a.startTime = Math.round(a.startTime / BEAT) * BEAT;
+  aligning = 0;
+  for (const el of [walkG, $("deeds"), mkG, voyageG]) if (el) for (const a of el.getAnimations({ subtree: true }))
+    if ((a.animationName === "step" || a.animationName === "strip") && a.startTime !== null && a.startTime % BEAT) a.startTime = Math.round(a.startTime / BEAT) * BEAT;
 }
-setInterval(alignBeat, 1000);
+const alignSoon = () => { if (!aligning) aligning = requestAnimationFrame(() => requestAnimationFrame(alignBeat)); };
 /* A line's points, sampled once: a figure walking, riding or sailing along it reads its place from this table instead
    of asking the browser (getPointAtLength) several times a frame, which was the costliest part of the animations on
    phones. A line must not change its shape after it is first used here. */
@@ -179,7 +186,7 @@ function mover(i) {
   /* The leader goes on top. */
   men.slice().reverse().forEach(x => walkG.appendChild(x.el));
   walkG.appendChild(tag);
-  moving.set(i, { m, g, len, line: g.querySelector(".trail"), men, tag, head: 0, round: 0 });
+  moving.set(i, { m, g, len, line: g.querySelector(".trail"), flow: g.querySelector(".flow"), whole: track(g.querySelector(".ahead")), men, tag, head: 0, round: 0 });
   if (!marchingOn) { marchingOn = true; lastTick = performance.now(); requestAnimationFrame(migrate); }
 }
 function unmove(i) { const v = moving.get(i); if (!v) return; v.g.remove(); v.tag.remove(); v.men.forEach(x => x.el.remove()); moving.delete(i); }
@@ -199,12 +206,16 @@ function migrate(now) {
   const k0 = parseFloat(svg.style.getPropertyValue("--k")) || 1, k = grown(k0);
   moving.forEach(v => {
     const target = wayAt(v.m, v.len, Math.floor(Y));
-    v.head = reduce ? target : v.head + (target - v.head) * Math.min(1, dt * 2.2);
+    /* It closes on its goal and then stands exactly on it, so the lines below stop changing (each change repaints the map). */
+    v.head = reduce || Math.abs(target - v.head) < .3 ? target : v.head + (target - v.head) * Math.min(1, dt * 2.2);
     const total = v.len.at(-1), h = Math.max(.01, v.head);
     /* The strong line and the light running along it stop where the people is. */
-    const part = partOf(v, h);
-    if (part !== v.part) { v.part = part; v.line.setAttribute("d", part); v.g.querySelector(".flow").setAttribute("d", part); }
-    const whole = track(v.g.querySelector(".ahead"));
+    if (h !== v.drawnHead) {
+      v.drawnHead = h;
+      const part = partOf(v, h);
+      if (part !== v.part) { v.part = part; v.line.setAttribute("d", part); v.flow.setAttribute("d", part); }
+    }
+    const whole = v.whole;
     const at = s => whole.at(Math.max(0, Math.min(total, s)));
     /* The column sets out again from far enough back to be seen travelling, pauses where it has got to, and starts over. */
     const speed = 22 * Math.sqrt(k0), run = Math.min(h, speed * 7), rest = 2.2, trip = run / speed + rest;
@@ -223,7 +234,7 @@ function migrate(now) {
       if (x.still !== (t >= run / speed)) { x.still = t >= run / speed; x.el.classList.toggle("still", x.still); }
     });
     const head = at(h);
-    v.tag.setAttribute("transform", `translate(${head.x.toFixed(1)} ${head.y.toFixed(1)})`);
+    put(v.tag, `translate(${head.x.toFixed(1)} ${head.y.toFixed(1)})`);
   });
 }
 function partOf(v, h) {
@@ -329,11 +340,25 @@ const flows = new Map();
 for (const r of DATA.regions) if (FLOWING.includes(r.id)) {
   const base = softRing(r.d, r.real), els = [...svg.querySelectorAll(`path[data-r="${r.id}"].reg, path[data-r="${r.id}"].edge, #rc-${r.id} path`)];
   r.d = curveD(base); els.forEach(el => el.setAttribute("d", r.d));
-  flows.set(r.id, { r, base, els, cur: null, phase: flows.size * 1.7 });
+  flows.set(r.id, { r, base, els, reg: els.find(el => el.matches(".reg")), cur: null, phase: flows.size * 1.7 });
+}
+/* How far each point of a ring lies from the nearest held one (up to 8): the waves die away towards held points. Worked out
+   once per shape, not on every step. */
+const rooms = new WeakMap();
+function roomOf(ring) {
+  if (rooms.has(ring)) return rooms.get(ring);
+  const out = ring.map((c, i) => { if (c[2]) return 0; let room = 1; while (room < 8 && !ring[(i + room) % N][2] && !ring[(i + N - room) % N][2]) room++; return room; });
+  rooms.set(ring, out);
+  return out;
 }
 /* An area that follows another grows out of it. None shrinks before it goes: that would leave bare land; the fade is enough. */
 flows.forEach(f => { const from = flows.get(CAME_FROM[f.r.id]); f.birth = from ? matched(from.base, f.base) : null; });
+/* The same year gives the very same ring, so that a shape at rest is known to be at rest. */
 function shapeAt(f, year) {
+  if (f.shapeYear !== year) { f.shapeYear = year; f.shape = shapeFor(f, year); }
+  return f.shape;
+}
+function shapeFor(f, year) {
   const r = f.r, T = Math.max(2, Math.min(8, (r.to - r.from) * .25)), smooth = k => k * k * (3 - 2 * k);
   if (f.birth && year < r.from + T) return mix(f.birth, f.base, .5 + .5 * smooth(Math.max(0, Math.min(1, (year - r.from + 1) / (T + 1)))));
   return f.base;
@@ -343,21 +368,32 @@ function flowStep(now) {
   /* While the map moves, and between the 15 steps a second, it only waits: finding which areas are shown is a search
      of the page. */
   if (flying || mapLive || Math.floor(now / FLOW_MS) === flowTick) { requestAnimationFrame(flowStep); return; }
-  const shown = mapSeen ? [...flows.values()].filter(f => svg.querySelector(`path.reg.on[data-r="${f.r.id}"]`)) : [];
-  flows.forEach(f => { if (mapSeen && !shown.includes(f)) f.cur = null; });
+  const shown = mapSeen ? [...flows.values()].filter(f => f.reg.classList.contains("on")) : [];
+  flows.forEach(f => { if (mapSeen && !shown.includes(f)) { f.cur = null; f.still = false; } });
   if (!shown.length) { flowing = false; return; }
   requestAnimationFrame(flowStep);
   flowTick = Math.floor(now / FLOW_MS);
   const t = now / 1000, k = Math.min(1.2, parseFloat(svg.style.getPropertyValue("--k")) || 1);
   shown.forEach(f => {
     const goal = shapeAt(f, Y);
-    f.cur = f.cur ? mix(f.cur, goal, .12) : f.birth ? mix(f.birth, goal, .3) : goal;
+    /* On touch screens the edge does not wave: every new outline repaints the whole map under it, terrain and all,
+       which on a phone took the time the walking figures needed. It only grows into its shape and then lies still. */
+    if (touchScreen && f.still && f.goal === goal) return;
+    f.cur = f.cur ? mix(f.cur, goal, touchScreen ? .3 : .12) : f.birth ? mix(f.birth, goal, .3) : goal;
+    if (touchScreen) {
+      const near = f.cur.every((c, i) => Math.abs(c[0] - goal[i][0]) < .2 && Math.abs(c[1] - goal[i][1]) < .2);
+      if (near) f.cur = goal;
+      f.goal = goal; f.still = near;
+      const d = curveD(f.cur);
+      f.els.forEach(el => el.setAttribute("d", d));
+      return;
+    }
+    const room = roomOf(goal);
     /* Two slow waves travel round the free parts of the edge, dying away towards a held point. */
     const wavy = f.cur.map((c, i) => {
       if (c[2]) return c;
-      let room = 1; while (room < 8 && !f.cur[(i + room) % N][2] && !f.cur[(i + N - room) % N][2]) room++;
       const a = f.cur[(i + N - 1) % N], b = f.cur[(i + 1) % N], dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1;
-      const w = k * (room - 1) / 7 * (2.6 * Math.sin(i / N * 2 * Math.PI * 7 + t * .9 + f.phase) + 1.5 * Math.sin(i / N * 2 * Math.PI * 13 - t * .6 + f.phase));
+      const w = k * (room[i] - 1) / 7 * (2.6 * Math.sin(i / N * 2 * Math.PI * 7 + t * .9 + f.phase) + 1.5 * Math.sin(i / N * 2 * Math.PI * 13 - t * .6 + f.phase));
       return [c[0] + dy / l * w, c[1] - dx / l * w];
     });
     const d = curveD(wavy);
@@ -368,16 +404,26 @@ function flowCheck() { if (!reduce && !flowing) { flowing = true; requestAnimati
 
 /* ---- What changed on the map since the last drawing: new outlines flare up, lost ones fade out. ---- */
 let seenRegs = null, seenRoutes = new Set();
-function flare(el, cls) { el.classList.remove("fresh", "gone"); el.getBoundingClientRect(); el.classList.add(cls); }
+/* All the flares of one change restart together: the classes are taken off, the page is laid out once, then they go on.
+   Laying it out once per outline (as before) stalled the page for each one. */
+function flareAll(list) {
+  if (!list.length) return;
+  list.forEach(([el]) => el.classList.remove("fresh", "gone"));
+  svg.getBoundingClientRect();
+  list.forEach(([el, cls]) => el.classList.add(cls));
+}
 function watchMap() {
   shipsCheck();
-  const regs = new Set([...svg.querySelectorAll("path.reg.on")].map(el => el.dataset.r));
-  if (seenRegs && !reduce) {
-    svg.querySelectorAll("path.reg").forEach(el => {
+  const regEls = [...svg.querySelectorAll("path.reg")], regs = new Set(regEls.filter(el => el.classList.contains("on")).map(el => el.dataset.r));
+  /* On touch screens these animations are switched off in the style sheet, so there is nothing to restart. */
+  if (seenRegs && !reduce && !touchScreen) {
+    const list = [];
+    regEls.forEach(el => {
       const id = el.dataset.r;
-      if (regs.has(id) && !seenRegs.has(id)) { flare(el, "fresh"); const edge = el.previousElementSibling; if (edge?.classList.contains("edge")) flare(edge, "fresh"); }
-      else if (!regs.has(id) && seenRegs.has(id)) flare(el, "gone");
+      if (regs.has(id) && !seenRegs.has(id)) { list.push([el, "fresh"]); const edge = el.previousElementSibling; if (edge?.classList.contains("edge")) list.push([edge, "fresh"]); }
+      else if (!regs.has(id) && seenRegs.has(id)) list.push([el, "gone"]);
     });
+    flareAll(list);
   }
   seenRegs = regs;
   voyagesCheck();
@@ -388,6 +434,7 @@ function watchMap() {
   routes.forEach(i => { if (!seenRoutes.has(i)) { reveal(i); if (!reduce) walker(i); } });
   seenRoutes.forEach(i => { if (!routes.has(i)) unwalk(i); });
   seenRoutes = routes;
+  alignSoon();
 }
 svg.addEventListener("animationend", ev => { if (["fresh", "gone", "drawon", "bandin"].includes(ev.animationName)) ev.target.classList.remove("fresh", "gone"); });
 
@@ -402,13 +449,14 @@ function burst(v) {
   const add = (tag, attrs) => { const el = document.createElementNS(NS, tag); for (const k in attrs) el.setAttribute(k, attrs[k]); g.appendChild(el); return el; };
   for (let i = 0; i < 3; i++) add("circle", { r: 16, class: "wave", opacity: 0 }).animate([{ transform: "scale(1)", opacity: .95 }, { transform: "scale(5)", opacity: 0 }], { duration: 1300, delay: i * 230, easing: "ease-out" });
   const colours = SPARK[v.icon];
-  if (colours) for (let i = 0; i < 26; i++) {
-    const a = i / 26 * 2 * Math.PI + Math.random() * .3, d = 40 + Math.random() * 55, fall = v.icon === "migration" ? 4 : 26;
+  const sparks = touchScreen ? 12 : 26;
+  if (colours) for (let i = 0; i < sparks; i++) {
+    const a = i / sparks * 2 * Math.PI + Math.random() * .3, d = 40 + Math.random() * 55, fall = v.icon === "migration" ? 4 : 26;
     add("circle", { r: 1.6 + Math.random() * 2.2, fill: colours[i % colours.length], stroke: "#3a1c05", "stroke-width": .5, opacity: 0 })
       .animate([{ transform: "translate(0,0)", opacity: 1 }, { transform: `translate(${Math.cos(a) * d * .75}px,${Math.sin(a) * d * .75}px)`, opacity: 1, offset: .55 }, { transform: `translate(${Math.cos(a) * d}px,${Math.sin(a) * d + fall}px)`, opacity: 0 }], { duration: 900 + Math.random() * 500, delay: 80, easing: "ease-out" });
   }
   /* Smoke drifts up over a battle. */
-  if (v.icon === "battle") for (let i = 0; i < 9; i++) {
+  if (v.icon === "battle") for (let i = 0; i < (touchScreen ? 4 : 9); i++) {
     const dx = (Math.random() - .5) * 18;
     add("circle", { r: 4 + Math.random() * 3, class: "smoke", opacity: 0, cx: dx, cy: -4 })
       .animate([{ transform: "translate(0,0) scale(.5)", opacity: 0 }, { opacity: .55, offset: .2 }, { transform: `translate(${dx * .8 + 6}px,-${38 + Math.random() * 24}px) scale(2.4)`, opacity: 0 }], { duration: 2600 + Math.random() * 900, delay: i * 260, easing: "ease-out" });
