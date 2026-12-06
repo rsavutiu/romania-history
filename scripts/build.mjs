@@ -177,6 +177,48 @@ const data = {
 };
 
 const tpl = fs.readFileSync(path.join(root, "src", "template.html"), "utf8");
+/* A page of its own for every event (dist/e/<slug>.html): readable without the map, indexed by search engines, with a
+   share preview of its picture, and a link that opens the map at that event. Plus sitemap.xml and robots.txt. The map's
+   card links to it (events.page). Not in a single-file build. */
+if (!SINGLE) {
+  const siteUrl = (JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8")).homepage || "").replace(/\/?$/, "/");
+  const h = t => String(t ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  const slugOf = t => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60).replace(/-$/, "");
+  const used = new Set(), eraName = Object.fromEntries(eras.map(e => [e.id, e.label]));
+  data.events.forEach(v => { let sl = slugOf(v.title) || "event-" + v.id; if (used.has(sl)) sl += "-" + v.id; used.add(sl); v.page = "e/" + sl + ".html"; });
+  const host = u => { try { return new URL(u).hostname.replace(/^www\./, ""); } catch { return u; } };
+  const dir = path.join(DIST, "e"); fs.rmSync(dir, { recursive: true, force: true }); fs.mkdirSync(dir, { recursive: true });
+  const CSS = `body{margin:0;background:#f4ead0;color:#2b1d0e;font:17px/1.55 Georgia,serif}main{max-width:720px;margin:0 auto;padding:18px 18px 40px}
+a{color:#7a3a12}header{background:#0e3039;color:#f3ead2;padding:10px 18px;font:600 15px system-ui,sans-serif}header a{color:#e0a62e;text-decoration:none}
+.meta{font:700 13px system-ui,sans-serif;letter-spacing:.05em;text-transform:uppercase;color:#7a4a14}h1{font-size:30px;line-height:1.2;margin:6px 0 14px}
+.art{float:right;width:128px;height:128px;image-rendering:pixelated;margin:4px 0 10px 16px;border:2px solid #7a5a2a;border-radius:4px;background:#d9c695}
+.open{display:inline-block;margin:6px 0 18px;padding:10px 16px;background:#7a3a12;color:#f8f0da;border-radius:6px;text-decoration:none;font:700 15px system-ui,sans-serif}
+figure{margin:18px 0}figure img{max-width:100%;border-radius:4px}figcaption{font-size:14px;color:#5a4a30}small{display:block;font-size:12.5px;color:#6a5a40}
+.src li{font-size:15px}nav{display:flex;justify-content:space-between;gap:12px;margin-top:24px;font:15px system-ui,sans-serif}footer{font-size:13px;color:#6a5a40;margin-top:28px;border-top:1px solid #c9b48a;padding-top:10px}`;
+  const urls = [siteUrl];
+  data.events.forEach((v, n) => {
+    const prev = data.events[n - 1], next = data.events[n + 1], photo = v.pics.find(p => !p.drawn), icon = v.art && icons[v.art];
+    const desc = v.body.length > 200 ? v.body.slice(0, 197).replace(/\s+\S*$/, "") + "…" : v.body;
+    const ogImg = photo ? siteUrl + photo.src : siteUrl + "preview.jpg", url = siteUrl + v.page, mapUrl = `../#ev-${v.id}`;
+    const paras = (v.details || "").split(/\n\s*\n/).filter(Boolean).map(t => `<p>${h(t)}</p>`).join("");
+    const pic = photo ? `<figure><img src="../${h(photo.src)}" alt="${h(photo.caption)}" loading="lazy"><figcaption>${h(photo.caption)}<small>${photo.drawn ? "Picture made for this page" : `${h(photo.author)} · <a href="${h(photo.licenseUrl)}">${h(photo.license)}</a> · <a href="${h(photo.source)}">source</a>`}</small></figcaption></figure>` : "";
+    const ld = { "@context": "https://schema.org", "@type": "Article", headline: v.title, description: desc, url, image: ogImg, isPartOf: { "@type": "WebSite", name: "Romania, before Romania", url: siteUrl } };
+    fs.writeFileSync(path.join(DIST, v.page), `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${h(v.title)} (${h(v.date)}) · Romania, before Romania</title><meta name="description" content="${h(desc)}"><link rel="canonical" href="${h(url)}">
+<meta property="og:type" content="article"><meta property="og:title" content="${h(v.title)} · ${h(v.date)}"><meta property="og:description" content="${h(desc)}">
+<meta property="og:url" content="${h(url)}"><meta property="og:image" content="${h(ogImg)}"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="../${h(icons["flag-dacia"] || "")}"><style>${CSS}</style><script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\u003c")}</script></head>
+<body><header><a href="../">Romania, before Romania</a> · an interactive history map, 38,000 BC – AD 602</header><main>
+<div class="meta">${h(eraName[v.era] || "")} · ${h(v.date)} · ${h(v.place)}</div>${icon ? `<img class="art" src="../${h(icon)}" alt="">` : ""}<h1>${h(v.title)}</h1>
+<a class="open" href="${mapUrl}">Open the map at this event</a><p>${h(v.body)}</p>${paras}${pic}
+${v.sources.length ? `<h2>Read more</h2><ul class="src">${v.sources.map(u => `<li><a href="${h(u)}">${h(host(u))}</a></li>`).join("")}</ul>` : ""}
+<nav>${prev ? `<a href="${h(path.basename(prev.page))}">← ${h(prev.title)}</a>` : "<span></span>"}${next ? `<a href="${h(path.basename(next.page))}">${h(next.title)} →</a>` : ""}</nav>
+<footer>Text CC BY-SA 4.0, written for <a href="../">Romania, before Romania</a> from the sources linked above; pictures as credited. The event's pixel picture was made with PixelLab.</footer></main></body></html>`);
+    urls.push(url);
+  });
+  fs.writeFileSync(path.join(DIST, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(u => `<url><loc>${h(u)}</loc></url>`).join("\n")}\n</urlset>\n`);
+  fs.writeFileSync(path.join(DIST, "robots.txt"), `User-agent: *\nAllow: /\nSitemap: ${siteUrl}sitemap.xml\n`);
+}
 /* Long texts read only when a card's details, the reader or a panel opens (about 450 KB) are a file of their own,
    fetched by the page as it starts (textsSrc); the page fills in empty values until they arrive (textFields). */
 const TEXT = { events: { details: "", sources: [] }, regions: { basis: "" }, peoples: { about: "", warrior: "", sources: [] },
@@ -233,7 +275,7 @@ if (!SINGLE) fs.copyFileSync(path.join(root, "src", "sw.js"), path.join(root, "d
 const home = JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8")).homepage || "";
 const site = home && home.replace(/\/?$/, "/");
 fs.copyFileSync(path.join(root, "data", "preview.jpg"), path.join(root, "dist", "preview.jpg"));
-const share = [site && `<meta property="og:url" content="${site}">`, `<meta property="og:image" content="${site}preview.jpg">`,
+const share = [site && `<link rel="canonical" href="${site}">`, site && `<script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", "@type": "WebSite", name: "Romania, before Romania", url: site, description: "An interactive history map of the lands of today's Romania, 38,000 BC to AD 602.", inLanguage: "en" })}</script>`, site && `<meta property="og:url" content="${site}">`, `<meta property="og:image" content="${site}preview.jpg">`,
   `<meta property="og:image:width" content="1200">`, `<meta property="og:image:height" content="630">`,
   `<meta property="og:image:alt" content="The map in AD 107: the new Roman province of Dacia with its forts and legions, and the Dacians outside it">`].filter(Boolean).join("\n");
 

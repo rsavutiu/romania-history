@@ -40,7 +40,7 @@ const EVENTS = [
     src: "https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Cassius_Dio/67*.html",
     body: "Cassius Dio tells that after the Romans beat the Dacians at Tapae, Decebalus feared they would march on his royal seat. He had the trees there cut down and armour put on the trunks, so that the Romans would take them for soldiers; Dio says they did, and drew back.",
     details: "The story survives in the Byzantine epitome of Dio's book 67 (67.10.3), not in his full text, and no other ancient writer tells it.\n\nIn the same passage Vezinas, second in rank after Decebalus, escapes the battle by falling down as if dead and slipping away at night.",
-    pic: ["12-1.jpg", "Borrowed from another entry: the round andesite structure at Sarmizegetusa Regia, the Dacian royal seat. It does not show the story."] },
+    pic: ["12-1.jpg", "The round andesite structure at Sarmizegetusa Regia, the Dacian royal seat. It does not show the story."] },
   { y: 4, date: "early 1st century AD (date disputed)", title: "50,000 Getae are moved over the Danube", place: "From the Wallachian plain to Moesia", ll: [26.6, 43.9], icon: "migration", src: wp("Aelius_Catus"),
     body: "The geographer Strabo writes that the Roman commander Aelius Catus moved 50,000 Getae from north of the Danube to the lands south of it.",
     details: "Which Aelius Catus this was, and when, is debated. One identification is with the consul of AD 4, and the map places the move in that year.",
