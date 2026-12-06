@@ -574,11 +574,16 @@ const evWin = document.createElement("div");
 evWin.className = "evwin"; evWin.hidden = true; evWin.setAttribute("role", "dialog"); evWin.setAttribute("aria-live", "polite");
 document.querySelector(".mapbox").appendChild(evWin);
 let evWinTimer = 0;
-function closeEvWin() {
+/* Once its window has been read, the event's caption (the same words, with Show more) stays away until the next
+   event (evwin-seen); goTo calls closeEvWin(true) to bring captions back. */
+function closeEvWin(next = false) {
   clearTimeout(evWinTimer);
+  const box = document.querySelector(".mapbox");
+  if (next) box.classList.remove("evwin-seen");
   if (evWin.hidden) return;
   evWin.hidden = true; evWin.innerHTML = "";
-  document.querySelector(".mapbox").classList.remove("evwin-open");
+  box.classList.remove("evwin-open");
+  if (!next) box.classList.add("evwin-seen");
 }
 function eventWindow(i, tries = 0) {
   const v = EV[i];
@@ -599,7 +604,7 @@ evWin.addEventListener("click", ev => {
   const i = cur; closeEvWin();
   if (b.dataset.ew === "more") openReader(i);
 });
-$("evwin").addEventListener("change", ev => { if (!ev.target.checked) closeEvWin(); });
+$("evwin").addEventListener("change", ev => { if (!ev.target.checked) closeEvWin(true); });
 
 /* ---- A battle is fought at its marker: a few men of each side face each other, lunge and fall back in the dust, and
    the sound of the fight rises, then all fades. Who is drawn follows the time, not the sources' account of the battle:

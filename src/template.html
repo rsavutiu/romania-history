@@ -433,7 +433,7 @@ body.fullmap #lanes{display:none}
 .evwin .row{display:flex;gap:8px;justify-content:center}
 .evwin button{min-height:40px;padding:0 16px;border-radius:6px;border:1px solid #7a5a2a;background:#f8f0da;color:#3a1c06;font:700 14px "Source Sans 3",sans-serif;cursor:pointer}
 .evwin button.go{background:#7a3a12;color:#f8f0da}
-.mapbox.evwin-open :is(#cap,.capbar){visibility:hidden}
+.mapbox:is(.evwin-open,.evwin-seen) :is(#cap,.capbar){visibility:hidden}
 @media(prefers-reduced-motion:no-preference){.evwin:not([hidden]){animation:evwin .35s ease-out}}
 @keyframes evwin{from{opacity:0;transform:translate(-50%,-46%)}}
 /* Notices of emperors' deaths and accessions (show.js, rulerNotice). */
@@ -2344,7 +2344,7 @@ function renderSome(force) {
 }
 let dragY = null, dragFrame = 0;
 function setYear(y, now) {
-  heading = null; Y = Math.min(MAXY, Math.max(MINY, y)); cur = curFor(Y);
+  heading = null; Y = Math.min(MAXY, Math.max(MINY, y)); cur = curFor(Y); closeEvWin(true);
   if (now) return renderSome(true);
   dragY = Y;
   if (!dragFrame) dragFrame = requestAnimationFrame(() => { dragFrame = 0; if (dragY !== null) renderSome(false); });
@@ -2352,7 +2352,7 @@ function setYear(y, now) {
 let jumpSpan = 0;
 function goTo(i, instant) {
   i = Math.max(0, Math.min(EV.length - 1, i));
-  closePanel(); closeEvWin(); jumpSpan = Math.abs(EV[i].y - Y);
+  closePanel(); closeEvWin(true); jumpSpan = Math.abs(EV[i].y - Y);
   cancelAnimationFrame(anim);
   if (zoomTo(viewFor(EV[i])) !== 0) capKey = ""; /* a new framing: place the caption for it */
   heading = i;
