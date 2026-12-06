@@ -177,6 +177,20 @@ const data = {
 };
 
 const tpl = fs.readFileSync(path.join(root, "src", "template.html"), "utf8");
+/* Long texts read only when a card's details, the reader or a panel opens (about 450 KB) are a file of their own,
+   fetched by the page as it starts (textsSrc); the page fills in empty values until they arrive (textFields). */
+const TEXT = { events: { details: "", sources: [] }, regions: { basis: "" }, peoples: { about: "", warrior: "", sources: [] },
+  rulers: { links: [], ending: "", note: "" }, moves: { note: "", links: [] }, places: { links: [] } };
+if (!SINGLE) {
+  const texts = {};
+  for (const [list, fields] of Object.entries(TEXT)) texts[list] = data[list].map(o => {
+    const t = {}; for (const f of Object.keys(fields)) if (f in o) { t[f] = o[f]; delete o[f]; } return t;
+  });
+  const textJson = JSON.stringify(texts), file = path.join(DIST, "files", "texts.json");
+  fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, textJson);
+  data.textsSrc = "files/texts.json?v=" + createHash("sha1").update(textJson).digest("hex").slice(0, 8);
+  data.textFields = TEXT;
+}
 /* The Roman roads (about 490 KB of lines) are needed only when roads are shown: beside the page they are a file of their
    own, fetched then (roadsSrc). A single-file build keeps them inside. */
 if (!SINGLE) {

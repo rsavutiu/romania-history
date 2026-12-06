@@ -346,7 +346,8 @@ body.fullmap #lanes{display:none}
 .mk .mkart,.mk .mkart image{image-rendering:pixelated;pointer-events:none}
 .mkart .sway{animation:sway64 1.6s ease-in-out infinite alternate;transform-origin:32px 62px}
 /* The event's writing on the map. */
-#cap{cursor:pointer}#cap line{stroke:var(--gold);stroke-width:2.5}
+/* On the see-through layer (which takes no taps itself) the caption and the markers' titles take them. */
+#cap,#names{pointer-events:visiblePainted}#cap{cursor:pointer}#cap line{stroke:var(--gold);stroke-width:2.5}
 #cap .pin{fill:var(--gold);stroke:#0e3039;stroke-width:2}
 #cap .bg{fill:#0e3039f2;stroke:var(--gold);stroke-width:1.5;filter:drop-shadow(0 5px 8px #0008)}
 #cap .mkart image{image-rendering:pixelated}
@@ -376,7 +377,7 @@ body.fullmap #lanes{display:none}
 .mapread figcaption{margin-top:4px;font-size:12.5px;line-height:1.35}.mapread figcaption small{display:block;text-transform:none;font-weight:400;letter-spacing:0;color:#a9bcb9}
 .mapread a{color:var(--gold)}.mapread .src{font-size:13px}
 @media(max-width:620px){.mapread{position:fixed;z-index:50;left:8px;right:8px;top:8px;bottom:8px;width:auto}}
-.quiz #cap,.quiz #names,body.quizzing .capbar,body.quizzing .mapread{display:none}
+.mapbox:has(#map.quiz) :is(#cap,#names),body.quizzing .capbar,body.quizzing .mapread{display:none}
 @media(prefers-reduced-motion:no-preference){#cap .capin.new{animation:capin .45s ease-out}}
 @keyframes capin{from{opacity:0}}
 @media(prefers-reduced-motion:reduce){.mkart .sway,.capbar>svg .sway{animation:none}}
@@ -605,7 +606,7 @@ header .wrap,main.band>.wrap{max-width:1760px}
         <label><input type="checkbox" id="sfx" checked> Sound effects</label>
       </div></details>
       <div class="mapwrap">
-      <div class="mapbox"><svg id="basemap" class="basemap" viewBox="0 0 1000 700" preserveAspectRatio="xMidYMid meet" aria-hidden="true"></svg><canvas id="regmap" class="regmap" aria-hidden="true"></canvas><svg id="map" viewBox="0 0 1000 700" preserveAspectRatio="xMidYMid meet" role="img" tabindex="0" aria-label="Map of the Carpathian and lower Danube lands with ancient territories and events for the selected year. Arrow keys move it, plus and minus zoom, 0 returns to the event."></svg><svg id="walkmap" class="walkmap" viewBox="0 0 1000 700" preserveAspectRatio="xMidYMid meet" aria-hidden="true"></svg>
+      <div class="mapbox"><svg id="basemap" class="basemap" viewBox="0 0 1000 700" preserveAspectRatio="xMidYMid meet" aria-hidden="true"></svg><canvas id="regmap" class="regmap" aria-hidden="true"></canvas><svg id="map" viewBox="0 0 1000 700" preserveAspectRatio="xMidYMid meet" role="img" tabindex="0" aria-label="Map of the Carpathian and lower Danube lands with ancient territories and events for the selected year. Arrow keys move it, plus and minus zoom, 0 returns to the event."></svg><svg id="walkmap" class="walkmap" viewBox="0 0 1000 700" preserveAspectRatio="xMidYMid meet"></svg>
         <div class="tip" id="tip" role="status" hidden></div>
         <div class="zbtns"><button id="zin" aria-label="Zoom in" title="Zoom in">+</button><button id="zout" aria-label="Zoom out" title="Zoom out">−</button><button id="zhome" aria-label="Back to the event" title="Back to the event">⌖</button><button type="button" id="zfull" aria-pressed="false" aria-label="Full screen" title="Full screen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button type="button" id="snd" aria-pressed="false" aria-label="Turn sound on: music and effects" title="Turn sound on: music and effects"></button></div>
         <button type="button" class="storybtn" id="storybtn">▶ Story</button>
@@ -737,6 +738,12 @@ const later = window.requestIdleCallback ? fn => requestIdleCallback(fn, { timeo
 /* Touch screens (mostly phones): several layers are painted or built differently there; see CANVAS_AREAS. */
 const COARSE = matchMedia("(pointer: coarse)").matches;
 const svg = $("map"), walkSvg = $("walkmap"), baseSvg = $("basemap"), regCanvas = $("regmap"), maps = [baseSvg, regCanvas, svg, walkSvg], rs = $("rs"), ruler = $("ruler");
+/* Long texts come in their own file (see textsSrc in the build): fetched at once, and until they arrive the fields hold
+   empty values, so nothing that reads them fails. What was shown before they arrived is filled in then (cardText). */
+const textsLoaded = !DATA.textsSrc ? Promise.resolve() : (() => {
+  for (const [list, fields] of Object.entries(DATA.textFields)) DATA[list].forEach(o => { for (const [f, v] of Object.entries(fields)) if (!(f in o)) o[f] = Array.isArray(v) ? [] : v; });
+  return fetch(DATA.textsSrc).then(r => r.json()).then(t => { for (const [list, rows] of Object.entries(t)) rows.forEach((row, i) => Object.assign(DATA[list][i], row)); });
+})();
 const EV = DATA.events, ERAS = DATA.eras;
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -1951,6 +1958,7 @@ function showRulers(yr) {
   $("lanes").querySelectorAll("rect").forEach(b => { const r = RULERS[b.dataset.ruler]; b.classList.toggle("on", r.from <= yr && yr <= r.to); });
 }
 function openRuler(i) {
+  reopen = () => openRuler(i);
   const r = RULERS[i];
   stop(); hideTip(); panelFor = "ruler" + i;
   const el = $("panel");
@@ -1973,6 +1981,14 @@ function needRoads() {
   const build = list => { $("roads").innerHTML = ["roadbed", "road"].map(c => list.map(r => `<path class="${c} ${esc(r.cls)}" d="${r.d}"/>`).join("")).join(""); };
   if (DATA.roads) build(DATA.roads); else fetch(DATA.roadsSrc).then(r => r.json()).then(build).catch(() => { roadsAsked = false; });
 }
+/* The card's longer text and its sources. */
+function cardText(e) {
+  $("cmore").innerHTML = e.details.split(/\n\s*\n/).filter(Boolean).map(t => `<p>${esc(t)}</p>`).join("");
+  $("csrc").innerHTML = e.sources.length ? "Read more: " + e.sources.map(u => link(u, sourceName(u))).join(" ") : "";
+}
+/* What was shown before the texts arrived is filled in again: the card, the reader, an open panel. */
+let reopen = null;
+textsLoaded.then(() => { cardText(EV[cur]); if (reading >= 0) openReader(reading); if (panelFor !== null && reopen) reopen(); }).catch(() => {});
 /* Render the map + panels for the current Y / cur. */
 let lastEra = null, mapLate = false, mapDrawn = false;
 function renderMap(e, era, yr) {
@@ -2060,8 +2076,7 @@ function render() {
     markDots(); keyCur = cur;
     if (!reduce) $("card").animate([{ opacity: 0, transform: "translateY(10px)" }, { opacity: 1, transform: "none" }], { duration: 450, easing: "ease-out" });
     $("cdate").textContent = e.date; $("cplace").textContent = "· " + e.place; $("ctitle").textContent = e.title; $("cbody").textContent = e.body;
-    $("cmore").innerHTML = e.details.split(/\n\s*\n/).filter(Boolean).map(t => `<p>${esc(t)}</p>`).join("");
-    $("csrc").innerHTML = e.sources.length ? "Read more: " + e.sources.map(u => link(u, sourceName(u))).join(" ") : "";
+    cardText(e);
     $("card").scrollTop = 0; $("card").classList.toggle("wider", !!e.wider);
     $("pics").innerHTML = e.pics.map(figure).join("");
     $("count").textContent = `Event ${cur + 1} of ${EV.length}`;
@@ -2130,6 +2145,7 @@ Object.assign(TYPES, {
 });
 const TYPE_HEAD = { dacians: "Who is who: nobles and warriors", sarmatians: "Who is who: Sarmatian riders", huns: "Who is who: Hun warriors", "rome-dacia": "Who is who: the army in Dacia" };
 function openPanel(who, region, also = []) {
+  reopen = () => openPanel(who, region, also);
   const p = WHO[who]; if (!p) return;
   stop(); hideTip();
   panelFor = region ? region.id : who;
@@ -2158,6 +2174,7 @@ function openPanel(who, region, also = []) {
 const legionList = p => `<div class="units"><h3>Legions based here</h3><ul>${p.leg.map(l => `<li><b>${esc(l.n)}</b>, ${l.from} – ${l.to}${l.says ? "; emblem: " + esc(l.says) : ""}. ${esc(l.note)} ${l.links.map(u => link(u, sourceName(u))).join(" ")}</li>`).join("")}</ul><small>The banners on the map are reconstructions: no flag of these legions survives. The years are those the map shows.</small></div>`;
 const unitList = p => `<div class="units"><h3>Units the ${p.us.startsWith("https://ro.") ? "Romanian" : "English"} page lists</h3><ul>${p.units.map(u => `<li>${esc(u)}</li>`).join("")}</ul><small>The list is generally undated: do not read it as one garrison at one time. The page often gives no evidence for a unit, and a legion named at a small fort was not necessarily based there.</small></div>`;
 function openSite(i) {
+  reopen = () => openSite(i);
   const p = DATA.places[i]; if (!p?.info) return;
   stop(); hideTip(); panelFor = "site" + i;
   const el = $("panel");
@@ -2173,6 +2190,7 @@ svg.addEventListener("click", ev => {
   if (matchMedia("(max-width: 900px)").matches) $("panel").scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "nearest" });
 });
 function openLine(kind, i) {
+  reopen = () => openLine(kind, i);
   const isWall = kind === "w", x = (isWall ? DATA.works : DATA.routes)[i];
   stop(); hideTip(); panelFor = kind + i;
   const links = isWall ? x.links : x.source.split("\n"), when = x.from === x.to ? fmt(x.from) : fmt(x.from) + " – " + fmt(x.to);
@@ -2186,6 +2204,7 @@ function openLine(kind, i) {
   askFit();
 }
 function openMove(i) {
+  reopen = () => openMove(i);
   const m = DATA.moves[i];
   stop(); hideTip(); panelFor = "mv" + i;
   const when = m.from === m.to ? fmt(m.from) : fmt(m.from) + " – " + fmt(m.to);
