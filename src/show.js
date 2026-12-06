@@ -561,6 +561,108 @@ function row(now) {
   }));
 }
 
+/* ---- The event window: when the camera lands, the event comes as a parchment card with its own picture, as in a
+   strategy game. Not in story mode, which has its own panel; during Play it closes by itself. ---- */
+const evWin = document.createElement("div");
+evWin.className = "evwin"; evWin.hidden = true; evWin.setAttribute("role", "dialog"); evWin.setAttribute("aria-live", "polite");
+document.querySelector(".mapbox").appendChild(evWin);
+let evWinTimer = 0;
+function closeEvWin() {
+  clearTimeout(evWinTimer);
+  if (evWin.hidden) return;
+  evWin.hidden = true; evWin.innerHTML = "";
+  document.querySelector(".mapbox").classList.remove("evwin-open");
+}
+function eventWindow(i, tries = 0) {
+  const v = EV[i];
+  if (!$("evwin").checked || story.on || reading >= 0) return;
+  /* After a new era's title card, not on top of it. */
+  if (!$("eracard").hidden && tries < 12) { clearTimeout(evWinTimer); evWinTimer = setTimeout(() => { if (cur === i) eventWindow(i, tries + 1); }, 500); return; }
+  evWin.innerHTML = `<div class="art"><svg viewBox="0 0 64 64" aria-hidden="true">${eventArt(v, 0, 0, 64, true)}</svg></div>
+    <small>${esc(v.date)} · ${esc(nowhere(v) ? "elsewhere in the empire" : v.place)}</small><h3>${esc(v.title)}</h3><p>${esc(v.body)}</p>
+    <div class="row"><button type="button" data-ew="more">Read more</button><button type="button" class="go" data-ew="close">Continue</button></div>`;
+  evWin.hidden = false; evWin.scrollTop = 0;
+  document.querySelector(".mapbox").classList.add("evwin-open");
+  Sound.play("scratch", .1);
+  clearTimeout(evWinTimer);
+  if (playing) evWinTimer = setTimeout(closeEvWin, 4800);
+}
+evWin.addEventListener("click", ev => {
+  const b = ev.target.closest("button[data-ew]"); if (!b) return;
+  const i = cur; closeEvWin();
+  if (b.dataset.ew === "more") openReader(i);
+});
+$("evwin").addEventListener("change", ev => { if (!ev.target.checked) closeEvWin(); });
+
+/* ---- A battle is fought at its marker: a few men of each side face each other, lunge and fall back in the dust, and
+   the sound of the fight rises, then all fades. Who is drawn follows the time, not the sources' account of the battle:
+   no winner is shown. ---- */
+const SIDES = (v) => v.y < -300 ? [["scythian", "scythian-archer", "scythian-noble"], ["dacian-shield", "dacian", "dacian-javelin"]]
+  : v.off || v.y >= 400 && v.y < 450 ? [["legionary", "legionary-mail", "centurion"], ["late-legionary", "late-archer", "late-legionary"]]
+  : v.y < 280 ? [["legionary", "legionary-mail", "centurion"], ["falxman", "dacian-shield", "dacian"]]
+  : v.y < 400 ? [["late-legionary", "late-archer", "late-legionary"], ["goth", "goth-archer", "goth-noble"]]
+  : [["late-legionary", "late-archer", "east-rider"], ["avar", "hun-sword", "sclavene-javelin"]];
+let fight = null;
+function endFight() { if (fight) { fight.g.remove(); fight = null; } }
+function skirmish(v) {
+  endFight();
+  if (reduce) return;
+  const [a, b] = SIDES(v).map(l => l.filter(n => DATA.march[n]));
+  if (!a.length || !b.length) return;
+  const g = document.createElementNS(NS, "g");
+  g.setAttribute("class", "fight"); g.setAttribute("aria-hidden", "true");
+  fxG.appendChild(g);
+  const dust = [0, 1, 2, 3].map(n => {
+    const c = document.createElementNS(NS, "circle"); c.setAttribute("class", "dust"); c.setAttribute("r", 6); c.style.opacity = 0; g.appendChild(c);
+    c.animate([{ opacity: 0, transform: "scale(.4)" }, { opacity: .55, offset: .3 }, { opacity: 0, transform: "scale(2.2)" }], { duration: 1400, delay: n * 350, iterations: 4, easing: "ease-out" });
+    return c;
+  });
+  const men = [...a.map((name, i) => ({ name, side: -1, i })), ...b.map((name, i) => ({ name, side: 1, i }))].map(m => {
+    const el = document.createElementNS(NS, "g"); el.setAttribute("class", "walker");
+    el.innerHTML = `<g class="wk">${sprite(m.name)}</g>`; g.appendChild(el);
+    const img = el.querySelector("image"); img.setAttribute("href", DATA.march[m.name][m.side < 0 ? "east" : "west"]);
+    return { ...m, g: el, img };
+  });
+  fight = { g, men, dust, v, t0: performance.now() };
+  [1300, 2600].forEach(ms => setTimeout(() => { if (fight?.v === v) Sound.play("clash", 0); }, ms));
+  const tick = now => {
+    if (!fight || fight.g !== g) return;
+    const t = (now - fight.t0) / 1000;
+    if (t > 6) { g.style.transition = "opacity .8s"; g.style.opacity = 0; setTimeout(() => { if (fight?.g === g) endFight(); }, 900); return; }
+    nextStep(tick);
+    if (!drawNow("fight", now)) return;
+    const k0 = parseFloat(svg.style.getPropertyValue("--k")) || 1, k = grown(k0), [x, y] = v.xy, foot = y + 30 * k0;
+    dust.forEach((c, n) => { c.setAttribute("cx", (x + (n - 1.5) * 9 * k).toFixed(1)); c.setAttribute("cy", (foot + 2 * k).toFixed(1)); c.style.transformOrigin = `${(x + (n - 1.5) * 9 * k).toFixed(1)}px ${(foot + 2 * k).toFixed(1)}px`; });
+    men.forEach(m => {
+      const lunge = Math.max(0, Math.sin(t * 5 + m.i * 1.7)) * 5;
+      const mx = x + m.side * (10 + m.i * 11 - lunge) * k, my = foot + (m.i - 1) * 5 * k;
+      put(m.g, `translate(${mx.toFixed(1)} ${my.toFixed(1)})`);
+      stepSprite(m, beatOf(now));
+    });
+  };
+  requestAnimationFrame(tick);
+}
+
+/* ---- Deaths and accessions of emperors, as notices with the coin, when the reader moves forward through their years. ---- */
+const notices = document.createElement("div");
+notices.className = "notices"; notices.setAttribute("aria-live", "polite");
+document.querySelector(".mapbox").appendChild(notices);
+function rulerNotice(ended, begun) {
+  const list = [...ended.map(r => [r, "end"]), ...begun.map(r => [r, "begin"])].filter(([r]) => r.role !== "claimant" || r.unsure !== true).slice(0, 3);
+  if (!list.length || story.phase === "quiz") return;
+  list.forEach(([r, kind], n) => {
+    const el = document.createElement("div");
+    el.className = "notice";
+    const why = kind === "end" ? (firstSentence(r.ending || "") || "His reign ends.") : (r.role === "claimant" ? "claims the throne" : r.role === "junior" ? "is made co-emperor" : "becomes emperor") + (r.half ? " in the " + r.half : "") + ".";
+    el.innerHTML = `${r.coin ? `<img src="${r.coin.src}" alt="">` : ""}<span>${kind === "end" ? "† " : ""}<b>${esc(r.n)}</b> ${kind === "end" ? "· " + esc(why) : esc(why)}</span>`;
+    notices.appendChild(el);
+    setTimeout(() => el.classList.add("out"), 5200 + n * 400);
+    setTimeout(() => el.remove(), 6000 + n * 400);
+  });
+  while (notices.children.length > 3) notices.firstChild.remove();
+  Sound.play(list.some(([, k]) => k === "end") ? "bell" : "horn", .05);
+}
+
 /* ---- A title card when the reader reaches another era. ---- */
 let cardTimer = 0;
 const eraHead = e => `${eraArt(e.id) ? `<img src="${eraArt(e.id)}" alt="">` : ""}<div><h3>${esc(e.label)}</h3><span>${esc(e.span)}</span></div>`;
@@ -592,6 +694,8 @@ function arrive(i, instant) {
     Sound.play(ICON_SOUND[v.icon] || "chime", changed ? 1.5 : .05);
     if (v.fx?.some(f => f === "fire" || f.startsWith("burning"))) Sound.play("fire", changed ? 2.1 : .65);
     burst(v);
+    if (v.icon === "battle" && !v.wider) skirmish(v);
+    eventWindow(i);
     const m = mkG.querySelector(".mk.act");
     if (m) { m.classList.remove("pop"); m.getBoundingClientRect(); m.classList.add("pop"); }
   }), Math.max(0, flightMs - 650));

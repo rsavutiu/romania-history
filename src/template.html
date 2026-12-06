@@ -418,6 +418,32 @@ body.fullmap #lanes{display:none}
 #map > defs,#map :is(.pl,.bt,.fig,.raid,.work,.route,.std):not(.on),.calm #map :is(.reg,.edge,.rlab):not(.on){--k:1;--z:1}
 #basemap.vecbase #basetiles,#basemap.noterrain #basetiles{display:none}
 .mapbox svg.basemap{pointer-events:none;cursor:auto}
+/* The event window (show.js, eventWindow): a parchment card with the event's own picture, in the manner of a strategy
+   game's event, shown when the camera lands. While it is open the caption on the map steps aside. */
+.evwin{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:30;width:min(380px,calc(100% - 24px));max-height:calc(100% - 24px);overflow:auto;
+  background:linear-gradient(#f4ead0,#e8d9b0);color:#2b1d0e;border:3px double #7a5a2a;border-radius:6px;box-shadow:0 10px 30px #000a,inset 0 0 40px #b8955a55;padding:14px 16px 12px;font:15px/1.45 "Source Sans 3",sans-serif}
+.evwin[hidden]{display:none}
+.evwin .art{display:block;width:128px;height:128px;margin:2px auto 8px;image-rendering:pixelated;background:#d9c695;border:2px solid #7a5a2a;border-radius:4px}
+.evwin .art{position:relative}
+/* The map's own svg rule (.mapbox svg) must not reach the pictures inside the window. */
+.evwin .art>svg{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:auto;will-change:auto}.evwin .art svg svg{position:static;width:64px;height:64px;will-change:auto}
+.evwin small{display:block;text-align:center;font:700 11.5px "Source Sans 3",sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#7a4a14}
+.evwin h3{margin:2px 0 8px;text-align:center;font:700 19px/1.2 Cinzel,Georgia,serif;color:#3a1c06}
+.evwin p{margin:0 0 10px}
+.evwin .row{display:flex;gap:8px;justify-content:center}
+.evwin button{min-height:40px;padding:0 16px;border-radius:6px;border:1px solid #7a5a2a;background:#f8f0da;color:#3a1c06;font:700 14px "Source Sans 3",sans-serif;cursor:pointer}
+.evwin button.go{background:#7a3a12;color:#f8f0da}
+.mapbox.evwin-open :is(#cap,.capbar){visibility:hidden}
+@media(prefers-reduced-motion:no-preference){.evwin:not([hidden]){animation:evwin .35s ease-out}}
+@keyframes evwin{from{opacity:0;transform:translate(-50%,-46%)}}
+/* Notices of emperors' deaths and accessions (show.js, rulerNotice). */
+.notices{position:absolute;left:50%;top:10px;transform:translateX(-50%);z-index:29;display:flex;flex-direction:column;gap:6px;pointer-events:none;width:min(420px,calc(100% - 120px))}
+.notice{display:flex;align-items:center;gap:10px;background:#1b2b30f0;color:#f3ead2;border:1px solid var(--gold);border-radius:8px;padding:6px 10px;box-shadow:0 6px 16px #0008;font:14px/1.3 "Source Sans 3",sans-serif;transition:opacity .6s}
+.notice img{width:40px;height:40px;border-radius:50%;object-fit:cover;flex:none}
+.notice b{font-family:Cinzel,Georgia,serif;color:var(--gold)}
+.notice.out{opacity:0}
+.fight .dust{fill:#cbb48a;pointer-events:none}
+
 .mapbox canvas.regmap{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;transform-origin:0 0;will-change:transform}
 .geo{pointer-events:none;text-anchor:middle;paint-order:stroke;stroke:#f3f2eab0;stroke-width:calc(2.6px*var(--k));stroke-linejoin:round}
 .geo.range{font:italic 700 calc(13px*var(--k)) Cinzel,Georgia,serif;fill:#5c4325;letter-spacing:.12em}
@@ -603,6 +629,7 @@ header .wrap,main.band>.wrap{max-width:1760px}
         <label><input type="checkbox" id="zoom" checked> Zoom to event</label>
         <label><input type="checkbox" id="towns" checked> Modern cities</label>
         <label><input type="checkbox" id="terrain" checked> Terrain</label>
+        <label><input type="checkbox" id="evwin" checked> Event windows</label>
         <label><input type="checkbox" id="widerev" checked> Wider empire events</label>
         <label><input type="checkbox" id="music" checked> Music</label>
         <label><input type="checkbox" id="sfx" checked> Sound effects</label>
@@ -1951,7 +1978,12 @@ function drawLanes() {
   el.style.height = ends.length * 4 + "px";
   el.innerHTML = bars.join("");
 }
+/* Moving forward through time, a reign that ends or begins since the year last shown gets a notice (rulerNotice). */
+let noticeYear = null;
 function showRulers(yr) {
+  /* Not during a long slide of the ruler (jumpSpan, set by goTo): the notices would pile up for every reign passed. */
+  if (noticeYear !== null && yr > noticeYear && yr - noticeYear <= 40 && (heading === null || jumpSpan <= 60)) rulerNotice(RULERS.filter(r => r.to >= noticeYear && r.to < yr), RULERS.filter(r => r.from > noticeYear && r.from <= yr));
+  noticeYear = yr;
   const box = $("reigns"), none = yr < RULERS[0].from;
   if (box.hidden !== none) { box.hidden = none; askFit(); }
   if (none) { rulerYear = null; return; }
@@ -2317,9 +2349,10 @@ function setYear(y, now) {
   dragY = Y;
   if (!dragFrame) dragFrame = requestAnimationFrame(() => { dragFrame = 0; if (dragY !== null) renderSome(false); });
 }
+let jumpSpan = 0;
 function goTo(i, instant) {
   i = Math.max(0, Math.min(EV.length - 1, i));
-  closePanel();
+  closePanel(); closeEvWin(); jumpSpan = Math.abs(EV[i].y - Y);
   cancelAnimationFrame(anim);
   if (zoomTo(viewFor(EV[i])) !== 0) capKey = ""; /* a new framing: place the caption for it */
   heading = i;
