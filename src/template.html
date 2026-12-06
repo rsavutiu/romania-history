@@ -1888,7 +1888,7 @@ function eventArt(v, x, y, s, move) {
   if (who) { const [vx, vy, w, h] = WHO[v.drawn].artSquare ? [0, 0, 112, 168] : [11, 6, 100, 150]; return `<svg class="mkart" x="${x + s / 6}" y="${y}" width="${s * 2 / 3}" height="${s}" viewBox="${vx} ${vy} ${w} ${h}"><image href="${who}" width="112" height="168"/></svg>`; }
   const name = markName(v), strip = move && DATA.icons[name + "-anim"], src = strip || DATA.icons[name];
   if (!src) return "";
-  return `<svg class="mkart" x="${x}" y="${y}" width="${s}" height="${s}" viewBox="0 0 64 64"><image class="${strip ? "strip" : move ? "sway" : ""}" href="${src}" width="${strip ? 512 : 64}" height="64"/></svg>`;
+  return `<svg class="mkart" x="${x}" y="${y}" width="${s}" height="${s}" viewBox="0 0 64 64"><image class="${strip ? "strip" : ""}" href="${src}" width="${strip ? 512 : 64}" height="64"/></svg>`;
 }
 /* An event the sources only put somewhere in the empire has nowhere to be pinned. */
 const nowhere = v => v.wider && v.place === "Elsewhere in the Roman world";
