@@ -27,6 +27,15 @@ Then (user: flights lag, drags show blank edges):
 - `render()` split: `renderMap()` skipped while `flying` (sets `mapLate`), run at landing in `zoomTo`; the ruler,
   card, borders text and emperors still update at once. `arrive`'s marker drop waits for `!flying`.
 
+Then:
+- `settle` waits until no finger is on the map (`ptrs`), 3 s cap.
+- `.calm :is(.reg,.edge,.rlab):not(.on){display:none}`: off-era outlines/bands/names left the render tree only by
+  visibility/opacity, so every --k change restyled ~520 of them and every redraw laid them out. (`.pl` was already display:none.)
+- Overscan margin has its own budget `MARGIN_PX` (8e6 touch): under AHEAD_PX a moto g54 (865x605 box, dpr 2.5) got a
+  12% margin, so drags re-drew the whole map every ~100 px.
+- Test phone: moto g54 5G, Chrome 158, adb works (`adb forward tcp:9222 localabstract:chrome_devtools_remote`).
+  A CDP trace script stalled (touch events waited on the page); user asked to stop phone tracing for now.
+
 Remaining suspects, unmeasured, in rough order:
 1. Relief `<image>` under `clip-path="url(#landclip)"` with the 143 KB land path: expensive to re-raster.
 2. Device pixel ratio 3: raster cost ~ pixels; idea = size the svg smaller and scale up (touches `liveView`/`drawAhead` maths).

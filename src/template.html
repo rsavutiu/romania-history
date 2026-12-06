@@ -388,6 +388,10 @@ body.fullmap #lanes{display:none}
    map; the pixel-art steps (walkers, flags, flames) go on, all on one beat (alignBeat in show.js). */
 .calm .mapbox :is(.tail,.rock,.sealane,.flow,.trail,.token,.sway,.halo,.raid .strip){animation:none!important}
 .calm .reg,.calm .edge,.calm .rlab{transition:none!important}
+/* On touch screens, where they do not fade, the areas and names of other times leave the page altogether: kept only
+   invisible, all 174 outlines, their bands and their names were styled again on every change of zoom and laid out
+   again on every redraw. */
+.calm :is(.reg,.edge,.rlab):not(.on){display:none}
 .calm .pl text,.calm .pl.lab.fresh text,.calm .reg.fresh,.calm .reg.gone,.calm .edge.fresh,.calm #mk .mk.pop{animation:none!important}
 #deeds .sway{animation:sway64 1.6s ease-in-out infinite alternate;transform-origin:32px 62px}
 .deed{animation:plant .7s cubic-bezier(.3,1.5,.5,1)}}
@@ -879,10 +883,12 @@ const zoomClasses = () => { svg.classList.toggle("near", view.w < 520); svg.clas
 /* Drawing the map for the current view. */
 /* The map is drawn with a margin all round (MARGIN of the box on each side, kept within AHEAD_PX pixels), so that a
    drag shows map already drawn instead of an empty edge until the finger lets go. */
-const MARGIN = matchMedia("(pointer: coarse)").matches ? .3 : .25;
+/* The margin has a pixel budget of its own: within the flights' AHEAD_PX a phone's margin was only a tenth of the box,
+   so a drag of a few centimetres already made the whole map be drawn again under the finger. */
+const MARGIN = matchMedia("(pointer: coarse)").matches ? .3 : .25, MARGIN_PX = matchMedia("(pointer: coarse)").matches ? 8e6 : 16e6;
 const applyView = (exact = true, moving = false) => {
   const sr = seenRect(), s = fitPx() / view.w, W = boxW || 1, H = boxH || 1;
-  const m = Math.max(0, Math.min(MARGIN, (Math.sqrt(AHEAD_PX / (W * H * (devicePixelRatio || 1) ** 2)) - 1) / 2)), mx = W * m, my = H * m;
+  const m = Math.max(0, Math.min(MARGIN, (Math.sqrt(MARGIN_PX / (W * H * (devicePixelRatio || 1) ** 2)) - 1) / 2)), mx = W * m, my = H * m;
   drawn = { ux: sr.x - mx / s, uy: sr.y - my / s, s, left: -mx, top: -my, ew: W + 2 * mx, eh: H + 2 * my };
   mapLive = false;
   maps.forEach(el => Object.assign(el.style, { transform: "", left: drawn.left.toFixed(1) + "px", top: drawn.top.toFixed(1) + "px", width: drawn.ew.toFixed(1) + "px", height: drawn.eh.toFixed(1) + "px", right: "auto", bottom: "auto" }));
