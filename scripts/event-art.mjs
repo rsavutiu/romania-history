@@ -5,6 +5,7 @@
 // the picture of its kind. They are PixelLab pictures for the reader's eye, not records of objects.
 // PLACES: events from elsewhere in the empire that were stored without a place, though their own text names one.
 // With a place the map can pull back and show where; the others keep "Elsewhere in the Roman world".
+import fs from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 const { open } = await import(pathToFileURL(path.resolve("scripts/db.mjs")));
@@ -70,6 +71,13 @@ db.exec("BEGIN");
 db.exec("UPDATE events SET art = NULL");
 const art = db.prepare("UPDATE events SET art = ? WHERE title = ?");
 for (const [name, titles] of Object.entries(ART)) for (const t of titles) if (art.run(name, t).changes !== 1) console.warn(`event-art: no single event "${t}"`);
+/* Every other event has a picture of its own too (data/icons/ev-*.png, PixelLab, drawn after the event's text with
+   realistic adult proportions), listed by title in data/icons/event-pictures.json. The hand-picked ART above wins. */
+const PICS = path.resolve("data/icons/event-pictures.json");
+if (fs.existsSync(PICS)) {
+  const own = db.prepare("UPDATE events SET art = ? WHERE title = ? AND art IS NULL");
+  for (const [t, name] of Object.entries(JSON.parse(fs.readFileSync(PICS, "utf8")))) if (own.run(name, t).changes !== 1 && !Object.values(ART).flat().includes(t)) console.warn(`event-art: no single event without a picture "${t}"`);
+}
 const place = db.prepare("UPDATE events SET place = ?, lon = ?, lat = ? WHERE start_year = ? AND title = ?");
 for (const [y, t, p, lon, lat] of PLACES) if (place.run(p, lon, lat, y, t).changes !== 1) console.warn(`event-art: no event ${y} "${t}"`);
 db.exec("COMMIT");
