@@ -2390,6 +2390,8 @@ addEventListener("hashchange", fromHash);
 /*SOUND*/
 /*SHOW*/
 fitMap(); fromHash();
+/* Return visits load from the offline cache (sw.js beside the page): only on the published page, once it is idle. */
+if ("serviceWorker" in navigator && location.protocol === "https:" && !DATA.roads) later(() => navigator.serviceWorker.register("sw.js").catch(() => {}));
 }
 </script>
 </body>

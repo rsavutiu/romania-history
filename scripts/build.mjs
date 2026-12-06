@@ -211,6 +211,8 @@ const areas = JSON.stringify({ type: "FeatureCollection", name: "Romania, before
       ...(r.assumed_json ? { assumed_edges: JSON.parse(r.assumed_json).map(ll) } : {}) }, geometry: { type: "Polygon", coordinates: [ring] } };
   }) });
 fs.writeFileSync(path.join(root, "dist", "areas.geojson"), areas);
+/* The offline cache for return visits (src/sw.js); a single-file copy has no use for it. */
+if (!SINGLE) fs.copyFileSync(path.join(root, "src", "sw.js"), path.join(root, "dist", "sw.js"));
 
 /* Link previews: the picture sits beside the page; set "homepage" in package.json to the published address to give
    it the absolute address that previews need. */
