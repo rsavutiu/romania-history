@@ -177,6 +177,14 @@ const data = {
 };
 
 const tpl = fs.readFileSync(path.join(root, "src", "template.html"), "utf8");
+/* The Roman roads (about 490 KB of lines) are needed only when roads are shown: beside the page they are a file of their
+   own, fetched then (roadsSrc). A single-file build keeps them inside. */
+if (!SINGLE) {
+  const roadsJson = JSON.stringify(data.roads), file = path.join(DIST, "files", "geo", "roads.json");
+  fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, roadsJson);
+  data.roadsSrc = "files/geo/roads.json?v=" + createHash("sha1").update(roadsJson).digest("hex").slice(0, 8);
+  delete data.roads;
+}
 const json = JSON.stringify(data).replace(/</g, "\\u003c");
 const out = path.join(root, "dist", "index.html");
 const script = f => fs.readFileSync(path.join(root, "src", f), "utf8");

@@ -734,6 +734,8 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">"
 const later = window.requestIdleCallback ? fn => requestIdleCallback(fn, { timeout: 1500 }) : fn => setTimeout(fn, 300);
 /* The figures that walk, ride and sail are drawn on a second, see-through map laid over the first (#walkmap) and kept
    to the same view: their steps then redraw only that small layer instead of the whole map. */
+/* Touch screens (mostly phones): several layers are painted or built differently there; see CANVAS_AREAS. */
+const COARSE = matchMedia("(pointer: coarse)").matches;
 const svg = $("map"), walkSvg = $("walkmap"), baseSvg = $("basemap"), regCanvas = $("regmap"), maps = [baseSvg, regCanvas, svg, walkSvg], rs = $("rs"), ruler = $("ruler");
 const EV = DATA.events, ERAS = DATA.eras;
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -827,18 +829,24 @@ document.querySelectorAll("[data-key]").forEach(el => {
    canvas (#regmap, see drawRegions). */
 $("basemap").innerHTML = `
    <rect class="sea" x="-4000" y="-3000" width="9000" height="6700" style="--seac:rgb(${DATA.relief.sea})"/>
-   <g id="basetiles">${(DATA.base?.levels || []).map(() => "<g></g>").join("")}</g>
-   <image class="seabed vbase" data-src="${DATA.relief.seaSrc}" x="${DATA.relief.x}" y="${DATA.relief.y}" width="${DATA.relief.w}" height="${DATA.relief.h}" preserveAspectRatio="none"/>
+   <g id="basetiles">${(DATA.base?.levels || []).map(() => "<g></g>").join("")}</g>`;
+/* The same layers from vectors, built only when first needed: zoomed in past the finest tiles, without terrain, or
+   without tiles. Parsing their long lines at every start was wasted work while the tiles cover them. */
+let vectorBuilt = false;
+function ensureVector() {
+  if (!vectorBuilt) { vectorBuilt = true; $("basetiles").insertAdjacentHTML("afterend", `   <image class="seabed vbase" data-src="${DATA.relief.seaSrc}" x="${DATA.relief.x}" y="${DATA.relief.y}" width="${DATA.relief.w}" height="${DATA.relief.h}" preserveAspectRatio="none"/>
    <path class="surf vbase" d="${DATA.land}${DATA.ro}"/>
    <g class="vbase" style="--landc:rgb(${DATA.relief.land})"><path class="nbr" d="${DATA.land}"/><path class="ro" d="${DATA.ro}"/></g>
    <clipPath id="landclip-b"><path d="${DATA.land}"/><path d="${DATA.ro}"/></clipPath><g class="relief vbase" clip-path="url(#landclip-b)"><image data-src="${DATA.relief.src}" x="${DATA.relief.x}" y="${DATA.relief.y}" width="${DATA.relief.w}" height="${DATA.relief.h}" preserveAspectRatio="none"/><g id="sharp"></g></g>
-   <path class="lake vbase" d="${DATA.lakes}"/><path class="riv vbase" d="${DATA.rivers}"/><path class="riv major vbase" d="${DATA.rivers2}"/><path class="danube casing vbase" d="${DATA.big}"/><path class="danube vbase" d="${DATA.big}"/>`;
+   <path class="lake vbase" d="${DATA.lakes}"/><path class="riv vbase" d="${DATA.rivers}"/><path class="riv major vbase" d="${DATA.rivers2}"/><path class="danube casing vbase" d="${DATA.big}"/><path class="danube vbase" d="${DATA.big}"/>`); }
+  wake(baseSvg.querySelectorAll("image[data-src]"));
+}
 /* Map: static layers once. */
 svg.innerHTML =
   `<defs>${DATA.peoples.map(p => `<symbol id="fig-${p.id}" viewBox="0 0 100 150">${p.figure}</symbol>`).join("")}<marker id="ahead-sea" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="seahead" d="M0 0L10 5L0 10Z"/></marker><marker id="ahead-move" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="mvhead" d="M0 0L10 5L0 10Z"/></marker><clipPath id="clip-round" clipPathUnits="objectBoundingBox"><circle cx=".5" cy=".5" r=".5"/></clipPath>${["rome", "dacia"].map(s => `<marker id="ahead-${s}" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path class="ahead ${s}" d="M0 0L10 5L0 10Z"/></marker>`).join("")}</defs>
    <clipPath id="landclip"><path d="${DATA.land}"/><path d="${DATA.ro}"/></clipPath>
-   ${REGS.map(r => `<clipPath id="rc-${esc(r.id)}"><path d="${r.d}"/></clipPath><path class="edge ${esc(r.kind)}" data-r="${esc(r.id)}" d="${r.d}" clip-path="url(#rc-${esc(r.id)})"/><path class="reg ${esc(r.kind)}${/roman|dacian/.test(r.kind) ? " drawn" : ""}" data-r="${esc(r.id)}" d="${r.d}"${/roman|dacian/.test(r.kind) ? ' pathLength="1"' : ""}/>`).join("")}
-   ${["roadbed", "road"].map(c => DATA.roads.map(r => `<path class="${c} ${esc(r.cls)}" d="${r.d}"/>`).join("")).join("")}
+   ${REGS.map(r => `${COARSE ? "" : `<clipPath id="rc-${esc(r.id)}"><path d="${r.d}"/></clipPath><path class="edge ${esc(r.kind)}" data-r="${esc(r.id)}" d="${r.d}" clip-path="url(#rc-${esc(r.id)})"/>`}<path class="reg ${esc(r.kind)}${/roman|dacian/.test(r.kind) ? " drawn" : ""}" data-r="${esc(r.id)}" d="${r.d}"${/roman|dacian/.test(r.kind) ? ' pathLength="1"' : ""}/>`).join("")}
+   <g id="roads"></g>
    ${DATA.works.map((w, i) => `<path class="work" data-w="${i}" d="${w.d}"></path><path id="wkl${i}" d="${w.ld}" fill="none" stroke="none" pointer-events="none"></path>`).join("")}
    ${DATA.routes.map((r, i) => `<path class="route ${r.side} ${r.certainty}" data-m="${i}" d="${r.d}" marker-end="url(#ahead-${r.side})"></path><path id="rtl${i}" d="${r.ld}" fill="none" stroke="none" pointer-events="none"></path>`).join("")}
    <text class="seal" x="${DATA.labels.sea[0]}" y="${DATA.labels.sea[1]}">PONTUS EUXINUS</text>
@@ -889,13 +897,12 @@ const fitMap = (exact = true) => {
    while a finer tile loads, and outside the finer levels' area), for the whole drawn picture. A tile stays once made.
    Measured on a phone, drawing these layers from vectors was the costliest part of every redraw. */
 /* The vector base's terrain and sea floor pictures are fetched only once it is first used. */
-const wakeVector = () => wake(baseSvg.querySelectorAll("image[data-src]"));
 const baseMade = new Set();
 function baseTiles() {
   const B = DATA.base;
-  if (!B) { baseSvg.classList.add("vecbase"); wakeVector(); return; }
+  if (!B) { baseSvg.classList.add("vecbase"); ensureVector(); return; }
   const c = 1000 / (baseK() * view.w), top = B.levels.at(-1);
-  if (baseSvg.classList.toggle("vecbase", c > top.c * 1.6)) return wakeVector();
+  if (baseSvg.classList.toggle("vecbase", c > top.c * 1.6)) return ensureVector();
   let L = 0;
   B.levels.forEach((l, i) => { if (Math.abs(Math.log(c / l.c)) < Math.abs(Math.log(c / B.levels[L].c))) L = i; });
   const groups = $("basetiles").children, x0 = drawn.ux, y0 = drawn.uy, x1 = x0 + drawn.ew / drawn.s, y1 = y0 + drawn.eh / drawn.s;
@@ -913,7 +920,7 @@ function baseTiles() {
 /* Areas on touch screens: painted once on a canvas between the base map and the rest, whenever the map is drawn
    again or an area changes, instead of being drawn by the graphics chip as SVG strokes tile by tile. The SVG paths
    stay for taps (pointer-events: fill) but paint nothing (#map.cv). The look follows the style sheet's .reg/.edge rules. */
-const CANVAS_AREAS = matchMedia("(pointer: coarse)").matches && !!regCanvas.getContext;
+const CANVAS_AREAS = COARSE;
 const regCtx = CANVAS_AREAS ? regCanvas.getContext("2d", { willReadFrequently: true }) : null;
 if (CANVAS_AREAS) svg.classList.add("cv"); else regCanvas.style.display = "none";
 const BAND = { roman: [.2, 5], dacian: [.36, 13], people: [.2, 26], culture: [.2, 26], other: [.2, 26] };
@@ -982,7 +989,8 @@ function drawRegions() {
 if (CANVAS_AREAS) new MutationObserver(recs => { if (recs.some(r => r.target === svg || r.target.matches?.("path.reg"))) askRegions(); }).observe(svg, { subtree: true, attributes: true, attributeFilter: ["class", "d"] });
 const sharpMade = new Set();
 function sharpRelief() {
-  const g = $("sharp"), d = DATA.relief.detail, on = baseSvg.classList.contains("vecbase") && view.w < 640 && fitPx() * Math.min(devicePixelRatio || 1, 2) / view.w > DATA.relief.px / DATA.relief.w * 1.05;
+  const g = $("sharp"); if (!g) return;
+  const d = DATA.relief.detail, on = baseSvg.classList.contains("vecbase") && view.w < 640 && fitPx() * Math.min(devicePixelRatio || 1, 2) / view.w > DATA.relief.px / DATA.relief.w * 1.05;
   g.style.display = on ? "" : "none";
   if (!on) return;
   /* All the drawn picture, margin included, so that a drag into the margin is sharp too. */
@@ -1957,6 +1965,14 @@ const toRuler = ev => { const b = ev.target.closest("[data-ruler]"); if (b) open
 $("rnow").addEventListener("click", toRuler); $("lanes").addEventListener("click", toRuler); $("allrulers").addEventListener("click", toRuler);
 later(() => { $("allrulers").innerHTML = RULERS.map((r, i) => `<button type="button" class="${r.role}" data-ruler="${i}"><b>${esc(r.n)}${r.unsure ? " (?)" : ""}</b><small>${esc(r.date + (r.half ? " · " + r.half : "") + (r.role === "claimant" ? " · claimant" : ""))}</small></button>`).join(""); });
 
+/* The roads are built the first time they are shown, from the page's data or, beside the page, from their own file. */
+let roadsAsked = false;
+function needRoads() {
+  if (roadsAsked) return;
+  roadsAsked = true;
+  const build = list => { $("roads").innerHTML = ["roadbed", "road"].map(c => list.map(r => `<path class="${c} ${esc(r.cls)}" d="${r.d}"/>`).join("")).join(""); };
+  if (DATA.roads) build(DATA.roads); else fetch(DATA.roadsSrc).then(r => r.json()).then(build).catch(() => { roadsAsked = false; });
+}
 /* Render the map + panels for the current Y / cur. */
 let lastEra = null, mapLate = false, mapDrawn = false;
 function renderMap(e, era, yr) {
@@ -1965,6 +1981,7 @@ function renderMap(e, era, yr) {
   if (e.region && Math.abs(Y - e.y) < 1e-6 || (e.region && e.y <= Y && Y <= (e.y2 ?? e.y))) on.add(e.region);
   const roman = $("roads").checked, showD = roman && Y >= 107 && Y <= 275, showE = roman && Y >= 46 && Y <= 602;
   const forts = $("forts").checked, timed = (sel, key, list, show) => svg.querySelectorAll(sel).forEach(el => { const p = list[el.dataset[key]]; el.classList.toggle("on", show && p.from <= yr && yr <= p.to); });
+  if (showD || showE) needRoads();
   svg.classList.toggle("showdacia", showD); svg.classList.toggle("showempire", showE); svg.classList.toggle("roman-era", Y >= 107 && Y <= 275 && (roman || forts));
   document.querySelectorAll(".rk").forEach(el => el.classList.toggle("on", showD || showE));
   document.querySelectorAll(".fk").forEach(el => el.classList.toggle("on", forts && Y >= 46 && Y <= 602));
@@ -2350,7 +2367,7 @@ $("towns").onchange = ev => svg.classList.toggle("hidetowns", !ev.target.checked
 $("roads").onchange = $("forts").onchange = $("areas").onchange = $("figs").onchange = $("battles").onchange = $("march").onchange = $("mig").onchange = () => render();
 $("pix").onchange = () => { keyMk = ""; render(); };
 $("writing").onchange = () => render();
-$("terrain").onchange = ev => [svg, baseSvg].forEach(m => m.classList.toggle("noterrain", !ev.target.checked));
+$("terrain").onchange = ev => { if (!ev.target.checked) ensureVector(); [svg, baseSvg].forEach(m => m.classList.toggle("noterrain", !ev.target.checked)); };
 $("zoom").onchange = () => { zoomTo(viewFor(EV[cur])); render(); };
 
 /* Wide screens: the event card scrolls by itself and ends just above the ruler, which is stuck to the bottom. */
