@@ -326,7 +326,8 @@ body.fullmap #lanes{display:none}
 .mapbox svg.quiz~.movebar{display:none}
 .movebar button{pointer-events:auto;border:1px solid #ffd0e5;background:#a50f55e6;color:#fff;border-radius:999px;padding:3px 10px;font:inherit;cursor:pointer}
 .movebar button::after{content:" ➜"}
-.spr{overflow:hidden}.spr image{image-rendering:pixelated;animation:step calc(var(--f)*.125s) steps(var(--f)) infinite}
+/* Their frames are stepped by script on the common beat (stepSprite in show.js). */
+.spr{overflow:hidden}.spr image{image-rendering:pixelated}
 @keyframes step{to{transform:translateX(calc(var(--f)*-1*var(--s,64px)))}}
 .mapbox svg .spr{position:static}
 .pip{fill:#b3261e;stroke:#fff;stroke-width:2}.pip.dacia{fill:#8a6100}
@@ -343,7 +344,7 @@ body.fullmap #lanes{display:none}
 .qguess{fill:#fff;stroke:#8c1d10;stroke-width:3}.qtrue{fill:var(--gold);stroke:#0e3039;stroke-width:2.5}
 .qtxt{font:700 12.5px "Source Sans 3",sans-serif;fill:#0e3039;paint-order:stroke;stroke:#fff;stroke-width:3.5;text-anchor:middle}
 .mk .mkart,.mk .mkart image{image-rendering:pixelated;pointer-events:none}
-.mkart .strip{animation:strip 1s steps(8) infinite}.mkart .sway{animation:sway64 1.6s ease-in-out infinite alternate;transform-origin:32px 62px}
+.mkart .sway{animation:sway64 1.6s ease-in-out infinite alternate;transform-origin:32px 62px}
 /* The event's writing on the map. */
 #cap{cursor:pointer}#cap line{stroke:var(--gold);stroke-width:2.5}
 #cap .pin{fill:var(--gold);stroke:#0e3039;stroke-width:2}
@@ -357,7 +358,7 @@ body.fullmap #lanes{display:none}
 .mkname.fut{opacity:.7}
 .capbar{position:absolute;left:124px;right:60px;top:8px;z-index:2;display:flex;gap:10px;align-items:center;text-align:left;max-width:560px;margin:0 auto;padding:8px 12px;border-radius:10px;border:1.5px solid var(--gold);background:#0e3039f2;color:#dce6e4;font:400 13.5px/1.35 "Source Sans 3",sans-serif;cursor:pointer;box-shadow:0 8px 18px #0008}
 .capbar[hidden]{display:none}.mapbox .capbar svg{position:static;overflow:hidden;cursor:pointer}.mapbox .capbar>svg{width:56px;height:56px;flex:none;image-rendering:pixelated}.capbar>svg image{image-rendering:pixelated}
-.capbar>svg .strip{animation:strip .96s steps(8) infinite}.capbar>svg .sway{animation:sway64 1.6s ease-in-out infinite alternate;transform-origin:32px 62px}
+.capbar>svg .sway{animation:sway64 1.6s ease-in-out infinite alternate;transform-origin:32px 62px}
 .capbar>span{display:block}.capbar small{display:block;color:var(--gold);font-weight:700;font-size:11px;letter-spacing:.04em;text-transform:uppercase}
 .capbar b{display:block;color:#fff;font:700 15px/1.2 Cinzel,Georgia,serif;margin:2px 0}
 @media(max-width:620px){.capbar{left:8px;right:8px;top:auto;bottom:8px;font-size:12px}.capbar>span>span{display:none}.mapbox .capbar>svg{width:40px;height:40px}}
@@ -376,19 +377,19 @@ body.fullmap #lanes{display:none}
 .mapread a{color:var(--gold)}.mapread .src{font-size:13px}
 @media(max-width:620px){.mapread{position:fixed;z-index:50;left:8px;right:8px;top:8px;bottom:8px;width:auto}}
 .quiz #cap,.quiz #names,body.quizzing .capbar,body.quizzing .mapread{display:none}
-@media(prefers-reduced-motion:no-preference){#cap .capin.new{animation:capin .45s ease-out}.mkart .strip{animation-play-state:running}}
+@media(prefers-reduced-motion:no-preference){#cap .capin.new{animation:capin .45s ease-out}}
 @keyframes capin{from{opacity:0}}
-@media(prefers-reduced-motion:reduce){.mkart .strip,.mkart .sway,.capbar>svg .strip,.capbar>svg .sway{animation:none}}
+@media(prefers-reduced-motion:reduce){.mkart .sway,.capbar>svg .sway{animation:none}}
 .mk.art .dot{r:calc(14px*var(--k));fill:#fbf6e6}
 .mk.act.art .dot{r:calc(20px*var(--k));fill:#fff}
 .mk.art.fut .mkart{filter:grayscale(1);opacity:.7}
 #deeds{pointer-events:none}#deeds image{image-rendering:pixelated}.quiz #deeds{display:none}
 .bt image,.raid image{image-rendering:pixelated}
 @media(prefers-reduced-motion:no-preference){
-#deeds .strip,.raid .strip{animation:strip 1s steps(8) infinite}
+/* Strips of frames (.strip) are stepped by script on the common beat (stepStrips in show.js). */
 /* On touch screens (mostly phones) the smooth loops on the map stand still, since each of their frames redraws the whole
-   map; the pixel-art steps (walkers, flags, flames) go on, all on one beat (alignBeat in show.js). */
-.calm .mapbox :is(.tail,.rock,.sealane,.flow,.trail,.token,.sway,.halo,.raid .strip){animation:none!important}
+   map; the pixel-art steps (walkers, flags, flames) go on, all on one beat (the beat in show.js). */
+.calm .mapbox :is(.tail,.rock,.sealane,.flow,.trail,.token,.sway,.halo){animation:none!important}
 .calm .reg,.calm .edge,.calm .rlab{transition:none!important}
 /* On touch screens, where they do not fade, the areas and names of other times leave the page altogether: kept only
    invisible, all 174 outlines, their bands and their names were styled again on every change of zoom and laid out
@@ -804,7 +805,7 @@ const portrait = (p, attrs, cls = "", box = "-8 -12 128 192", lazy = false) => p
   : `<svg class="${cls}" viewBox="-4 -2 108 156" ${attrs}>${figSym(p.id)}</svg>`;
 /* The small card on the map. The pictures of people are cropped to trim their empty margins; square ones are shown whole. The pixel art is scaled smoothly because it is shown below its own size. */
 /* A raided place burns. */
-const sprite64Raid = n => `<svg x="-17" y="-26" width="34" height="34" viewBox="0 0 64 64"><image class="strip" href="${DATA.icons["fire-anim"]}" width="512" height="64" style="animation-delay:-${(n * 3 % 8) * .125}s"/></svg>`;
+const sprite64Raid = n => `<svg x="-17" y="-26" width="34" height="34" viewBox="0 0 64 64"><image class="strip" href="${DATA.icons["fire-anim"]}" width="512" height="64" data-o="${n * 3 % 8}"/></svg>`;
 /* The map's figures are many and mostly hidden: each picture is fetched only when its figure is first shown (wake). */
 const mapFig = id => WHO[id].art
   ? `<svg x="-15" y="-59" width="30" height="45" viewBox="${WHO[id].artSquare ? "0 0 112 168" : "11 6 100 150"}"><image data-src="${WHO[id].art}" width="112" height="168"/></svg>`
@@ -1756,7 +1757,7 @@ mkG.before(deeds);
 function sprite64(name, x, y, s, n) {
   const strip = DATA.icons[name + "-anim"], src = strip || DATA.icons[name];
   if (!src) return "";
-  return `<svg x="${x - s / 2}" y="${y - s}" width="${s}" height="${s}" viewBox="0 0 64 64"><image class="${strip ? "strip" : "sway"}" href="${src}" width="${strip ? 512 : 64}" height="64" style="animation-delay:-${n * .23}s"/></svg>`;
+  return `<svg x="${x - s / 2}" y="${y - s}" width="${s}" height="${s}" viewBox="0 0 64 64"><image class="${strip ? "strip" : "sway"}" href="${src}" width="${strip ? 512 : 64}" height="64" ${strip ? `data-o="${Math.round(n * 1.84) % 8}"` : `style="animation-delay:-${n * .23}s"`}/></svg>`;
 }
 const flames = (n = 0) => sprite64("fire", -34, 34, 40, n) + sprite64("fire", 36, 30, 34, n + 1) + sprite64("fire", 4, 48, 46, n + 2);
 let deedKey = "";

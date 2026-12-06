@@ -16,19 +16,29 @@ const ticks = {}, ambientFrom = performance.now() + 1500;
 /* A figure's place is written only when it has changed: every write makes the browser restyle it. */
 const put = (el, t) => { if (el._t !== t) { el._t = t; el.setAttribute("transform", t); } };
 const drawNow = (loop, now) => { const slot = Math.floor(now / STEP_MS); if (mapLive || !mapSeen || now < ambientFrom || slot === ticks[loop]) return false; ticks[loop] = slot; return true; };
-/* Every pixel-art step on the map (walking frames, flags, flames) changes on one beat of 125 ms, and the figures move
-   on the same grid (STEP_MS divides it): each change redraws the whole map, so they had better all fall in the same
-   frame. Their CSS animations start whenever they are made; after anything new is drawn their start is moved onto the
-   beat. Only the layers that hold such pictures are searched: asking the whole map for its animations every second made
-   the browser restyle thousands of shapes, a stall felt as a hitch in every moving figure. */
+/* Every pixel-art step (walking frames, flags, flames, ships) changes on one beat of 125 ms, set here by script rather
+   than by CSS animations: a running CSS animation makes the browser produce a frame on every refresh of the screen, 60
+   a second, each paying for style, layout checks and a commit although the pictures change only 8 times a second. The
+   figures' own loops likewise wake on their step (nextStep), not on every refresh. */
 const BEAT = 125;
-let aligning = 0;
-function alignBeat() {
-  aligning = 0;
-  for (const el of [walkG, $("deeds"), mkG, voyageG]) if (el) for (const a of el.getAnimations({ subtree: true }))
-    if ((a.animationName === "step" || a.animationName === "strip") && a.startTime !== null && a.startTime % BEAT) a.startTime = Math.round(a.startTime / BEAT) * BEAT;
+/* The loops get the time of the call, not the frame's time stamp, which can fall just before the step they waited for. */
+const nextStep = (fn, ms = STEP_MS) => setTimeout(() => requestAnimationFrame(() => fn(performance.now())), ms - performance.now() % ms + 1);
+/* Strips of eight 64-pixel frames (class "strip"), each with its own offset in frames (data-o). Raid fires stand still
+   on touch screens. */
+function stepStrips(n) {
+  for (const img of document.querySelectorAll("image.strip")) {
+    if (touchScreen && img.closest(".raid")) continue;
+    const x = -((n + (+img.dataset.o || 0)) % 8) * 64;
+    if (img._x !== x) { img._x = x; img.setAttribute("x", x); }
+  }
 }
-const alignSoon = () => { if (!aligning) aligning = requestAnimationFrame(() => requestAnimationFrame(alignBeat)); };
+/* A walking figure's frame (strips of DATA.march, `frames` frames `w` wide). */
+const stepSprite = (m, n) => { if (!m.img || !m.name) return; const s = DATA.march[m.name], x = -(n % s.frames) * s.w; if (m.img._x !== x) { m.img._x = x; m.img.setAttribute("x", x); } };
+const beatOf = now => Math.floor(now / BEAT);
+(function beat() {
+  if (!reduce && !document.hidden) requestAnimationFrame(now => stepStrips(beatOf(now)));
+  setTimeout(beat, BEAT - performance.now() % BEAT + 1);
+})();
 /* A line's points, sampled once: a figure walking, riding or sailing along it reads its place from this table instead
    of asking the browser (getPointAtLength) several times a frame, which was the costliest part of the animations on
    phones. A line must not change its shape after it is first used here. */
@@ -97,7 +107,7 @@ function elapsed(o, now) { const dt = Math.min(.1, Math.max(0, (now - o.last) / 
 /* Each man keeps his distance on screen from the one ahead, and faces the way the road goes where he is. */
 function stride(now) {
   if (!walking.size) return;
-  requestAnimationFrame(stride);
+  nextStep(stride);
   if (!drawNow("stride", now)) return;
   const k0 = parseFloat(svg.style.getPropertyValue("--k")) || 1, speed = 24 * Math.sqrt(k0), k = grown(k0);
   walking.forEach(w => {
@@ -111,7 +121,7 @@ function stride(now) {
       if (m.out !== out) { m.out = out; m.g.style.display = out ? "none" : ""; }
       if (out) return;
       const p = w.tr.at(s), q = w.tr.at(s + 2), back = w.tr.at(s - 2);
-      put(m.g, `translate(${p.x.toFixed(1)} ${p.y.toFixed(1)})`);
+      put(m.g, `translate(${p.x.toFixed(1)} ${p.y.toFixed(1)})`); stepSprite(m, beatOf(now));
       const facing = q.x - back.x < 0 ? "west" : "east";
       if (m.img && facing !== m.facing) { m.facing = facing; m.img.setAttribute("href", DATA.march[m.name][facing]); }
     });
@@ -200,7 +210,7 @@ function movesCheck() {
 }
 function migrate(now) {
   if (!moving.size) { marchingOn = false; return; }
-  requestAnimationFrame(migrate);
+  nextStep(migrate);
   if (!drawNow("migrate", now)) return;
   const dt = Math.min(.1, Math.max(0, (now - lastTick) / 1000)); lastTick = now;
   const k0 = parseFloat(svg.style.getPropertyValue("--k")) || 1, k = grown(k0);
@@ -232,6 +242,8 @@ function migrate(now) {
       const facing = q.x - r.x < 0 ? "west" : "east";
       if (x.img && facing !== x.facing) { x.facing = facing; x.img.setAttribute("href", DATA.march[x.name][facing]); }
       if (x.still !== (t >= run / speed)) { x.still = t >= run / speed; x.el.classList.toggle("still", x.still); }
+      /* Walking while on the way, standing while it pauses. */
+      if (!x.still) stepSprite(x, beatOf(now));
     });
     const head = at(h);
     put(v.tag, `translate(${head.x.toFixed(1)} ${head.y.toFixed(1)})`);
@@ -287,7 +299,7 @@ function ridersCheck(regs) {
 }
 function ride(now) {
   if (!riders.size) { riding = false; return; }
-  requestAnimationFrame(ride);
+  nextStep(ride);
   if (flying || !drawNow("ride", now)) return;
   const k0 = parseFloat(svg.style.getPropertyValue("--k")) || 1, speed = 9 * Math.sqrt(k0), k = grown(k0);
   riders.forEach(v => {
@@ -296,7 +308,7 @@ function ride(now) {
       /* Out and back, each rider at his own point of the round. */
       const t = (v.round + m.phase) % 1, east = t < .5, u = east ? t * 2 : 2 - t * 2;
       const x = v.r.c[0] + (u * 2 - 1) * v.half, y = v.r.c[1] + (30 + n * 20) * k;
-      put(m.g, `translate(${x.toFixed(1)} ${y.toFixed(1)})`);
+      put(m.g, `translate(${x.toFixed(1)} ${y.toFixed(1)})`); stepSprite(m, beatOf(now));
       const facing = east ? "east" : "west";
       if (facing !== m.facing) { m.facing = facing; m.img.setAttribute("href", DATA.march[m.name][facing]); }
     });
@@ -367,11 +379,11 @@ let flowTick = 0, flowing = false;
 function flowStep(now) {
   /* While the map moves, and between the 15 steps a second, it only waits: finding which areas are shown is a search
      of the page. */
-  if (flying || mapLive || Math.floor(now / FLOW_MS) === flowTick) { requestAnimationFrame(flowStep); return; }
+  if (flying || mapLive || Math.floor(now / FLOW_MS) === flowTick) { nextStep(flowStep, FLOW_MS); return; }
   const shown = mapSeen ? [...flows.values()].filter(f => f.reg.classList.contains("on")) : [];
   flows.forEach(f => { if (mapSeen && !shown.includes(f)) { f.cur = null; f.still = false; } });
   if (!shown.length) { flowing = false; return; }
-  requestAnimationFrame(flowStep);
+  nextStep(flowStep, FLOW_MS);
   flowTick = Math.floor(now / FLOW_MS);
   const t = now / 1000, k = Math.min(1.2, parseFloat(svg.style.getPropertyValue("--k")) || 1);
   shown.forEach(f => {
@@ -434,7 +446,6 @@ function watchMap() {
   routes.forEach(i => { if (!seenRoutes.has(i)) { reveal(i); if (!reduce) walker(i); } });
   seenRoutes.forEach(i => { if (!routes.has(i)) unwalk(i); });
   seenRoutes = routes;
-  alignSoon();
 }
 svg.addEventListener("animationend", ev => { if (["fresh", "gone", "drawon", "bandin"].includes(ev.animationName)) ev.target.classList.remove("fresh", "gone"); });
 
@@ -482,7 +493,7 @@ function sail(now) {
   const on = Y >= -650 && !reduce && !svg.classList.contains("quiz");
   shipG.style.display = on ? "" : "none";
   if (!on || !mapSeen) { sailing = false; return; }
-  requestAnimationFrame(sail);
+  nextStep(sail);
   if (flying || !drawNow("sail", now) || laneBox[2] < view.x || laneBox[0] > view.x + view.w || laneBox[3] < view.y || laneBox[1] > view.y + view.w * .7) return;
   const k = parseFloat(svg.style.getPropertyValue("--k")) || 1, period = laneLen / 5 * 2000;
   ships.forEach(s => {
@@ -536,7 +547,7 @@ function voyagesCheck() {
 /* The picture of the ship faces west. One crossing takes the same time whatever its length, so the fleets keep arriving. */
 function row(now) {
   if (!voyaging.size) { voyageOn = false; return; }
-  requestAnimationFrame(row);
+  nextStep(row);
   if (!drawNow("row", now)) return;
   const k = parseFloat(svg.style.getPropertyValue("--k")) || 1;
   voyaging.forEach(v => v.ships.forEach(s => {
