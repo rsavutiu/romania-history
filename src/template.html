@@ -410,6 +410,10 @@ body.fullmap #lanes{display:none}
 #map.cv path.edge{display:none}
 #map.cv path.reg{fill:none!important;stroke:none!important;animation:none!important}
 #map.cv path.reg.on{pointer-events:fill}
+#map.cv #rest{display:none}
+/* --k and --z change with every zoom and are inherited by the whole map, so each change restyled all ~6,000 shapes,
+   hidden ones and the drawings' definitions included. Fixed here, they stop the change at the top of what is not shown. */
+#map > defs,#map :is(.pl,.bt,.fig,.raid,.work,.route,.std):not(.on),.calm #map :is(.reg,.edge,.rlab):not(.on){--k:1;--z:1}
 #basemap.vecbase #basetiles,#basemap.noterrain #basetiles{display:none}
 .mapbox svg.basemap{pointer-events:none;cursor:auto}
 .mapbox canvas.regmap{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;transform-origin:0 0;will-change:transform}
@@ -823,10 +827,10 @@ document.querySelectorAll("[data-key]").forEach(el => {
 $("basemap").innerHTML = `
    <rect class="sea" x="-4000" y="-3000" width="9000" height="6700" style="--seac:rgb(${DATA.relief.sea})"/>
    <g id="basetiles">${(DATA.base?.levels || []).map(() => "<g></g>").join("")}</g>
-   <image class="seabed vbase" href="${DATA.relief.seaSrc}" x="${DATA.relief.x}" y="${DATA.relief.y}" width="${DATA.relief.w}" height="${DATA.relief.h}" preserveAspectRatio="none"/>
+   <image class="seabed vbase" data-src="${DATA.relief.seaSrc}" x="${DATA.relief.x}" y="${DATA.relief.y}" width="${DATA.relief.w}" height="${DATA.relief.h}" preserveAspectRatio="none"/>
    <path class="surf vbase" d="${DATA.land}${DATA.ro}"/>
    <g class="vbase" style="--landc:rgb(${DATA.relief.land})"><path class="nbr" d="${DATA.land}"/><path class="ro" d="${DATA.ro}"/></g>
-   <clipPath id="landclip-b"><path d="${DATA.land}"/><path d="${DATA.ro}"/></clipPath><g class="relief vbase" clip-path="url(#landclip-b)"><image href="${DATA.relief.src}" x="${DATA.relief.x}" y="${DATA.relief.y}" width="${DATA.relief.w}" height="${DATA.relief.h}" preserveAspectRatio="none"/><g id="sharp"></g></g>
+   <clipPath id="landclip-b"><path d="${DATA.land}"/><path d="${DATA.ro}"/></clipPath><g class="relief vbase" clip-path="url(#landclip-b)"><image data-src="${DATA.relief.src}" x="${DATA.relief.x}" y="${DATA.relief.y}" width="${DATA.relief.w}" height="${DATA.relief.h}" preserveAspectRatio="none"/><g id="sharp"></g></g>
    <path class="lake vbase" d="${DATA.lakes}"/><path class="riv vbase" d="${DATA.rivers}"/><path class="riv major vbase" d="${DATA.rivers2}"/><path class="danube casing vbase" d="${DATA.big}"/><path class="danube vbase" d="${DATA.big}"/>`;
 /* Map: static layers once. */
 svg.innerHTML =
@@ -883,12 +887,14 @@ const fitMap = (exact = true) => {
 /* Base map tiles: the level drawn for the zoom nearest the current one, with the coarser ones beneath it (they show
    while a finer tile loads, and outside the finer levels' area), for the whole drawn picture. A tile stays once made.
    Measured on a phone, drawing these layers from vectors was the costliest part of every redraw. */
+/* The vector base's terrain and sea floor pictures are fetched only once it is first used. */
+const wakeVector = () => wake(baseSvg.querySelectorAll("image[data-src]"));
 const baseMade = new Set();
 function baseTiles() {
   const B = DATA.base;
-  if (!B) { baseSvg.classList.add("vecbase"); return; }
+  if (!B) { baseSvg.classList.add("vecbase"); wakeVector(); return; }
   const c = 1000 / (baseK() * view.w), top = B.levels.at(-1);
-  if (baseSvg.classList.toggle("vecbase", c > top.c * 1.6)) return;
+  if (baseSvg.classList.toggle("vecbase", c > top.c * 1.6)) return wakeVector();
   let L = 0;
   B.levels.forEach((l, i) => { if (Math.abs(Math.log(c / l.c)) < Math.abs(Math.log(c / B.levels[L].c))) L = i; });
   const groups = $("basetiles").children, x0 = drawn.ux, y0 = drawn.uy, x1 = x0 + drawn.ew / drawn.s, y1 = y0 + drawn.eh / drawn.s;
@@ -912,6 +918,36 @@ if (CANVAS_AREAS) svg.classList.add("cv"); else regCanvas.style.display = "none"
 const BAND = { roman: [.2, 5], dacian: [.36, 13], people: [.2, 26], culture: [.2, 26], other: [.2, 26] };
 const path2d = el => { const d = el.getAttribute("d"); if (el._d !== d) { el._d = d; el._p = new Path2D(d); } return el._p; };
 const withAlpha = (c, a) => { const h = c.trim().replace("#", ""); return `rgba(${parseInt(h.slice(0, 2), 16)},${parseInt(h.slice(2, 4), 16)},${parseInt(h.slice(4, 6), 16)},${a})`; };
+/* The Roman frontier at rest (restFrontier) is painted on the same canvas, above the areas: the provinces' outlines in
+   three strokes, cut away inside the provinces and beyond the map's southern and western cut (the masks #outside and
+   #sure of the SVG version), dashed where it rests on no source, and kept to the land. */
+let frontierNow = null;
+const frontCanvas = CANVAS_AREAS ? document.createElement("canvas") : null, frontCtx = frontCanvas?.getContext("2d", { willReadFrequently: true });
+let beyondPath = null, landPath = null, softPath = null, softD = null;
+const regionPath = r => { if (r._pd !== r.d) { r._pd = r.d; r._p = new Path2D(r.d); } return r._p; };
+function drawFrontier(W, H, u, k) {
+  const f = frontierNow;
+  if (!f || !f.list.length || svg.classList.contains("advancing") || svg.classList.contains("quiz")) return;
+  if (frontCanvas.width !== W || frontCanvas.height !== H) { frontCanvas.width = W; frontCanvas.height = H; }
+  const g = frontCtx, paths = f.list.map(regionPath);
+  beyondPath ||= new Path2D(DATA.beyond); landPath ||= new Path2D(DATA.land + DATA.ro);
+  g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = "source-over"; g.clearRect(0, 0, W, H);
+  g.setTransform(u, 0, 0, u, -drawn.ux * u, -drawn.uy * u);
+  g.lineJoin = "round"; g.lineCap = "round"; g.setLineDash([]);
+  for (const [col, w] of [["rgba(255,212,94,.45)", 19], ["#fff1c9", 12.5], ["#9c140d", 9]]) { g.strokeStyle = col; g.lineWidth = w * k; paths.forEach(p => g.stroke(p)); }
+  if (f.soft) {
+    if (softD !== f.soft) { softD = f.soft; softPath = new Path2D(f.soft); }
+    g.globalCompositeOperation = "destination-out"; g.lineCap = "butt"; g.lineWidth = 22 * k; g.strokeStyle = "#000"; g.stroke(softPath);
+    g.globalCompositeOperation = "source-over"; g.setLineDash([11 * k, 10 * k]);
+    for (const [col, w] of [["#fff1c9", 12.5], ["#9c140d", 9]]) { g.strokeStyle = col; g.lineWidth = w * k; g.stroke(softPath); }
+    g.setLineDash([]);
+  }
+  g.globalCompositeOperation = "destination-out"; g.fillStyle = g.strokeStyle = "#000"; g.lineWidth = Math.min(1.2, 2 * k);
+  paths.forEach(p => { g.fill(p); g.stroke(p); }); g.fill(beyondPath);
+  g.globalCompositeOperation = "destination-in"; g.fill(landPath);
+  g.globalCompositeOperation = "source-over";
+  regCtx.setTransform(1, 0, 0, 1, 0, 0); regCtx.drawImage(frontCanvas, 0, 0);
+}
 let regFrame = 0;
 const askRegions = () => { if (CANVAS_AREAS && !regFrame) regFrame = requestAnimationFrame(drawRegions); };
 function drawRegions() {
@@ -938,6 +974,8 @@ function drawRegions() {
     ctx.setLineDash(kind === "people" ? [6 * k, 4 * k] : kind === "culture" || kind === "other" ? [3 * k, 3 * k] : []);
     ctx.stroke(p);
   }
+  ctx.setLineDash([]);
+  drawFrontier(W, H, u, k);
 }
 /* Any change of an area's class or shape, or of the map's own class (advancing, quiz), paints the canvas again. */
 if (CANVAS_AREAS) new MutationObserver(recs => { if (recs.some(r => r.target === svg || r.target.matches?.("path.reg"))) askRegions(); }).observe(svg, { subtree: true, attributes: true, attributeFilter: ["class", "d"] });
@@ -1153,7 +1191,10 @@ function coast(vx, vy) {
 }
 /* A point on screen as a share of the view's width and height: 0 to 1 inside the 10:7 view, beyond it in the margins
    that full screen can add. Measured on the map's box, which, unlike the map itself, is never moved by a transform. */
-const at = (x, y) => { const r = mapbox.getBoundingClientRect(), f = fitPx(); return [(x - r.left - (r.width - f) / 2) / f, (y - r.top - (r.height - f * .7) / 2) / (f * .7)]; };
+/* The box's place is read once when a finger goes down (boxAt) and kept for the gesture: reading it on every move made
+   the browser bring the layout up to date in the middle of the move. */
+let boxAt = null;
+const at = (x, y) => { const r = boxAt || mapbox.getBoundingClientRect(), f = fitPx(); return [(x - r.left - (r.width - f) / 2) / f, (y - r.top - (r.height - f * .7) / 2) / (f * .7)]; };
 const ptrs = new Map();
 let moved = false;
 svg.addEventListener("wheel", ev => {
@@ -1163,7 +1204,7 @@ svg.addEventListener("wheel", ev => {
 }, { passive: false });
 svg.addEventListener("pointerdown", ev => {
   if (ev.pointerType === "mouse" && ev.button !== 0) return;
-  if (!ptrs.size) { moved = false; trail = []; if (glideAnim) takeOver(); }
+  if (!ptrs.size) { moved = false; trail = []; boxAt = mapbox.getBoundingClientRect(); if (glideAnim) takeOver(); }
   ptrs.set(ev.pointerId, { x: ev.clientX, y: ev.clientY, x0: ev.clientX, y0: ev.clientY });
 });
 svg.addEventListener("pointermove", ev => {
@@ -1184,6 +1225,7 @@ svg.addEventListener("pointermove", ev => {
 let trail = [];
 const lift = ev => {
   if (!ptrs.delete(ev.pointerId) || ptrs.size) return;
+  boxAt = null;
   svg.classList.remove("panning");
   const now = performance.now(), recent = trail.filter(t => now - t[0] < 110); trail = [];
   if (ev.type !== "pointerup" || !moved || recent.length < 2) return;
@@ -1612,6 +1654,7 @@ function contour(f, grid = GRID) {
 }
 let romeKey = null, romeField = null, romeAnim = 0, romeAreas = true, marchId = 0, marchList = null, marchK = -1;
 function restFrontier(list) {
+  frontierNow = { list, soft: list.map(r => r.soft || "").join("") }; askRegions();
   svg.classList.remove("advancing");
   marchK = -1;
   const paths = list.map(r => `<path d="${r.d}"/>`).join("");

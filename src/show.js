@@ -474,7 +474,9 @@ const ships = [0, .55].map(phase => { const g = document.createElementNS(NS, "g"
 svg.append(namesG, capG);
 let sailing = false, mapSeen = true;
 /* The ships rest while the map is scrolled away, while the camera flies, and while the coast is out of view. */
-new IntersectionObserver(e => { mapSeen = e[0].isIntersecting; if (mapSeen) { shipsCheck(); flowCheck(); } }).observe(svg);
+/* The box, not the map: the map is moved by a transform on nearly every frame, and observing it made the browser work out
+   its intersection on each of them (about a tenth of the main thread at rest on a phone). */
+new IntersectionObserver(e => { mapSeen = e[0].isIntersecting; if (mapSeen) { shipsCheck(); flowCheck(); } }).observe(mapbox);
 const laneBox = (() => { const b = lane.getBBox(); return [b.x - 20, b.y - 20, b.x + b.width + 20, b.y + b.height + 20]; })();
 function sail(now) {
   const on = Y >= -650 && !reduce && !svg.classList.contains("quiz");
