@@ -33,7 +33,7 @@ npm run restore   # data/history.sql -> data/history.db (old db kept as .bak)
 ## Editing content
 
 - Add or change events, eras, regions with SQL (`sqlite3 data/history.db`, a DB browser, or a small node script using `scripts/db.mjs`), then `npm run build`.
-- `events.body` is the short summary. `events.details` is the longer text (paragraphs separated by a blank line) and `events.sources` its links, one URL per line. List only pages that actually say what the text says.
+- `events.body` is the short summary. Where an event retells an ancient writer, a short verbatim quotation from a public-domain translation (Loeb texts on LacusCurtius, Rawlinson's Herodotus and Mierow's Jordanes on Wikisource) is added to its details by `scripts/quotes.mjs` (run by `event-fx.mjs`), with the page read; add new ones there, never from memory. `events.details` is the longer text (paragraphs separated by a blank line) and `events.sources` its links, one URL per line. List only pages that actually say what the text says.
 - Never leave a site unnamed. Without an ancient name use the monuments-list name, the commune, or "near <village>", and say which in `places.source`.
 - Years are integers: negative = BC, positive = AD, never 0. `start_year` places the event on the ruler; `date_label` is what readers see, so keep it honest ("c.", ranges).
 - `events.era_id` must match the era whose range contains `start_year` (era ranges come from `eras.start_year` in `sort` order), otherwise the marker won't show on the map in that era.

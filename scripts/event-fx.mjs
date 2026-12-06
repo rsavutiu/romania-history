@@ -89,3 +89,5 @@ console.log("events with effects:", db.prepare("SELECT count(*) n FROM events WH
 db.close();
 /* Their own pictures and places, set again for the same reason. */
 await import("./event-art.mjs");
+/* The ancient writers' words, after anything that rewrote the events' texts. */
+await import("./quotes.mjs");
