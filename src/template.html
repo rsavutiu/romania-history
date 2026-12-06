@@ -1010,7 +1010,14 @@ function place(w, cx, cy) {
   return { w, x: cx - w / 2, y: cy - w * .35 };
 }
 /* When the map comes to rest: draw it for the new view, then the markers, whose spacing depends on the zoom. */
-const settle = () => { clearTimeout(redraw); redraw = setTimeout(() => { if (mapLive) applyView(); render(); }, 160); };
+/* Not while a finger is still on the map: a drag or pinch that only paused for a moment used to get the whole redraw
+   (map, markers, names) under the finger, a stall of a good part of a second on a phone, and then a second one. */
+let settleFrom = 0;
+const settle = (again = false) => {
+  clearTimeout(redraw); if (!again) settleFrom = performance.now();
+  /* A finger the page never saw leave (no pointerup) holds it back for 3 s at most. */
+  redraw = setTimeout(() => { if (ptrs.size && performance.now() - settleFrom < 3000) return settle(true); if (mapLive) applyView(); render(); }, 160);
+};
 function userView(w, cx, cy) {
   takeOver();
   view = place(w, cx, cy); goal = { ...view };
