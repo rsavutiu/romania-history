@@ -386,7 +386,9 @@ body.fullmap #lanes{display:none}
 #deeds .strip,.raid .strip{animation:strip 1s steps(8) infinite}
 /* On touch screens (mostly phones) the smooth loops on the map stand still, since each of their frames redraws the whole
    map; the pixel-art steps (walkers, flags, flames) go on, all on one beat (alignBeat in show.js). */
-.calm .mapbox :is(.tail,.rock,.sealane,.flow,.trail,.token,.sway,.halo){animation:none!important}
+.calm .mapbox :is(.tail,.rock,.sealane,.flow,.trail,.token,.sway,.halo,.strip){animation:none!important}
+.calm .reg,.calm .edge,.calm .rlab{transition:none!important}
+.calm .pl text,.calm .pl.lab.fresh text,.calm .reg.fresh,.calm .reg.gone,.calm .edge.fresh,.calm #mk .mk.pop{animation:none!important}
 #deeds .sway{animation:sway64 1.6s ease-in-out infinite alternate;transform-origin:32px 62px}
 .deed{animation:plant .7s cubic-bezier(.3,1.5,.5,1)}}
 @keyframes strip{to{transform:translateX(-512px)}}
@@ -901,7 +903,7 @@ function liveView(up = 1.8, down = 1 / 1.8, gap = .5, ask = false) {
    (`views`, the current one first), so that the moved picture needs drawing again only now and then and never shows
    an empty edge. The drawing is kept to at most AHEAD times the box each way, and to AHEAD_PX screen pixels in all,
    so that a large screen does not ask for a huge picture. */
-const AHEAD = 2.2, AHEAD_PX = 16e6;
+const AHEAD = matchMedia("(pointer: coarse)").matches ? 1.5 : 2.2, AHEAD_PX = matchMedia("(pointer: coarse)").matches ? 5e6 : 16e6;
 function drawAhead(views) {
   const W = boxW, H = boxH, f = fitPx(), s = f / views[0].w;
   const rects = views.map(v => { const u = v.w / f, mx = (W - f) / 2 * u, my = (H - f * .7) / 2 * u; return [v.x - mx, v.y - my, v.x + v.w + mx, v.y + v.w * .7 + my]; });
