@@ -4,6 +4,8 @@ An interactive history map of the lands of today's Romania and around them (no m
 
 ## Layout
 
+Quick orientation for Claude: `docs/claude/code-map.md` (where things are in the big files) and `docs/claude/mobile-performance.md` (what was tried, what is left). Read them before opening `src/template.html`; update them when you change structure or performance work.
+
 - `data/history.db`: **source of truth** (SQLite). Tables: `eras`, `events`, `regions`, `images`, `towns`, `places`, `place_images`, `works`, `routes`, `raids`, `peoples`, `battles`, `moves`, `rulers`. See `data/schema.sql`.
 - `data/history.sql`: plain-text dump of the database, rewritten on every build. It is the git-friendly backup; `npm run restore` rebuilds the .db from it.
 - `data/geo/`: Natural Earth countries, rivers and lakes plus Itiner-e Roman roads (CC BY 4.0), already clipped and simplified. `scripts/prepare-geo.mjs` regenerates them from the raw downloads (not committed). The `places` table holds Roman cities and forts (mostly Wikidata), `works` the hand-drawn frontier walls, `raids` the raided places.
