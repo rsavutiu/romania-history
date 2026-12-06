@@ -26,6 +26,13 @@ const nextStep = (fn, ms = STEP_MS) => setTimeout(() => requestAnimationFrame(()
 /* Strips of eight 64-pixel frames (class "strip"), each with its own offset in frames (data-o). Raid fires stand still
    on touch screens. */
 function stepStrips(n) {
+  /* The walking figures' frames too, here on the beat rather than only in their loops, which rest while the map is
+     zoomed or dragged: the men keep walking on the spot instead of freezing. A column that pauses (.still) stands. */
+  for (const img of walkSvg.querySelectorAll("image[data-f]")) {
+    if (img.closest(".still")) continue;
+    const x = -(n % +img.dataset.f) * +img.dataset.w;
+    if (img._x !== x) { img._x = x; img.setAttribute("x", x); }
+  }
   for (const img of document.querySelectorAll("image.strip")) {
     if (touchScreen && img.closest(".raid")) continue;
     const x = -((n + (+img.dataset.o || 0)) % 8) * 64;
@@ -78,7 +85,7 @@ const scale = name => SCALE[DATA.march[name].size] ?? 34 / 69;
 const spriteW = name => DATA.march[name].w * scale(name);
 function sprite(name) {
   const m = DATA.march[name], k = scale(name), w = m.w * k, h = m.size * k;
-  return `<svg class="spr" x="${(-w / 2).toFixed(1)}" y="${(6 - h).toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" style="width:${w.toFixed(1)}px;height:${h.toFixed(1)}px" viewBox="0 0 ${m.w} ${m.size}"><image href="${m.east}" width="${m.w * m.frames}" height="${m.size}" style="--f:${m.frames};--s:${m.w}px"/></svg>`;
+  return `<svg class="spr" x="${(-w / 2).toFixed(1)}" y="${(6 - h).toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" style="width:${w.toFixed(1)}px;height:${h.toFixed(1)}px" viewBox="0 0 ${m.w} ${m.size}"><image href="${m.east}" width="${m.w * m.frames}" height="${m.size}" data-f="${m.frames}" data-w="${m.w}"/></svg>`;
 }
 /* Close in, walkers are drawn bigger (see .wk in the template), so the gaps between them grow with them. */
 const grown = k => k * Math.max(1, zoomSize());
