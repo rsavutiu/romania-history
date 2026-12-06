@@ -876,21 +876,28 @@ function sharpRelief() {
 let drawn = { ux: 0, uy: 0, s: 1, left: 0, top: 0, ew: 1, eh: 1 }, mapLive = false;
 const zoomClasses = () => { svg.classList.toggle("near", view.w < 520); svg.classList.toggle("mid", view.w < 700); svg.classList.toggle("z2", view.w < 300); svg.classList.toggle("z3", view.w < 180); };
 /* Drawing the map for the current view. */
+/* The map is drawn with a margin all round (MARGIN of the box on each side, kept within AHEAD_PX pixels), so that a
+   drag shows map already drawn instead of an empty edge until the finger lets go. */
+const MARGIN = matchMedia("(pointer: coarse)").matches ? .3 : .25;
 const applyView = (exact = true) => {
-  const sr = seenRect();
-  drawn = { ux: sr.x, uy: sr.y, s: fitPx() / view.w, left: 0, top: 0, ew: boxW, eh: boxH };
-  if (mapLive || svg.style.width) { mapLive = false; maps.forEach(m => Object.assign(m.style, { transform: "", left: "", top: "", width: "", height: "", right: "", bottom: "" })); }
+  const sr = seenRect(), s = fitPx() / view.w, W = boxW || 1, H = boxH || 1;
+  const m = Math.max(0, Math.min(MARGIN, (Math.sqrt(AHEAD_PX / (W * H * (devicePixelRatio || 1) ** 2)) - 1) / 2)), mx = W * m, my = H * m;
+  drawn = { ux: sr.x - mx / s, uy: sr.y - my / s, s, left: -mx, top: -my, ew: W + 2 * mx, eh: H + 2 * my };
+  mapLive = false;
+  maps.forEach(el => Object.assign(el.style, { transform: "", left: drawn.left.toFixed(1) + "px", top: drawn.top.toFixed(1) + "px", width: drawn.ew.toFixed(1) + "px", height: drawn.eh.toFixed(1) + "px", right: "auto", bottom: "auto" }));
   /* During a camera flight the sharp terrain and the names wait until it lands. */
   if (!flying) sharpRelief();
-  maps.forEach(m => m.setAttribute("viewBox", `${view.x} ${view.y} ${view.w} ${view.w * .7}`)); zoomClasses(); fitMap(exact); if (!flying) askLabels(); hideTip();
+  maps.forEach(m => m.setAttribute("viewBox", `${drawn.ux} ${drawn.uy} ${drawn.ew / s} ${drawn.eh / s}`)); zoomClasses(); fitMap(exact); if (!flying) askLabels(); hideTip();
 };
 /* While a finger, the wheel or a slide moves the map, the picture already drawn is only shifted and scaled by the
    graphics card (a CSS transform), which costs next to nothing; the map is drawn again for the new view when the
    movement stops (settle), or sooner if the picture has been stretched or slid too far. Drawing the whole map anew on
    every frame was what made moving it slow on phones. The figures that move on their own wait meanwhile (mapLive).
    The picture may be scaled up to `up` times and down to `down` times its drawn size, and an empty strip as wide as
-   `gap` (a share of the box) may open at an edge. Returns false, without drawing, if `ask` is set and a limit is passed. */
-function liveView(up = 1.8, down = 1 / 1.8, gap = .5, ask = false) {
+   `gap` (a share of the box) may open at an edge: hardly any, since the margin drawn round the view (applyView) is
+   there to be dragged into; past it the map is drawn again rather than shown with an empty edge. Returns false,
+   without drawing, if `ask` is set and a limit is passed. */
+function liveView(up = 1.8, down = 1 / 1.8, gap = .02, ask = false) {
   const W = boxW, H = boxH, sv = fitPx() / view.w, sr = seenRect(), m = sv / drawn.s;
   const tx = (drawn.ux - sr.x) * sv - drawn.left, ty = (drawn.uy - sr.y) * sv - drawn.top;
   const L = drawn.left + tx, T = drawn.top + ty, open = Math.max(L / W, (W - L - m * drawn.ew) / W, T / H, (H - T - m * drawn.eh) / H);
@@ -985,7 +992,7 @@ function zoomTo(to) {
     if (k < 1) {
       if (!liveView(1.3, 0, .004, true)) drawAhead([0, .2, .4, .6, .8, 1].map(j => viewAt(Math.min(1, k + j * 900 / dur))));
       zoomAnim = requestAnimationFrame(step);
-    } else { flying = false; applyView(); }
+    } else { flying = false; applyView(); if (mapLate) render(); }
   };
   zoomAnim = requestAnimationFrame(step);
   return dur;
@@ -1805,14 +1812,8 @@ $("rnow").addEventListener("click", toRuler); $("lanes").addEventListener("click
 later(() => { $("allrulers").innerHTML = RULERS.map((r, i) => `<button type="button" class="${r.role}" data-ruler="${i}"><b>${esc(r.n)}${r.unsure ? " (?)" : ""}</b><small>${esc(r.date + (r.half ? " · " + r.half : "") + (r.role === "claimant" ? " · claimant" : ""))}</small></button>`).join(""); });
 
 /* Render the map + panels for the current Y / cur. */
-let lastEra = null;
-function render() {
-  const era = eraOf(Y), e = EV[cur];
-  placeHandle();
-  $("yr").textContent = fmt(Y);
-  ruler.setAttribute("aria-valuenow", Math.round(Y)); ruler.setAttribute("aria-valuetext", fmt(Y) + ", " + e.title);
-  if (era !== lastEra) { if (lastEra) { mkG.classList.remove("newera"); mkG.getBoundingClientRect(); mkG.classList.add("newera"); } lastEra = era; drawRuler(); $("era").textContent = era.label + " · " + era.span; }
-  const yr = Math.floor(Y + 1e-6);
+let lastEra = null, mapLate = false, mapDrawn = false;
+function renderMap(e, era, yr) {
   const on = new Set(DATA.regions.filter(r => r.from <= yr && yr <= r.to).map(r => r.id));
   if (e.view && Math.abs(Y - e.y) < 1e-6) on.add(e.view);
   if (e.region && Math.abs(Y - e.y) < 1e-6 || (e.region && e.y <= Y && Y <= (e.y2 ?? e.y))) on.add(e.region);
@@ -1830,10 +1831,8 @@ function render() {
   timed("[data-p]", "p", DATA.places, forts); showStandards(Math.floor(Y + 1e-6)); timed("[data-w]", "w", DATA.works, forts); timed("[data-a]", "a", DATA.raids, true); timed("[data-m]", "m", DATA.routes, $("march").checked);
   const marching = $("march").checked && DATA.routes.some(r => r.from <= yr && yr <= r.to);
   document.querySelectorAll(".mc").forEach(el => el.classList.toggle("on", marching));
-  showBorders(yr);
   showFrontier(yr);
   showDeeds();
-  showRulers(yr);
   const areas = $("areas").checked, eventRegion = e.view && Math.abs(Y - e.y) < 1e-6 ? e.view : "";
   svg.querySelectorAll("[data-r]").forEach(el => el.classList.toggle("on", on.has(el.dataset.r) && (areas || el.dataset.r === eventRegion) && (!el.dataset.fig || $("figs").checked)));
   svg.querySelectorAll(".fig").forEach(g => g.classList.toggle("cur", Math.abs(Y - e.y) < 1e-6 && (g.dataset.fig === e.view || g.dataset.fig === e.region)));
@@ -1881,6 +1880,19 @@ function render() {
     mkG.innerHTML = leads.join("") + drawn.reverse().join("");
   }
   showCaption(); askLabels(); watchMap();
+}
+function render() {
+  const era = eraOf(Y), e = EV[cur];
+  placeHandle();
+  $("yr").textContent = fmt(Y);
+  ruler.setAttribute("aria-valuenow", Math.round(Y)); ruler.setAttribute("aria-valuetext", fmt(Y) + ", " + e.title);
+  if (era !== lastEra) { if (lastEra) { mkG.classList.remove("newera"); mkG.getBoundingClientRect(); mkG.classList.add("newera"); } lastEra = era; drawRuler(); $("era").textContent = era.label + " · " + era.span; }
+  const yr = Math.floor(Y + 1e-6);
+  showBorders(yr); showRulers(yr);
+  /* While the camera flies, the map's own contents stay as they are and are brought up to date when it lands
+     (zoomTo): any change to the map in flight made the browser draw the whole picture drawn ahead again, which is
+     what made the move to the next event stall. The first view is always drawn at once. */
+  if (flying && mapDrawn) mapLate = true; else { mapLate = false; mapDrawn = true; renderMap(e, era, yr); }
   if (keyCur !== cur) {
     markDots(); keyCur = cur;
     if (!reduce) $("card").animate([{ opacity: 0, transform: "translateY(10px)" }, { opacity: 1, transform: "none" }], { duration: 450, easing: "ease-out" });

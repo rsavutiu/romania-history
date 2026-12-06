@@ -22,6 +22,11 @@ Main-thread review (Dec 2026), fixed:
   (getComputedTextLength/getPointAtLength between writes). Now batched / canvas `textWidth` + `track()` tables.
 - Burst sparks moved to `#walkmap` (fxG), fewer on touch. Touch `STEP_MS` 125 -> 62.5 (smoother walkers on the light layer).
 
+Then (user: flights lag, drags show blank edges):
+- `applyView` overscans by `MARGIN` (.3 touch / .25) of the box per side, capped by `AHEAD_PX`; `liveView` gap .02.
+- `render()` split: `renderMap()` skipped while `flying` (sets `mapLate`), run at landing in `zoomTo`; the ruler,
+  card, borders text and emperors still update at once. `arrive`'s marker drop waits for `!flying`.
+
 Remaining suspects, unmeasured, in rough order:
 1. Relief `<image>` under `clip-path="url(#landclip)"` with the 143 KB land path: expensive to re-raster.
 2. Device pixel ratio 3: raster cost ~ pixels; idea = size the svg smaller and scale up (touches `liveView`/`drawAhead` maths).

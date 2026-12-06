@@ -571,13 +571,15 @@ function arrive(i, instant) {
   if (v.wider) { clearTimeout(landing); fxG.innerHTML = ""; if (!changed) Sound.play("click"); return; }
   /* The marker drops in, the effect plays and the sound sounds when the camera lands, not before. */
   clearTimeout(landing);
-  landing = setTimeout(() => {
+  /* The map's markers are drawn only once the camera is down (render waits for the landing), so the drop waits for it. */
+  const landed = fn => () => flying ? (landing = setTimeout(landed(fn), 50)) : fn();
+  landing = setTimeout(landed(() => {
     Sound.play(ICON_SOUND[v.icon] || "chime", changed ? 1.5 : .05);
     if (v.fx?.some(f => f === "fire" || f.startsWith("burning"))) Sound.play("fire", changed ? 2.1 : .65);
     burst(v);
     const m = mkG.querySelector(".mk.act");
     if (m) { m.classList.remove("pop"); m.getBoundingClientRect(); m.classList.add("pop"); }
-  }, Math.max(0, flightMs - 650));
+  }), Math.max(0, flightMs - 650));
   if (story.on && story.phase === "event" && story.i !== i) tell(i, false);
 }
 
