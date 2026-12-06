@@ -117,6 +117,12 @@ const data = {
     for (let i = 2; i + 8 < b.length && !px; i += 2 + b.readUInt16BE(i + 2)) if (b[i + 1] >= 0xc0 && b[i + 1] <= 0xcf && ![0xc4, 0xc8, 0xcc].includes(b[i + 1])) px = b.readUInt16BE(i + 7);
     return { ...meta, px, src: jpg("relief.jpg"), seaSrc: jpg("sea.jpg"), pieces };
   })(),
+  /* The base map as picture tiles at a few zoom levels (scripts/prepare-base.mjs); the page draws it from vectors where
+     they are missing or when zoomed in past the finest level. */
+  base: fs.existsSync(path.join(root, "data", "geo", "base.json")) ? (() => {
+    const meta = read("data/geo/base.json");
+    return { ...meta, levels: meta.levels.map((l, i) => ({ ...l, tiles: Object.fromEntries(l.tiles.map(k => [k, asset(path.join("geo", "base", `${i}-${k}.jpg`))])) })) };
+  })() : null,
   geoNames: read("data/geo/names.json").map(g => ({ n: g.n, kind: g.kind, rot: g.rot || 0, xy: xy(g.lon, g.lat) })),
   land: countries.filter(f => f.id !== "642").map(gp).join(""),
   ro: gp(ro),

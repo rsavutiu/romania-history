@@ -402,6 +402,11 @@ body.fullmap #lanes{display:none}
 @keyframes plant{from{opacity:0;transform:translateY(-26px) scale(.6)}}
 /* Terrain: the relief picture is drawn over the land. */
 .relief{pointer-events:none}
+/* The base map (sea floor, land, terrain, coast, lakes, rivers) is shown as picture tiles (baseTiles); the same layers
+   drawn from vectors (.vbase) are used only zoomed in past the finest tiles (.vecbase) and without terrain. */
+#basetiles,#basetiles image{pointer-events:none}
+#map:not(.vecbase):not(.noterrain) .vbase{display:none}
+#map.vecbase #basetiles,#map.noterrain #basetiles{display:none}
 .geo{pointer-events:none;text-anchor:middle;paint-order:stroke;stroke:#f3f2eab0;stroke-width:calc(2.6px*var(--k));stroke-linejoin:round}
 .geo.range{font:italic 700 calc(13px*var(--k)) Cinzel,Georgia,serif;fill:#5c4325;letter-spacing:.12em}
 .geo.plain{font:italic 600 calc(12px*var(--k)) "Source Sans 3",sans-serif;fill:#5d6b3d;letter-spacing:.1em}
@@ -811,11 +816,12 @@ document.querySelectorAll("[data-key]").forEach(el => {
 svg.innerHTML =
   `<defs>${DATA.peoples.map(p => `<symbol id="fig-${p.id}" viewBox="0 0 100 150">${p.figure}</symbol>`).join("")}<marker id="ahead-sea" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="seahead" d="M0 0L10 5L0 10Z"/></marker><marker id="ahead-move" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="mvhead" d="M0 0L10 5L0 10Z"/></marker><clipPath id="clip-round" clipPathUnits="objectBoundingBox"><circle cx=".5" cy=".5" r=".5"/></clipPath>${["rome", "dacia"].map(s => `<marker id="ahead-${s}" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path class="ahead ${s}" d="M0 0L10 5L0 10Z"/></marker>`).join("")}</defs>
    <rect class="sea" x="-4000" y="-3000" width="9000" height="6700" style="--seac:rgb(${DATA.relief.sea})"/>
-   <image class="seabed" href="${DATA.relief.seaSrc}" x="${DATA.relief.x}" y="${DATA.relief.y}" width="${DATA.relief.w}" height="${DATA.relief.h}" preserveAspectRatio="none"/>
-   <path class="surf" d="${DATA.land}${DATA.ro}"/>
-   <g style="--landc:rgb(${DATA.relief.land})"><path class="nbr" d="${DATA.land}"/><path class="ro" d="${DATA.ro}"/></g>
-   <clipPath id="landclip"><path d="${DATA.land}"/><path d="${DATA.ro}"/></clipPath><g class="relief" clip-path="url(#landclip)"><image href="${DATA.relief.src}" x="${DATA.relief.x}" y="${DATA.relief.y}" width="${DATA.relief.w}" height="${DATA.relief.h}" preserveAspectRatio="none"/><g id="sharp"></g></g>
-   <path class="lake" d="${DATA.lakes}"/><path class="riv" d="${DATA.rivers}"/><path class="riv major" d="${DATA.rivers2}"/><path class="danube casing" d="${DATA.big}"/><path class="danube" d="${DATA.big}"/>
+   <g id="basetiles">${(DATA.base?.levels || []).map(() => "<g></g>").join("")}</g>
+   <image class="seabed vbase" href="${DATA.relief.seaSrc}" x="${DATA.relief.x}" y="${DATA.relief.y}" width="${DATA.relief.w}" height="${DATA.relief.h}" preserveAspectRatio="none"/>
+   <path class="surf vbase" d="${DATA.land}${DATA.ro}"/>
+   <g class="vbase" style="--landc:rgb(${DATA.relief.land})"><path class="nbr" d="${DATA.land}"/><path class="ro" d="${DATA.ro}"/></g>
+   <clipPath id="landclip"><path d="${DATA.land}"/><path d="${DATA.ro}"/></clipPath><g class="relief vbase" clip-path="url(#landclip)"><image href="${DATA.relief.src}" x="${DATA.relief.x}" y="${DATA.relief.y}" width="${DATA.relief.w}" height="${DATA.relief.h}" preserveAspectRatio="none"/><g id="sharp"></g></g>
+   <path class="lake vbase" d="${DATA.lakes}"/><path class="riv vbase" d="${DATA.rivers}"/><path class="riv major vbase" d="${DATA.rivers2}"/><path class="danube casing vbase" d="${DATA.big}"/><path class="danube vbase" d="${DATA.big}"/>
    ${REGS.map(r => `<clipPath id="rc-${esc(r.id)}"><path d="${r.d}"/></clipPath><path class="edge ${esc(r.kind)}" data-r="${esc(r.id)}" d="${r.d}" clip-path="url(#rc-${esc(r.id)})"/><path class="reg ${esc(r.kind)}${/roman|dacian/.test(r.kind) ? " drawn" : ""}" data-r="${esc(r.id)}" d="${r.d}"${/roman|dacian/.test(r.kind) ? ' pathLength="1"' : ""}/>`).join("")}
    ${["roadbed", "road"].map(c => DATA.roads.map(r => `<path class="${c} ${esc(r.cls)}" d="${r.d}"/>`).join("")).join("")}
    ${DATA.works.map((w, i) => `<path class="work" data-w="${i}" d="${w.d}"></path><path id="wkl${i}" d="${w.ld}" fill="none" stroke="none" pointer-events="none"></path>`).join("")}
@@ -864,9 +870,32 @@ const fitMap = (exact = true) => {
 };
 /* Sharp relief: only the pieces in view, and only when the screen shows more detail than the overview picture holds
    (DATA.relief.px pixels across its width). A piece stays once made. */
+/* Base map tiles: the level drawn for the zoom nearest the current one, with the coarser ones beneath it (they show
+   while a finer tile loads, and outside the finer levels' area), for the whole drawn picture. A tile stays once made.
+   Measured on a phone, drawing these layers from vectors was the costliest part of every redraw. */
+const baseMade = new Set();
+function baseTiles() {
+  const B = DATA.base;
+  if (!B) { svg.classList.add("vecbase"); return; }
+  const c = 1000 / (baseK() * view.w), top = B.levels.at(-1);
+  if (svg.classList.toggle("vecbase", c > top.c * 1.6)) return;
+  let L = 0;
+  B.levels.forEach((l, i) => { if (Math.abs(Math.log(c / l.c)) < Math.abs(Math.log(c / B.levels[L].c))) L = i; });
+  const groups = $("basetiles").children, x0 = drawn.ux, y0 = drawn.uy, x1 = x0 + drawn.ew / drawn.s, y1 = y0 + drawn.eh / drawn.s;
+  for (let i = 0; i < groups.length; i++) groups[i].style.display = i <= L ? "" : "none";
+  for (let i = 0; i <= L; i++) {
+    const l = B.levels[i], b = B.bleed / l.s, cut = (v, o, n) => Math.min(n - 1, Math.max(0, Math.floor((v - o) / l.size)));
+    for (let r = cut(y0, l.y0, l.rows), r1 = cut(y1, l.y0, l.rows); r <= r1; r++) for (let q = cut(x0, l.x0, l.cols), q1 = cut(x1, l.x0, l.cols); q <= q1; q++) {
+      const key = i + "-" + q + "-" + r, src = l.tiles[q + "-" + r];
+      if (!src || baseMade.has(key)) continue;
+      baseMade.add(key);
+      groups[i].insertAdjacentHTML("beforeend", `<image href="${src}" x="${l.x0 + q * l.size - b}" y="${l.y0 + r * l.size - b}" width="${l.size + 2 * b}" height="${l.size + 2 * b}" preserveAspectRatio="none"/>`);
+    }
+  }
+}
 const sharpMade = new Set();
 function sharpRelief() {
-  const g = $("sharp"), d = DATA.relief.detail, on = view.w < 640 && fitPx() * Math.min(devicePixelRatio || 1, 2) / view.w > DATA.relief.px / DATA.relief.w * 1.05;
+  const g = $("sharp"), d = DATA.relief.detail, on = svg.classList.contains("vecbase") && view.w < 640 && fitPx() * Math.min(devicePixelRatio || 1, 2) / view.w > DATA.relief.px / DATA.relief.w * 1.05;
   g.style.display = on ? "" : "none";
   if (!on) return;
   /* All the drawn picture, margin included, so that a drag into the margin is sharp too. */
@@ -896,6 +925,7 @@ const applyView = (exact = true, moving = false) => {
   drawn = { ux: sr.x - mx / s, uy: sr.y - my / s, s, left: -mx, top: -my, ew: W + 2 * mx, eh: H + 2 * my };
   mapLive = false;
   maps.forEach(el => Object.assign(el.style, { transform: "", left: drawn.left.toFixed(1) + "px", top: drawn.top.toFixed(1) + "px", width: drawn.ew.toFixed(1) + "px", height: drawn.eh.toFixed(1) + "px", right: "auto", bottom: "auto" }));
+  baseTiles();
   /* During a camera flight the sharp terrain and the names wait until it lands. */
   if (!flying) sharpRelief();
   maps.forEach(m => m.setAttribute("viewBox", `${drawn.ux} ${drawn.uy} ${drawn.ew / s} ${drawn.eh / s}`)); /* Mid-gesture the line widths and symbol sizes (--k) wait for the rest: changing them restyled all 6,000 shapes
@@ -934,7 +964,7 @@ function drawAhead(views) {
   x0 = Math.max(x0, cur[2] - maxW); x1 = Math.min(x1, x0 + maxW); y0 = Math.max(y0, cur[3] - maxH); y1 = Math.min(y1, y0 + maxH);
   drawn = { ux: x0, uy: y0, s, left: (x0 - cur[0]) * s, top: (y0 - cur[1]) * s, ew: (x1 - x0) * s, eh: (y1 - y0) * s };
   maps.forEach(m => { Object.assign(m.style, { transform: "", left: drawn.left.toFixed(1) + "px", top: drawn.top.toFixed(1) + "px", width: drawn.ew.toFixed(1) + "px", height: drawn.eh.toFixed(1) + "px", right: "auto", bottom: "auto" }); m.setAttribute("viewBox", `${x0} ${y0} ${x1 - x0} ${y1 - y0}`); });
-  zoomClasses(); fitMap(); hideTip(); mapLive = true;
+  zoomClasses(); fitMap(); baseTiles(); hideTip(); mapLive = true;
 }
 const frame = (cx, cy, w) => { w = Math.min(1000, w); return { w, x: Math.min(1000 - w, Math.max(0, cx - w / 2)), y: Math.min(700 - w * .7, Math.max(0, cy - w * .35)) }; };
 /* A place outside the home map (Rome, Gaul, Asia Minor) is shown by pulling back until it and the home lands are in
