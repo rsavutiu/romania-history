@@ -14,7 +14,7 @@ The project mixes its own work with material from others. Each part keeps the li
 - **Pictures** in `data/img/` and the coins: each under its own licence, with author and source recorded in the database (`images`, `place_images`, `rulers`) and listed under “Picture credits” on the page.
 - **Sound** in `data/audio/`: changed copies of files from the game 0 A.D. by Wildfire Games, CC BY-SA 3.0; see `data/audio/LICENSE.txt`.
 - **Fonts** in `data/fonts/`: Cinzel (The Cinzel Project Authors) and Source Sans 3 (Adobe), SIL Open Font License 1.1; see the `OFL-*.txt` files there.
-- **Geodata** in `data/geo/`: Natural Earth (public domain); Roman roads from Itiner-e (de Soto et al. 2025, CC BY 4.0); province borders from the Ancient World Mapping Center (ODbL); relief and heights made from the Terrain Tiles open dataset (credits on the page); forts and sites from Wikidata (CC0).
+- **Geodata** in `data/geo/`: Natural Earth (public domain); Roman roads from Itiner-e (de Soto et al. 2025, CC BY 4.0); province borders from the Ancient World Mapping Center (ODbL); relief and heights made from the Terrain Tiles open dataset (credits on the page); forts and sites from Wikidata (CC0); some excavated sites from the National Archaeological Repertory of Romania (data.gov.ro, 2013, OGL-ROU-1.0).
 
 ## MIT licence
 
