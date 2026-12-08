@@ -99,7 +99,8 @@ CREATE TABLE IF NOT EXISTS places (
   info_sources TEXT,                         -- URLs for info, one per line
   label       TEXT,                          -- shown instead of name, e.g. a doubtful ancient name with '?'
   units       TEXT,                          -- military units listed for the fort, one per line
-  units_source TEXT                          -- URL of the page that lists them
+  units_source TEXT,                         -- URL of the page that lists them
+  pleiades    TEXT                           -- Pleiades gazetteer id (scripts/pleiades.mjs)
 );
 
 -- Pictures shown in a described site's panel. Same rules as `images`.
