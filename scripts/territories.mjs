@@ -483,9 +483,11 @@ add("goths-late", "people", 319, 376, "GOTHS (Tervingi)", "Gothic Tervingi north
 add("huns", "people", 376, 454, "HUNS", "Lands under Hunnic power north of the Danube (very approximate)", [22.3, 46.9], "huns",
   "A steppe empire without fixed borders; its base on the Hungarian plain is shown with the lands along the Danube.",
   [[18.6, 48.3], [20.5, 49.1], [23.5, 49.3], [26.0, 49.0], [28.6, 48.6], [33.5, 48.6], [33.5, 46.7], coast("Ukraine", [31.6, 46.6], [29.75, 45.6]), [29.7, 45.3], river(D, [28.2, 45.4], [19.0, 47.75])]);
-add("gepids", "people", 454, 567, "GEPIDS", "Gepid kingdom (454 – 567), approximate", [22.4, 46.55], "gepids",
-  "Roughly between the Tisza, the Sava and the Carpathians.",
-  [[22.32, 48.13], ...TISZA_UP.slice(3), river("Tisa", [20.18, 46.26], [20.28, 45.14]), river(D, [20.5, 44.85], [22.4, 44.7]), ...ridge([22.9, 45.35], [24.4, 45.55], [25.7, 45.8], [25.8, 46.7]), [24.9, 47.5], [23.6, 47.9]]);
+/* One area for the whole kingdom: the lands between the Danube and the Tisza were drawn apart until December 2026, which
+   showed the Gepids twice side by side. */
+add("gepids", "people", 454, 567, "GEPIDS", "Gepid kingdom (454 – 567), approximate", [21.9, 46.5], "gepids",
+  "Roughly between the Danube, the Sava and the Carpathians: the kingdom reached Sirmium between the Danube and the Sava. How far north their rule went between the Danube and the Tisza is not clear.",
+  [[22.32, 48.13], [22.0, 48.2], [21.41, 48.12], [20.8, 48.3], [19.6, 48.3], [19.0, 47.6], [18.95, 46.6], [19.05, 45.4], [19.2, 44.95], [20.0, 44.9], river(D, [20.5, 44.85], [22.4, 44.7]), ...ridge([22.9, 45.35], [24.4, 45.55], [25.7, 45.8], [25.8, 46.7]), [24.9, 47.5], [23.6, 47.9]]);
 add("avars", "people", 567, 650, "AVARS", "Avar power in the Carpathian Basin (approximate)", [19.9, 46.9], "avars",
   "Centred on the middle Danube and the Tisza; very few Avar finds come from east of the Carpathians.",
   [river(D, [17.7, 47.75], [19.05, 47.5]), [18.3, 46.2], river(D, [19.4, 45.25], [22.4, 44.7]), [23.0, 45.6], [24.6, 45.6], [25.9, 46.0], [25.6, 47.3], [22.8, 48.0], [20.4, 48.4], [18.2, 48.2]]);
@@ -723,9 +725,6 @@ add("santana-ro", "culture", 290, 400, "Sântana de Mureș", "Sântana de Mureș
 add("gepids-early", "people", 260, 453, "GEPIDS", "Gepids in the north-east of the Carpathian Basin (3rd – 5th c.)", [23.0, 47.5], "gepids",
   "The Gepids are first mentioned in the 3rd century. In 291 the Tervingi and Taifals fought the Vandals and Gepids, and finds suggest the Gepids contested the Someș region of Transylvania with them. They then lived under the Huns. The outline is an estimate.",
   [[21.8, 47.2], [22.0, 48.0], [23.0, 48.3], [24.4, 48.0], [24.6, 47.2], [23.6, 46.6], [22.6, 46.6]]);
-add("gepids-west", "people", 454, 567, "GEPIDS", "Gepid lands between the Danube and the Tisza (454 – 567)", [19.9, 45.9], "gepids",
-  "The Gepid kingdom reached Sirmium between the Danube and the Sava; how far north their rule went between the Danube and the Tisza is not clear.",
-  [[19.05, 45.4], [18.95, 46.6], [19.0, 47.6], [19.6, 48.3], [20.8, 48.3], [20.6, 47.4], [20.2, 46.3], [20.3, 45.4], [20.0, 44.9], [19.2, 44.95]]);
 add("huns-late", "people", 455, 469, "HUNS", "Huns north of the lower Danube after Attila (454 – 469)", [27.0, 46.0], "huns",
   "After the battle of the Nedao in 454 the Huns lost much of their empire; the western Huns under Attila's son Dengizich attacked the Romans in 467 and were surrounded. After his death the Huns seem to have been absorbed by other groups such as the Bulgars. The end year and the limits are estimates.",
   [[24.4, 44.0], [24.8, 45.2], [26.0, 45.9], [26.6, 47.6], [28.6, 48.0], [30.6, 47.6], [31.5, 46.6], [30.3, 46.1], [29.6, 45.3], [28.0, 45.3], [26.0, 43.95]]);

@@ -324,7 +324,7 @@ function ride(now) {
 
 /* ---- Peoples that move have no fixed border: their areas are rounded, swell out of the area they held before, draw in again before they vanish, and never lie quite still. ---- */
 const FLOWING = ["cimmerians", "sigynnae", "scythia-pontic", "scythians", "agathyrsi", "sarmatia", "iazyges", "iazyges-118", "iazyges-late", "vandals-pannonia", "roxolani", "bastarnae", "celts", "celts-plain", "scordisci", "scordisci-great",
-  "costoboci", "carpi", "vandals", "goths", "goths-late", "dacia-left", "dacia-goths", "taifali", "greuthungi", "huns", "huns-late", "gepids-early", "gepids", "gepids-west", "lombards", "avars", "bulgars", "antes", "slavs", "quadi"];
+  "costoboci", "carpi", "vandals", "goths", "goths-late", "dacia-left", "dacia-goths", "taifali", "greuthungi", "huns", "huns-late", "gepids-early", "gepids", "lombards", "avars", "bulgars", "antes", "slavs", "quadi"];
 const CAME_FROM = { "goths-late": "goths", "iazyges-118": "iazyges", "iazyges-late": "iazyges-118", "huns-late": "huns", scythians: "scythia-pontic", gepids: "gepids-early", "scordisci-great": "scordisci", "dacia-goths": "goths" };
 /* An area that goes on into another does not draw in before it ends. The people left in Dacia stayed when the Goths came. */
 const GOES_ON = new Set([...Object.values(CAME_FROM), "dacia-left"]);
