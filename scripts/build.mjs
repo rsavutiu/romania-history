@@ -132,7 +132,7 @@ const data = {
   big: rivers.filter(f => /Danube|Bratul/.test(f.properties.name || "")).map(gp).join(""),
   lakes: lakes.map(gp).join(""),
   roads: Object.entries(roadPaths).map(([cls, d]) => ({ cls, d })),
-  places: places.map(p => ({ ...(standards.some(s => s.place === p.name) ? { leg: standards.filter(s => s.place === p.name).map(s => ({ n: "Legio " + s.legion, num: s.numeral, em: s.emblem, says: s.emblem_says, from: s.start_year, to: s.end_year, note: s.note, links: s.source.split("\n") })) } : {}), ...(p.units ? { units: p.units.split("\n"), us: p.units_source } : {}), n: p.label || p.name, kind: p.kind, from: p.start_year, to: p.end_year, major: !!p.major, xy: xy(p.lon, p.lat), ...(p.info ? { info: p.info, links: p.info_sources.split("\n"), pics: placeImages.filter(i => i.place === p.name).map(pic) } : {}) })),
+  places: places.map(p => ({ ...(standards.some(s => s.place === p.name) ? { leg: standards.filter(s => s.place === p.name).map(s => ({ n: "Legio " + s.legion, num: s.numeral, em: s.emblem, says: s.emblem_says, from: s.start_year, to: s.end_year, note: s.note, links: s.source.split("\n") })) } : {}), ...(p.units ? { units: p.units.split("\n"), us: p.units_source } : {}), n: p.label || p.name, kind: p.kind, ...(p.pleiades ? { pleiades: "https://pleiades.stoa.org/places/" + p.pleiades } : {}), from: p.start_year, to: p.end_year, major: !!p.major, xy: xy(p.lon, p.lat), ...(p.info ? { info: p.info, links: p.info_sources.split("\n"), pics: placeImages.filter(i => i.place === p.name).map(pic) } : {}) })),
   works: db.prepare("SELECT * FROM works ORDER BY name").all().map(w => ({ n: w.name, label: w.label || w.name, note: w.note, links: w.source ? w.source.split("\n") : [], from: w.start_year, to: w.end_year, ...lineOf(w.line_json) })),
   routes: db.prepare("SELECT * FROM routes ORDER BY start_year, name").all().map(r => ({ n: r.name, label: r.label, side: r.side, certainty: r.certainty, note: r.note, source: r.source,
     from: r.start_year, to: r.end_year, ...lineOf(r.line_json) })),
@@ -214,6 +214,33 @@ figure{margin:18px 0}figure img{max-width:100%;border-radius:4px}figcaption{font
 ${v.sources.length ? `<h2>Read more</h2><ul class="src">${v.sources.map(u => `<li><a href="${h(u)}">${h(host(u))}</a></li>`).join("")}</ul>` : ""}
 <nav>${prev ? `<a href="${h(path.basename(prev.page))}">← ${h(prev.title)}</a>` : "<span></span>"}${next ? `<a href="${h(path.basename(next.page))}">${h(next.title)} →</a>` : ""}</nav>
 <footer>Text CC BY-SA 4.0, written for <a href="../">Romania, before Romania</a> from the sources linked above; pictures as credited. The event's pixel picture was made with PixelLab.</footer></main></body></html>`);
+    urls.push(url);
+  });
+  /* A page for every place with a description (dist/p/<slug>.html), linking into the map at #site-<slug>. */
+  const pdir = path.join(DIST, "p"); fs.rmSync(pdir, { recursive: true, force: true }); fs.mkdirSync(pdir, { recursive: true });
+  const yr = y => y < 0 ? `${(-y).toLocaleString("en")} BC` : `AD ${y}`, KINDS = { capital: "Capital of the empire", fort: "Roman fort", fortress: "Roman legionary fortress", city: "Roman city or town", citadel: "Dacian fortified site", dava: "Dacian or Getic settlement", greek: "Greek city", neolithic: "Stone or Copper Age settlement", ancient: "Early town", find: "Famous find or excavated site" };
+  const pused = new Set();
+  data.places.forEach((p, n) => {
+    if (!p.info) return;
+    const row = places[n]; let sl = slugOf(row.label || row.name) || "place-" + n; if (pused.has(sl)) sl = slugOf(row.name) + "-" + n; pused.add(sl);
+    p.slug = sl; p.page = "p/" + sl + ".html";
+    const url = siteUrl + p.page, photo = p.pics[0], desc = p.info.length > 200 ? p.info.slice(0, 197).replace(/\s+\S*$/, "") + "…" : p.info;
+    const ogImg = photo ? siteUrl + photo.src : siteUrl + "preview.jpg", when = p.from === p.to ? yr(p.from) : `${yr(p.from)} – ${yr(p.to)}`;
+    const links = [...new Set([...p.links, ...(p.pleiades ? [p.pleiades] : []), ...(p.us ? [p.us] : [])])];
+    const pics = p.pics.map(f => `<figure><img src="../${h(f.src)}" alt="${h(f.caption)}" loading="lazy"><figcaption>${h(f.caption)}<small>${h(f.author)} · ${f.licenseUrl ? `<a href="${h(f.licenseUrl)}">${h(f.license)}</a>` : h(f.license)} · <a href="${h(f.source)}">source</a></small></figcaption></figure>`).join("");
+    const ld = { "@context": "https://schema.org", "@type": "Place", name: row.label || row.name, description: desc, url, image: ogImg, geo: { "@type": "GeoCoordinates", latitude: row.lat, longitude: row.lon }, ...(p.pleiades ? { sameAs: p.pleiades } : {}), isPartOf: { "@type": "WebSite", name: "Romania, before Romania", url: siteUrl } };
+    fs.writeFileSync(path.join(DIST, p.page), `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${h(row.label || row.name)} · Romania, before Romania</title><meta name="description" content="${h(desc)}"><link rel="canonical" href="${h(url)}">
+<meta property="og:type" content="article"><meta property="og:title" content="${h(row.label || row.name)} · ${h(KINDS[p.kind] || "")}"><meta property="og:description" content="${h(desc)}">
+<meta property="og:url" content="${h(url)}"><meta property="og:image" content="${h(ogImg)}"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="../${h(icons["flag-dacia"] || "")}"><style>${CSS}</style><script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "<")}</script></head>
+<body><header><a href="../">Romania, before Romania</a> · an interactive history map, 38,000 BC – AD 602</header><main>
+<div class="meta">${h(KINDS[p.kind] || "")} · on the map ${h(when)}</div><h1>${h(row.label || row.name)}</h1>
+<a class="open" href="../#site-${h(sl)}">Open the map at this place</a>${p.info.split(/\n\s*\n/).map(t => `<p>${h(t)}</p>`).join("")}
+${p.units ? `<h2>Units named here</h2><ul>${p.units.map(u => `<li>${h(u)}</li>`).join("")}</ul>` : ""}${pics}
+<p><small>Position: ${h(row.source)} (${row.lat.toFixed(4)}, ${row.lon.toFixed(4)}).</small></p>
+${links.length ? `<h2>Read more</h2><ul class="src">${links.map(u => `<li><a href="${h(u)}">${h(host(u))}</a></li>`).join("")}</ul>` : ""}
+<footer>Text CC BY-SA 4.0, written for <a href="../">Romania, before Romania</a> from the sources linked above; pictures as credited.</footer></main></body></html>`);
     urls.push(url);
   });
   fs.writeFileSync(path.join(DIST, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(u => `<url><loc>${h(u)}</loc></url>`).join("\n")}\n</urlset>\n`);

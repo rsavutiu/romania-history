@@ -236,7 +236,7 @@ body.quizzing .now,body.quizzing .borders{visibility:hidden}
 .zbtns button[aria-pressed=true]{background:var(--gold);color:#0e3039}
 /* Full screen: the map fills the window above the ruler; everything else steps aside. --rulerh is the ruler's height. */
 body.fullmap{overflow:hidden}
-body.fullmap header.band,body.fullmap .layers,body.fullmap .borders,body.fullmap .stage>div>.legend,body.fullmap .now,body.fullmap .band.chron,body.fullmap .band.foot{display:none!important}
+body.fullmap header.band,body.fullmap .toolbar,body.fullmap .borders,body.fullmap .stage>div>.legend,body.fullmap .now,body.fullmap .band.chron,body.fullmap .band.foot{display:none!important}
 body.fullmap .mapwrap{position:fixed;left:0;right:0;top:0;bottom:var(--rulerh,150px);z-index:40;display:flex;flex-direction:column;width:auto!important;margin:0!important;background:var(--bg)}
 body.fullmap .mapbox{flex:1 1 0;min-height:0;aspect-ratio:auto;border-radius:0;box-shadow:none}
 body.fullmap .rulerbox{position:fixed;left:0;right:0;bottom:0;z-index:41;margin:0;border-radius:0;max-height:50vh;overflow-y:auto}
@@ -495,7 +495,19 @@ body.fullmap #lanes{display:none}
 .sw{display:inline-block;width:22px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:6px;border:2px solid}
 .sw.b{border:0;border-top:3px dashed var(--land2);height:0;border-radius:0}
 .switches{margin:0 0 4px}
-.layers{margin:0 0 8px}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-start;margin:0 0 8px}
+.toolbar .layers{margin:0;flex:1 1 320px}
+.switches.kinds{border-top:1px solid var(--line);margin-top:8px}
+.switches.kinds b{font-weight:600;color:var(--ink);margin-right:4px}
+.finder{position:relative;flex:0 1 300px;margin-left:auto}
+.finder input{width:100%;box-sizing:border-box;min-height:36px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg2);color:var(--ink);font:15px "Source Sans 3",sans-serif}
+.finder input:focus{outline:none;border-color:var(--gold)}
+#hits{position:absolute;z-index:40;right:0;top:40px;width:min(380px,92vw);max-height:60vh;overflow:auto;margin:0;padding:4px;list-style:none;background:var(--bg2);border:1px solid var(--gold);border-radius:8px;box-shadow:0 8px 24px #0006}
+#hits li{padding:6px 10px;border-radius:6px;cursor:pointer;line-height:1.25}
+#hits li[aria-selected="true"],#hits li:hover{background:#e0a62e33}
+#hits li b{display:block;font-weight:600;color:var(--ink)}
+#hits li small{color:var(--mute);font-size:13px}
+#hits li.none{cursor:default;color:var(--mute)}
 .layers summary{cursor:pointer;display:inline-flex;align-items:center;min-height:36px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg2);color:var(--mute);font-size:14px}
 .layers[open] summary{color:var(--ink);border-color:var(--gold)}
 .layers .switches{padding:8px 4px 0}
@@ -589,7 +601,7 @@ header.band{padding-top:14px;padding-bottom:12px!important}
 header h1{font-size:clamp(24px,2.6vw,34px);margin-bottom:4px}
 header .lede{font-size:15px;max-width:120ch}
 header .wrap,main.band>.wrap{max-width:1760px}
-@media(min-width:901px){header.band,main.band{padding-inline:24px}.stage{grid-template-columns:minmax(0,1fr) clamp(320px,24vw,420px)}.mapwrap,.layers{width:min(100%,max(860px,calc((100vh - 170px)*1.4286)));margin-inline:auto}}
+@media(min-width:901px){header.band,main.band{padding-inline:24px}.stage{grid-template-columns:minmax(0,1fr) clamp(320px,24vw,420px)}.mapwrap,.toolbar{width:min(100%,max(860px,calc((100vh - 170px)*1.4286)));margin-inline:auto}}
 @media(min-width:901px){
 .rulerbox{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:18px;align-items:center}
 .ctl{flex-wrap:nowrap;gap:6px}.ctl button{min-height:34px;min-width:36px;padding:0 11px;font-size:14px}.ctl button.play{min-width:72px}
@@ -617,7 +629,7 @@ header .wrap,main.band>.wrap{max-width:1760px}
 <main class="band" style="padding-top:0"><div class="wrap">
   <div class="stage">
     <div>
-      <details class="layers"><summary>Map layers and sound</summary><div class="legend switches">
+      <div class="toolbar"><details class="layers"><summary>Map layers, filters and sound</summary><div class="legend switches">
         <label><input type="checkbox" id="roads" checked> Roman roads</label>
         <label><input type="checkbox" id="forts" checked> Cities, forts &amp; walls</label>
         <label><input type="checkbox" id="areas" checked> Peoples &amp; borders</label>
@@ -634,7 +646,16 @@ header .wrap,main.band>.wrap{max-width:1760px}
         <label><input type="checkbox" id="widerev" checked> Wider empire events</label>
         <label><input type="checkbox" id="music" checked> Music</label>
         <label><input type="checkbox" id="sfx" checked> Sound effects</label>
+      </div><div class="legend switches kinds" role="group" aria-label="Sites shown on the map"><b>Sites shown:</b>
+        <label><input type="checkbox" data-kinds="capital fort fortress city" checked> Roman</label>
+        <label><input type="checkbox" data-kinds="citadel dava" checked> Dacian and Getic</label>
+        <label><input type="checkbox" data-kinds="greek" checked> Greek</label>
+        <label><input type="checkbox" data-kinds="neolithic ancient" checked> Early settlements and towns</label>
+        <label><input type="checkbox" data-kinds="find" checked> Finds</label>
+        <label><input type="checkbox" id="described"> Only sites with a description</label>
+        <label><input type="checkbox" id="allyears"> Every period at once</label>
       </div></details>
+      <div class="finder" role="search"><input type="search" id="q" placeholder="Search events, places, peoples" aria-label="Search the map" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="hits" aria-autocomplete="list"><ul id="hits" role="listbox" aria-label="Search results" hidden></ul></div></div>
       <div class="mapwrap">
       <div class="mapbox"><svg id="basemap" class="basemap" viewBox="0 0 1000 700" preserveAspectRatio="xMidYMid meet" aria-hidden="true"></svg><canvas id="regmap" class="regmap" aria-hidden="true"></canvas><svg id="map" viewBox="0 0 1000 700" preserveAspectRatio="xMidYMid meet" role="img" tabindex="0" aria-label="Map of the Carpathian and lower Danube lands with ancient territories and events for the selected year. Arrow keys move it, plus and minus zoom, 0 returns to the event."></svg><svg id="walkmap" class="walkmap" viewBox="0 0 1000 700" preserveAspectRatio="xMidYMid meet"></svg>
         <div class="tip" id="tip" role="status" hidden></div>
@@ -1517,6 +1538,7 @@ later(() => { $("credits").innerHTML = [...EV.map(v => [v.title, v.pics.filter(p
 function sourceName(u) {
   try {
     const x = new URL(u), w = /^(\w\w)\.wikipedia\.org$/.exec(x.hostname);
+    if (x.hostname === "pleiades.stoa.org") return "Pleiades gazetteer";
     if (!w) return x.hostname.replace(/^www\./, "");
     return decodeURIComponent(x.pathname.split("/").pop()).replace(/_/g, " ") + " (Wikipedia" + (w[1] === "ro" ? ", in Romanian" : "") + ")";
   } catch { return u; }
@@ -2041,6 +2063,7 @@ let reopen = null;
 textsLoaded.then(() => { cardText(EV[cur]); if (reading >= 0) openReader(reading); if (panelFor !== null && reopen) reopen(); }).catch(() => {});
 /* Render the map + panels for the current Y / cur. */
 let lastEra = null, mapLate = false, mapDrawn = false;
+const kindsOn = () => new Set([...document.querySelectorAll("[data-kinds]")].filter(c => c.checked).flatMap(c => c.dataset.kinds.split(" ")));
 function renderMap(e, era, yr) {
   const on = new Set(DATA.regions.filter(r => r.from <= yr && yr <= r.to).map(r => r.id));
   if (e.view && Math.abs(Y - e.y) < 1e-6) on.add(e.view);
@@ -2050,15 +2073,19 @@ function renderMap(e, era, yr) {
   if (showD || showE) needRoads();
   svg.classList.toggle("showdacia", showD); svg.classList.toggle("showempire", showE); svg.classList.toggle("roman-era", Y >= 107 && Y <= 275 && (roman || forts));
   document.querySelectorAll(".rk").forEach(el => el.classList.toggle("on", showD || showE));
-  document.querySelectorAll(".fk").forEach(el => el.classList.toggle("on", forts && Y >= 46 && Y <= 602));
-  document.querySelectorAll(".dk").forEach(el => el.classList.toggle("on", forts && Y >= -200 && Y <= 106));
-  document.querySelectorAll(".gk").forEach(el => el.classList.toggle("on", forts && Y >= -630 && Y <= 45));
-  document.querySelectorAll(".nk").forEach(el => el.classList.toggle("on", forts && Y >= -9000 && Y <= -2000));
-  document.querySelectorAll(".ak").forEach(el => el.classList.toggle("on", forts && Y >= -450 && Y <= 602));
-  document.querySelectorAll(".xk").forEach(el => el.classList.toggle("on", forts && DATA.places.some(p => p.kind === "find" && p.from <= Y && Y <= p.to)));
+  /* Sites: by the filters in the layers box (kinds, described only, every period at once) and the year. */
+  const kinds = kindsOn(), every = $("allyears").checked, onlyInfo = $("described").checked, siteKinds = new Set();
+  svg.querySelectorAll("[data-p]").forEach(el => { const p = DATA.places[el.dataset.p], on = forts && kinds.has(p.kind) && (!onlyInfo || !!p.info) && (every || p.from <= yr && yr <= p.to); el.classList.toggle("on", on); if (on) siteKinds.add(p.kind); });
+  const any = (...k) => k.some(x => siteKinds.has(x));
+  document.querySelectorAll(".fk").forEach(el => el.classList.toggle("on", forts && (every || Y >= 46 && Y <= 602) && any("fort", "fortress", "city")));
+  document.querySelectorAll(".dk").forEach(el => el.classList.toggle("on", any("citadel", "dava")));
+  document.querySelectorAll(".gk").forEach(el => el.classList.toggle("on", any("greek")));
+  document.querySelectorAll(".nk").forEach(el => el.classList.toggle("on", any("neolithic")));
+  document.querySelectorAll(".ak").forEach(el => el.classList.toggle("on", any("ancient")));
+  document.querySelectorAll(".xk").forEach(el => el.classList.toggle("on", any("find")));
   document.querySelectorAll(".bk").forEach(el => el.classList.toggle("on", $("battles").checked && DATA.battles.some(b => b.y <= yr && yr <= b.to)));
   document.querySelectorAll(".ck").forEach(el => el.classList.toggle("on", DATA.raids.some(r => r.from <= Y && Y <= r.to)));
-  timed("[data-p]", "p", DATA.places, forts); showStandards(Math.floor(Y + 1e-6)); timed("[data-w]", "w", DATA.works, forts); timed("[data-a]", "a", DATA.raids, true); timed("[data-m]", "m", DATA.routes, $("march").checked);
+  showStandards(Math.floor(Y + 1e-6)); timed("[data-w]", "w", DATA.works, forts); timed("[data-a]", "a", DATA.raids, true); timed("[data-m]", "m", DATA.routes, $("march").checked);
   const marching = $("march").checked && DATA.routes.some(r => r.from <= yr && yr <= r.to);
   document.querySelectorAll(".mc").forEach(el => el.classList.toggle("on", marching));
   showFrontier(yr);
@@ -2230,7 +2257,8 @@ function openSite(i) {
   stop(); hideTip(); panelFor = "site" + i;
   const el = $("panel");
   el.innerHTML = `<div class="pics">${p.pics.map(figure).join("")}</div><h2>${esc(p.n)}</h2><div class="d">${esc(KIND[p.kind])}</div>${paras(p.info)}${p.leg ? legionList(p) : ""}${p.units ? unitList(p) : ""}
-    <p><button type="button" data-close>Back to the event</button></p><div class="srcs">Read more: ${[...new Set([...p.links, ...(p.units ? [p.us] : [])])].map(u => link(u, sourceName(u))).join(" ")}</div>`;
+    <p><button type="button" data-close>Back to the event</button></p><div class="srcs">Read more: ${[...new Set([...p.links, ...(p.pleiades ? [p.pleiades] : []), ...(p.units ? [p.us] : [])])].map(u => link(u, sourceName(u))).join(" ")}</div>${p.page ? `<a class="pagelink" href="${esc(p.page)}">Link to this place (a page to share)</a>` : ""}`;
+  if (p.slug && location.hash !== "#site-" + p.slug) history.replaceState(null, "", "#site-" + p.slug);
   el.hidden = false; $("card").style.display = "none"; el.scrollTop = 0;
   svg.querySelectorAll(".reg.sel").forEach(x => x.classList.remove("sel"));
   askFit();
@@ -2285,14 +2313,17 @@ const ROMAN = new Set(["capital", "fort", "fortress", "city"]);
 const siteList = roman => DATA.places.map((p, i) => [p, i]).filter(([p]) => p.info && p.kind !== "neolithic" && p.kind !== "ancient" && p.kind !== "find" && ROMAN.has(p.kind) === roman).sort((a, b) => b[0].major - a[0].major || a[0].n.localeCompare(b[0].n)).map(([p, i]) => `<button type="button" data-site="${i}">${p.pics[0] ? `<img src="${p.pics[0].src}" alt="" loading="lazy">` : ""}<b>${esc(p.n)}</b><small>${esc(KIND[p.kind])}</small></button>`).join("");
 const findList = () => DATA.places.map((p, i) => [p, i]).filter(([p]) => p.kind === "find").sort((a, b) => a[0].from - b[0].from).map(([p, i]) => `<button type="button" data-site="${i}">${p.pics[0] ? `<img src="${p.pics[0].src}" alt="" loading="lazy">` : ""}<b>${esc(p.n)}</b><small>${esc(KIND[p.kind])}</small></button>`).join("");
 later(() => { $("sites").innerHTML = siteList(false); $("rsites").innerHTML = siteList(true); $("finds").innerHTML = findList(); });
-const toSite = ev => {
-  const b = ev.target.closest("button"); if (!b) return;
-  const p = DATA.places[b.dataset.site];
+/* Flies to a place in one of its years, opens its description, and makes sure the filters do not hide it. */
+function goSite(i, scroll = true) {
+  const p = DATA.places[i];
+  const box = [...document.querySelectorAll("[data-kinds]")].find(c => c.dataset.kinds.split(" ").includes(p.kind));
+  if (box) box.checked = true; if (!p.info) $("described").checked = false; $("forts").checked = true;
   stop(); cancelAnimationFrame(anim); setYear(Math.min(p.to, Math.max(p.from, p.kind === "capital" ? Math.floor(Y) : ROMAN.has(p.kind) ? 160 : 90)), true);
   /* A capital lies off the home map, where frame() would stop short of it. */
-  zoomTo(outside(p.xy) ? { w: 420, x: p.xy[0] - 210, y: p.xy[1] - 147 } : frame(p.xy[0], p.xy[1], 170)); render(); openSite(+b.dataset.site);
-  document.querySelector(".stage").scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
-};
+  zoomTo(outside(p.xy) ? { w: 420, x: p.xy[0] - 210, y: p.xy[1] - 147 } : frame(p.xy[0], p.xy[1], 170)); render(); openSite(i);
+  if (scroll) document.querySelector(".stage").scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+}
+const toSite = ev => { const b = ev.target.closest("button"); if (b) goSite(+b.dataset.site); };
 $("sites").addEventListener("click", toSite);
 $("finds").addEventListener("click", toSite);
 $("rsites").addEventListener("click", toSite);
@@ -2329,16 +2360,61 @@ later(() => {
   const nearGallery = new IntersectionObserver(es => { if (!es.some(e => e.isIntersecting)) return; nearGallery.disconnect(); $("gal").querySelectorAll("button").forEach(b => nearScreen.observe(b)); }, { rootMargin: "1200px 0px" });
   nearGallery.observe($("gal"));
 });
-$("gal").addEventListener("click", ev => {
-  const b = ev.target.closest("button"); if (!b) return;
-  const p = WHO[b.dataset.who], mine = DATA.regions.filter(r => r.who === p.id);
+$("gal").addEventListener("click", ev => { const b = ev.target.closest("button"); if (b) goPeople(b.dataset.who); });
+function goPeople(id) {
+  const p = WHO[id], mine = DATA.regions.filter(r => r.who === p.id);
   const region = mine.find(r => r.from <= p.year && p.year <= r.to) || mine[0];
   stop(); cancelAnimationFrame(anim); setYear(p.year, true);
   if (region) { const [x0, y0, x1, y1] = region.box; zoomTo(frame((x0 + x1) / 2, (y0 + y1) / 2, Math.max(POINT_W, (x1 - x0) * 1.2, (y1 - y0) * 1.2 / .7))); render(); }
   openPanel(p.id, region);
   document.querySelector(".stage").scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
   if (matchMedia("(max-width: 900px)").matches) $("panel").scrollIntoView({ block: "nearest" });
+}
+
+/* Search: events, places and peoples by name (accents and case ignored). */
+const fold = t => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+let INDEX = null, hits = [], hitAt = -1;
+const span = (a, b) => a === b ? fmt(a) : fmt(a) + " – " + fmt(b);
+const index = () => INDEX ||= [
+  ...DATA.places.map((p, i) => ({ t: "p", i, n: p.n, sub: KIND[p.kind] + " · " + span(p.from, p.to), k: fold(p.n) })),
+  ...DATA.peoples.map(p => ({ t: "w", i: p.id, n: p.name, sub: "People · " + p.dates, k: fold(p.name) })),
+  ...EV.map((v, i) => ({ t: "e", i, n: v.title, sub: v.date + (v.place ? " · " + v.place : ""), k: fold(v.title + " · " + (v.place || "")) })),
+];
+function search(q) {
+  q = fold(q).trim(); const words = q.split(/\s+/).filter(Boolean);
+  if (!words.length) return [];
+  const rank = x => x.k.startsWith(q) ? 0 : (" " + x.k.replace(/[^a-z0-9]+/g, " ")).includes(" " + words[0]) ? 1 : 2;
+  return index().filter(x => words.every(w => x.k.includes(w))).map(x => [rank(x), x]).sort((a, b) => a[0] - b[0] || a[1].n.length - b[1].n.length).slice(0, 14).map(a => a[1]);
+}
+function showHits() {
+  const list = $("hits"), q = $("q").value;
+  hits = search(q); hitAt = hits.length ? 0 : -1;
+  list.innerHTML = hits.length ? hits.map((x, n) => `<li role="option" id="hit${n}" data-n="${n}" aria-selected="${n === hitAt}"><b>${esc(x.n)}</b><small>${esc(x.sub)}</small></li>`).join("")
+    : q.trim() ? `<li class="none">Nothing found</li>` : "";
+  list.hidden = !q.trim(); $("q").setAttribute("aria-expanded", String(!list.hidden));
+  $("q").setAttribute("aria-activedescendant", hitAt >= 0 ? "hit0" : "");
+}
+function markHit(n) {
+  hitAt = (n + hits.length) % hits.length;
+  $("hits").querySelectorAll("li[data-n]").forEach(li => li.setAttribute("aria-selected", String(+li.dataset.n === hitAt)));
+  $("hit" + hitAt)?.scrollIntoView({ block: "nearest" }); $("q").setAttribute("aria-activedescendant", "hit" + hitAt);
+}
+function pickHit(x) {
+  $("hits").hidden = true; $("q").setAttribute("aria-expanded", "false"); $("q").blur();
+  if (x.t === "e") { stop(); goTo(x.i); document.querySelector(".stage").scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" }); }
+  else if (x.t === "p") goSite(x.i);
+  else goPeople(x.i);
+}
+$("q").addEventListener("input", showHits);
+$("q").addEventListener("focus", () => { if ($("q").value.trim()) showHits(); });
+$("q").addEventListener("blur", () => setTimeout(() => { $("hits").hidden = true; $("q").setAttribute("aria-expanded", "false"); }, 150));
+$("q").addEventListener("keydown", ev => {
+  if (ev.key === "ArrowDown" && hits.length) { markHit(hitAt + 1); ev.preventDefault(); }
+  else if (ev.key === "ArrowUp" && hits.length) { markHit(hitAt - 1); ev.preventDefault(); }
+  else if (ev.key === "Enter" && hitAt >= 0) { pickHit(hits[hitAt]); ev.preventDefault(); }
+  else if (ev.key === "Escape") { $("q").value = ""; showHits(); }
 });
+$("hits").addEventListener("pointerdown", ev => { const li = ev.target.closest("li[data-n]"); if (li) { ev.preventDefault(); pickHit(hits[+li.dataset.n]); } });
 
 /* Movement */
 /* The next event in a direction, passing over the wider-empire ones when they are switched off. */
@@ -2439,6 +2515,7 @@ $("chron").addEventListener("click", ev => {
 $("towns").onchange = ev => svg.classList.toggle("hidetowns", !ev.target.checked);
 $("roads").onchange = $("forts").onchange = $("areas").onchange = $("figs").onchange = $("battles").onchange = $("march").onchange = $("mig").onchange = () => render();
 $("pix").onchange = () => { keyMk = ""; render(); };
+document.querySelectorAll("[data-kinds], #described, #allyears").forEach(c => c.onchange = () => render());
 $("writing").onchange = () => render();
 $("terrain").onchange = ev => { if (!ev.target.checked) ensureVector(); [svg, baseSvg].forEach(m => m.classList.toggle("noterrain", !ev.target.checked)); };
 $("zoom").onchange = () => { zoomTo(viewFor(EV[cur])); render(); };
@@ -2458,7 +2535,11 @@ new ResizeObserver(askFit).observe(document.body);
 fitCard();
 const roMap = new ResizeObserver(es => { const r = es.at(-1).contentRect; boxW = r.width; boxH = r.height; if (!mapLive) applyView(); }); roMap.observe(mapbox);
 const roRuler = new ResizeObserver(() => drawRuler()); roRuler.observe(ruler);
-const fromHash = () => { const m = /^#ev-(\d+)$/.exec(location.hash); const i = m ? EV.findIndex(v => v.id === +m[1]) : -1; goTo(i < 0 ? 0 : i, true); };
+const fromHash = () => {
+  const s = /^#site-([a-z0-9-]+)$/.exec(location.hash), p = s ? DATA.places.findIndex(x => x.slug === s[1]) : -1;
+  if (p >= 0) return goSite(p, false);
+  const m = /^#ev-(\d+)$/.exec(location.hash); const i = m ? EV.findIndex(v => v.id === +m[1]) : -1; goTo(i < 0 ? 0 : i, true);
+};
 addEventListener("hashchange", fromHash);
 /*SOUND*/
 /*SHOW*/

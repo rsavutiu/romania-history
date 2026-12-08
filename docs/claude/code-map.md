@@ -20,6 +20,7 @@ Do NOT read these files whole; grep `^function name` / the `/* comment */` above
 - ~1546-1740 `sprite64`, `showDeeds`, reader (`openReader`), `showCaption`, `placeNames`, rulers.
 - ~1752 `render()` — the one big per-year/per-event update (toggles `.on` on regions/places/etc via `timed(...)`).
 - ~1841-1990 panels: `openPanel`, `openSite`, `openLine`, `openMove`, site lists.
+- Panels/lists: `goSite(i)` (fly to a place, open it, undo hiding filters), `goPeople(id)`; search `fold`/`index`/`search`/`showHits`/`pickHit` after the gallery handler.
 - ~2040-2150 `goTo`, `snap`, `play`, ruler drag, `fitCard`.
 
 ## show.js
