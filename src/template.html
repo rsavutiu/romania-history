@@ -75,7 +75,7 @@ h1{font:700 clamp(32px,5vw,52px)/1.05 Cinzel,Georgia,serif;margin:0 0 10px;text-
 .pl{opacity:0;visibility:hidden;transition:opacity .6s,visibility .6s}
 .pl:not(.on){display:none}
 .pl.on{opacity:1;visibility:visible}
-.pl{--b:1.6}.pl.fort{--b:1.9}.pl.fortress{--b:1.75}.pl.city{--b:1.65}.pl.citadel{--b:1.5}.pl.dava,.pl.greek,.pl.neolithic,.pl.ancient,.pl.find{--b:1.4}
+.pl{--b:1.6}.pl.fort{--b:1.9}.pl.fortress{--b:1.75}.pl.city{--b:1.65}.pl.citadel{--b:1.5}.pl.dava,.pl.greek,.pl.neolithic,.pl.ancient,.pl.find,.pl.coins{--b:1.4}
 .pl .s{transform:scale(calc(var(--b) * var(--z,1)))}
 .pl.capital{--b:1.7}.pl.capital text{font-size:16px;fill:#5a160c}
 .pl .capart{image-rendering:pixelated;filter:drop-shadow(0 0 1px #f3f2ea) drop-shadow(0 0 1px #f3f2ea)}
@@ -83,7 +83,7 @@ h1{font:700 clamp(32px,5vw,52px)/1.05 Cinzel,Georgia,serif;margin:0 0 10px;text-
 .pl .sym{stroke:#f3f2ea;stroke-width:.9;stroke-linejoin:round}
 .pl.fort .sym{fill:#2b2b2b}.pl.fortress .sym{fill:#8c1d10;stroke:#1c0603;stroke-width:1}.pl.city .sym{fill:#b4321f}
 .pl.citadel .sym{fill:#a86a06;stroke:#2e1b00}.pl.dava .sym{fill:#e0a62e;stroke:#4a2f00}.pl.greek .sym{fill:#2f6fb0;stroke:#fff}
-.pl.neolithic .sym{fill:#7d4ea3;stroke:#fff}.pl.ancient .sym{fill:#3f7a32;stroke:#fff}.pl.neolithic text{fill:#3f1d5c}.pl.find .sym{fill:#c8322b;stroke:#ffe08a}.pl.find text{fill:#5c120e}.pl.ancient text{fill:#1d4016}
+.pl.neolithic .sym{fill:#7d4ea3;stroke:#fff}.pl.ancient .sym{fill:#3f7a32;stroke:#fff}.pl.neolithic text{fill:#3f1d5c}.pl.find .sym{fill:#c8322b;stroke:#ffe08a}.pl.find text{fill:#5c120e}.pl.coins .sym{fill:#e8b923;stroke:#4a2f00}.pl.coins .ring{fill:none;stroke:#6b4400;stroke-width:.8}.pl.coins text{fill:#5a3a00}.pl.ancient text{fill:#1d4016}
 .pl.citadel text,.pl.dava text{fill:#4a2f00}.pl.greek text{fill:#123f6b}
 .units h3{margin:14px 0 4px;font-size:14px;color:var(--gold)}.units ul{margin:0 0 4px;padding-left:18px}.units small{opacity:.75}
 .pl text{display:none;pointer-events:none}
@@ -126,7 +126,7 @@ h1{font:700 clamp(32px,5vw,52px)/1.05 Cinzel,Georgia,serif;margin:0 0 10px;text-
 .raid{display:none}.raid.on{display:inline}
 .raid path{fill:#e8601c;stroke:#4a1402;stroke-width:calc(1px*var(--k))}
 .raid text{font:700 calc(11px*var(--k)) "Source Sans 3",sans-serif;fill:#7a2a05;paint-order:stroke;stroke:#fff;stroke-width:calc(3px*var(--k));text-anchor:middle}
-.rk,.fk,.ck,.dk,.gk,.nk,.ak,.xk,.bk{display:none}.rk.on,.fk.on,.ck.on,.dk.on,.gk.on,.nk.on,.ak.on,.xk.on,.bk.on{display:inline}
+.rk,.fk,.ck,.dk,.gk,.nk,.ak,.xk,.ok,.bk{display:none}.rk.on,.fk.on,.ck.on,.dk.on,.gk.on,.nk.on,.ak.on,.xk.on,.ok.on,.bk.on{display:inline}
 .key{width:17px;height:17px;vertical-align:-4px;margin-right:5px;overflow:visible}
 .sw.work-sw{border:0;border-top:3px dashed #a56fd0;height:0;border-radius:0}
 .dot-sw{display:inline-block;width:8px;height:8px;margin-right:6px;background:#b4321f;border:1px solid #f3f2ea}
@@ -652,6 +652,7 @@ header .wrap,main.band>.wrap{max-width:1760px}
         <label><input type="checkbox" data-kinds="greek" checked> Greek</label>
         <label><input type="checkbox" data-kinds="neolithic ancient" checked> Early settlements and towns</label>
         <label><input type="checkbox" data-kinds="find" checked> Finds</label>
+        <label><input type="checkbox" data-kinds="coins" checked> Coin hoards and mints</label>
         <label><input type="checkbox" id="described"> Only sites with a description</label>
         <label><input type="checkbox" id="allyears"> Every period at once</label>
       </div></details>
@@ -687,6 +688,7 @@ header .wrap,main.band>.wrap{max-width:1760px}
         <span class="nk" data-key="neolithic">Stone or Copper Age settlement</span>
         <span class="ak" data-key="ancient">Other early town (Thracian, Celtic or trading)</span>
         <span class="xk" data-key="find">Famous find or excavated site</span>
+        <span class="ok" data-key="coins">Coin hoard or mint</span>
         <span class="bk" data-key="battle">Battle (dashed ring: place uncertain)</span>
         <span class="mc"><i class="sw march-sw"></i>Roman march, stops named by an ancient source</span>
         <span class="mc"><i class="sw march-sw hyp"></i>Roman march, modern reconstruction</span>
@@ -737,7 +739,7 @@ header .wrap,main.band>.wrap{max-width:1760px}
 
 <section class="band chron" style="padding-top:8px"><div class="wrap">
   <h2>Treasures and finds</h2>
-  <p class="sub">Gold, helmets, painted caves and excavated sites, marked on the map by a red star in their years.</p>
+  <p class="sub">Gold, helmets, painted caves and excavated sites, marked on the map by a red star in their years, and coin hoards and mints, marked by a gold coin.</p>
   <div class="gal sites" id="finds"></div>
 </div></section>
 
@@ -853,6 +855,7 @@ const SITE = {
   citadel: `<path class="sym" d="M-5.5 4.5V-2.5H-4V-5H-2V-2.5H-1V-5H1V-2.5H2V-5H4V-2.5H5.5V4.5H1.4V1H-1.4V4.5Z"/>`,
   neolithic: `<path class="sym" d="M-6.5 4.5Q-5 -1.5 0 -1.5Q5 -1.5 6.5 4.5ZM-3 -1.2L0 -6L3 -1.2Z"/>`,
   find: `<path class="sym" d="M0 -6.5L1.8 -2.1L6.5 -1.8L2.9 1.3L4.1 5.9L0 3.3L-4.1 5.9L-2.9 1.3L-6.5 -1.8L-1.8 -2.1Z"/>`,
+  coins: `<circle class="sym" r="5.4"/><circle class="ring" r="3.2"/>`,
   ancient: `<path class="sym" d="M0 -6L6 0L0 6L-6 0Z"/>`,
   dava: `<path class="sym" d="M-5.5 0L0 -5.5L5.5 0H4V4.8H-4V0Z"/>`,
   greek: `<path class="sym" d="M-5.5 5H5.5V3.4H-5.5ZM-5 -2L0 -5.8L5 -2V-.8H-5ZM-4 0H-2.4V3H-4ZM-.8 0H.8V3H-.8ZM2.4 0H4V3H2.4Z"/>`,
@@ -889,7 +892,7 @@ const REGS = DATA.regions.slice().sort((a, b) => bboxArea(b) - bboxArea(a));
 document.querySelectorAll("[data-key]").forEach(el => {
   const k = el.dataset.key, inner = k === "battle" ? `<circle r="9" fill="#fff4ec" stroke="#8c1d10" stroke-width="1.6" stroke-dasharray="2.5 2"/><g style="color:#8c1d10">${ICONS.battle}</g>`
     : `<g transform="scale(1.35)">${SITE[k]}</g>`;
-  const fill = { citadel: "#a86a06", dava: "#e0a62e", greek: "#2f6fb0", neolithic: "#7d4ea3", ancient: "#3f7a32", find: "#c8322b" }[k];
+  const fill = { citadel: "#a86a06", dava: "#e0a62e", greek: "#2f6fb0", neolithic: "#7d4ea3", ancient: "#3f7a32", find: "#c8322b", coins: "#e8b923" }[k];
   el.insertAdjacentHTML("afterbegin", `<svg class="key" viewBox="-10 -10 20 20" aria-hidden="true" ${fill ? `style="fill:${fill};stroke:#f3f2ea;stroke-width:.8"` : ""}>${inner}</svg>`);
 });
 
@@ -1363,7 +1366,7 @@ const shortUnit = u => u.replace(/\s*\([^)]*\)/g, "").replace(/^A numerus from P
   .replace(/\bCohors\b/, "Coh.").replace(/\bLegio\b/, "Leg.").replace(/\bNumerus\b/, "Num.").replace(/\bClassis\b/, "Cl.").replace(/\s+/g, " ").trim();
 const unitLine = (p, yr) => { const u = mapUnits(p, yr); return u.slice(0, 2).map(shortUnit).join(" · ") + (u.length > 2 ? " +" + (u.length - 2) : ""); };
 /* Half the width of a point's symbol on screen, before the zoom factor. */
-const HALF = { capital: 14, fort: 6, fortress: 10, city: 6.5, citadel: 8.5, dava: 8, greek: 8, neolithic: 8, ancient: 7, find: 8 };
+const HALF = { capital: 14, fort: 6, fortress: 10, city: 6.5, citadel: 8.5, dava: 8, greek: 8, neolithic: 8, ancient: 7, find: 8, coins: 7 };
 /* The names are measured on a canvas in their own font and remembered, instead of in the map: there each measurement
    made the browser lay out the page again, once per name. The sizes are those of `.pl text` and `.pl text .u` in the
    style sheet; keep them in step. Widths are kept only once the fonts have loaded. */
@@ -1435,7 +1438,7 @@ function placeLabels() {
   els.forEach(el => el.classList.toggle("here", atEvent(DATA.places[el.dataset.p])));
   /* Forts are named only close in (a view under FORT_NAMES wide), unless an event is at one: far out their names crowded the map. */
   const tier = el => el.classList.contains("on") && (el.classList.contains("fort") ? view.w < FORT_NAMES || el.classList.contains("here")
-    : view.w < 700 || el.matches(".major,.here,.capital,.city,.fortress,.citadel,.greek,.neolithic,.ancient,.find"));
+    : view.w < 700 || el.matches(".major,.here,.capital,.city,.fortress,.citadel,.greek,.neolithic,.ancient,.find,.coins"));
   const z = zoomSize(), half = p => (HALF[p.kind] || 7) * z, yr = Math.floor(Y + 1e-6);
   const shown = els.filter(tier).map(el => ({ el, p: DATA.places[el.dataset.p] }))
     .filter(({ p }) => p.xy[0] >= sr.x && p.xy[0] <= sr.x + sr.w && p.xy[1] >= sr.y && p.xy[1] <= sr.y + sr.h);
@@ -1450,7 +1453,7 @@ function placeLabels() {
     flag.style.setProperty("--vx", ((bx - x) / k).toFixed(1) + "px");
     boxes.push([bx - w, top, bx + w, foot]);
   });
-  const rank = p => (p.major ? 0 : 3) + ({ capital: -1, fortress: 0, citadel: .5, greek: .8, neolithic: .9, ancient: .9, find: .8, city: 1, dava: 1.2 }[p.kind] ?? 2) - (p.units ? .1 : 0);
+  const rank = p => (p.major ? 0 : 3) + ({ capital: -1, fortress: 0, citadel: .5, greek: .8, neolithic: .9, ancient: .9, find: .8, coins: .85, city: 1, dava: 1.2 }[p.kind] ?? 2) - (p.units ? .1 : 0);
   shown.sort((a, b) => atEvent(b.p) - atEvent(a.p) || !!b.p.major - !!a.p.major || had.has(b.el) - had.has(a.el) || rank(a.p) - rank(b.p) || a.p.n.localeCompare(b.p.n));
   /* Fewer names from far off; close in, every point that finds room gets one, and forts their garrison under it. */
   let room = view.w < 520 ? Infinity : view.w < 700 ? 90 : 40;
@@ -1498,7 +1501,7 @@ function placeLabels() {
 }
 
 /* Pointing at or tapping any point shows its name. */
-const KIND = { capital: "Capital of the empire", fort: "Roman fort", fortress: "Roman legionary fortress", city: "Roman city or town", citadel: "Dacian fortified site", dava: "Dacian or Getic settlement", greek: "Greek city", neolithic: "Stone or Copper Age settlement", ancient: "Early town", find: "Famous find or excavated site" };
+const KIND = { capital: "Capital of the empire", fort: "Roman fort", fortress: "Roman legionary fortress", city: "Roman city or town", citadel: "Dacian fortified site", dava: "Dacian or Getic settlement", greek: "Greek city", neolithic: "Stone or Copper Age settlement", ancient: "Early town", find: "Famous find or excavated site", coins: "Coin hoard or mint" };
 const SURE = { site: "Site known", area: "Area known, exact spot not", unknown: "Place uncertain: the marker is symbolic" };
 function nameAt(target) {
   const g = target.closest?.("[data-p],[data-a],[data-w],[data-m],[data-b],[data-r],.mk,.mkname,.town");
@@ -2083,6 +2086,7 @@ function renderMap(e, era, yr) {
   document.querySelectorAll(".nk").forEach(el => el.classList.toggle("on", any("neolithic")));
   document.querySelectorAll(".ak").forEach(el => el.classList.toggle("on", any("ancient")));
   document.querySelectorAll(".xk").forEach(el => el.classList.toggle("on", any("find")));
+  document.querySelectorAll(".ok").forEach(el => el.classList.toggle("on", any("coins")));
   document.querySelectorAll(".bk").forEach(el => el.classList.toggle("on", $("battles").checked && DATA.battles.some(b => b.y <= yr && yr <= b.to)));
   document.querySelectorAll(".ck").forEach(el => el.classList.toggle("on", DATA.raids.some(r => r.from <= Y && Y <= r.to)));
   showStandards(Math.floor(Y + 1e-6)); timed("[data-w]", "w", DATA.works, forts); timed("[data-a]", "a", DATA.raids, true); timed("[data-m]", "m", DATA.routes, $("march").checked);
@@ -2310,8 +2314,8 @@ svg.addEventListener("click", ev => {
 /* A list of the described sites, for readers who cannot hit a small symbol. */
 const ROMAN = new Set(["capital", "fort", "fortress", "city"]);
 /* The two lists under the map leave out the early settlements and towns: those are read from the map. */
-const siteList = roman => DATA.places.map((p, i) => [p, i]).filter(([p]) => p.info && p.kind !== "neolithic" && p.kind !== "ancient" && p.kind !== "find" && ROMAN.has(p.kind) === roman).sort((a, b) => b[0].major - a[0].major || a[0].n.localeCompare(b[0].n)).map(([p, i]) => `<button type="button" data-site="${i}">${p.pics[0] ? `<img src="${p.pics[0].src}" alt="" loading="lazy">` : ""}<b>${esc(p.n)}</b><small>${esc(KIND[p.kind])}</small></button>`).join("");
-const findList = () => DATA.places.map((p, i) => [p, i]).filter(([p]) => p.kind === "find").sort((a, b) => a[0].from - b[0].from).map(([p, i]) => `<button type="button" data-site="${i}">${p.pics[0] ? `<img src="${p.pics[0].src}" alt="" loading="lazy">` : ""}<b>${esc(p.n)}</b><small>${esc(KIND[p.kind])}</small></button>`).join("");
+const siteList = roman => DATA.places.map((p, i) => [p, i]).filter(([p]) => p.info && p.kind !== "neolithic" && p.kind !== "ancient" && p.kind !== "find" && p.kind !== "coins" && ROMAN.has(p.kind) === roman).sort((a, b) => b[0].major - a[0].major || a[0].n.localeCompare(b[0].n)).map(([p, i]) => `<button type="button" data-site="${i}">${p.pics[0] ? `<img src="${p.pics[0].src}" alt="" loading="lazy">` : ""}<b>${esc(p.n)}</b><small>${esc(KIND[p.kind])}</small></button>`).join("");
+const findList = () => DATA.places.map((p, i) => [p, i]).filter(([p]) => p.kind === "find" || p.kind === "coins").sort((a, b) => a[0].from - b[0].from).map(([p, i]) => `<button type="button" data-site="${i}">${p.pics[0] ? `<img src="${p.pics[0].src}" alt="" loading="lazy">` : ""}<b>${esc(p.n)}</b><small>${esc(KIND[p.kind])}</small></button>`).join("");
 later(() => { $("sites").innerHTML = siteList(false); $("rsites").innerHTML = siteList(true); $("finds").innerHTML = findList(); });
 /* Flies to a place in one of its years, opens its description, and makes sure the filters do not hide it. */
 function goSite(i, scroll = true) {

@@ -218,7 +218,7 @@ ${v.sources.length ? `<h2>Read more</h2><ul class="src">${v.sources.map(u => `<l
   });
   /* A page for every place with a description (dist/p/<slug>.html), linking into the map at #site-<slug>. */
   const pdir = path.join(DIST, "p"); fs.rmSync(pdir, { recursive: true, force: true }); fs.mkdirSync(pdir, { recursive: true });
-  const yr = y => y < 0 ? `${(-y).toLocaleString("en")} BC` : `AD ${y}`, KINDS = { capital: "Capital of the empire", fort: "Roman fort", fortress: "Roman legionary fortress", city: "Roman city or town", citadel: "Dacian fortified site", dava: "Dacian or Getic settlement", greek: "Greek city", neolithic: "Stone or Copper Age settlement", ancient: "Early town", find: "Famous find or excavated site" };
+  const yr = y => y < 0 ? `${(-y).toLocaleString("en")} BC` : `AD ${y}`, KINDS = { capital: "Capital of the empire", fort: "Roman fort", fortress: "Roman legionary fortress", city: "Roman city or town", citadel: "Dacian fortified site", dava: "Dacian or Getic settlement", greek: "Greek city", neolithic: "Stone or Copper Age settlement", ancient: "Early town", find: "Famous find or excavated site", coins: "Coin hoard or mint" };
   const pused = new Set();
   data.places.forEach((p, n) => {
     if (!p.info) return;
