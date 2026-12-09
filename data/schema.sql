@@ -161,7 +161,8 @@ CREATE TABLE IF NOT EXISTS battles (
   lat         REAL NOT NULL,
   certainty   TEXT NOT NULL CHECK (certainty IN ('site','area','unknown')),  -- how well the spot is known
   note        TEXT NOT NULL,
-  source      TEXT NOT NULL
+  source      TEXT NOT NULL,
+  art         TEXT                           -- battle picture, data/icons/<art>.png (scripts/event-fx.mjs)
 );
 
 -- Peoples on the move. stops_json is [[year, lon, lat], ...] in order of travel; the map places the people along the line by year.

@@ -167,7 +167,7 @@ const data = {
     /* A change among the peoples without a photograph shows the drawing the map uses for that people. */
     ...(v.people_id && !picsFor(v.id).length ? { drawn: v.people_id, drawnNote: captions.get(v.people_id) } : {}), xy: xy(v.lon, v.lat) })),
   towns: towns.map(t => ({ n: t.name, xy: xy(t.lon, t.lat) })),
-  battles: db.prepare("SELECT * FROM battles ORDER BY year, name").all().map(b => ({ n: b.name, y: b.year, to: b.show_to, date: b.date_label,
+  battles: db.prepare("SELECT * FROM battles ORDER BY year, name").all().map(b => ({ ...(b.art ? { art: b.art } : {}), n: b.name, y: b.year, to: b.show_to, date: b.date_label,
     certainty: b.certainty, note: b.note, source: b.source, xy: xy(b.lon, b.lat) })),
   rulers: db.prepare("SELECT * FROM rulers ORDER BY start_year, id").all().map(r => ({ n: r.name, from: r.start_year, to: r.end_year, date: r.date_label, role: r.role, half: r.half || "", ending: r.ending,
     note: r.note || "", unsure: !!r.unsure, links: r.sources.split("\n"),

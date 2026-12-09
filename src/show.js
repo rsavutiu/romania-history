@@ -628,7 +628,7 @@ function rulerNotice(ended, begun) {
     const el = document.createElement("div");
     el.className = "notice";
     const why = kind === "end" ? (firstSentence(r.ending || "") || "His reign ends.") : (r.role === "claimant" ? "claims the throne" : r.role === "junior" ? "is made co-emperor" : "becomes emperor") + (r.half ? " in the " + r.half : "") + ".";
-    el.innerHTML = `${r.coin ? `<img src="${r.coin.src}" alt="">` : ""}<span>${kind === "end" ? "† " : ""}<b>${esc(r.n)}</b> ${kind === "end" ? "· " + esc(why) : esc(why)}</span>`;
+    el.innerHTML = `${kind === "end" && DATA.icons.mourning ? `<img class="mourn" src="${DATA.icons.mourning}" alt="">` : ""}${r.coin ? `<img src="${r.coin.src}" alt="">` : ""}<span>${kind === "end" ? "† " : ""}<b>${esc(r.n)}</b> ${kind === "end" ? "· " + esc(why) : esc(why)}</span>`;
     notices.appendChild(el);
     setTimeout(() => el.classList.add("out"), 5200 + n * 400);
     setTimeout(() => el.remove(), 6000 + n * 400);
@@ -667,6 +667,7 @@ function arrive(i, instant) {
   landing = setTimeout(landed(() => {
     Sound.play(ICON_SOUND[v.icon] || "chime", changed ? 1.5 : .05);
     if (v.fx?.some(f => f === "fire" || f.startsWith("burning"))) Sound.play("fire", changed ? 2.1 : .65);
+    if (v.fx?.includes("death")) Sound.play("bell", changed ? 2.4 : .9);
     burst(v);
     if (v.icon === "battle" && !v.wider) skirmish(v);
     const m = mkG.querySelector(".mk.act");

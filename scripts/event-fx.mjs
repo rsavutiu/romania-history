@@ -2,6 +2,8 @@
 // Edit the list here and run `node scripts/event-fx.mjs` from the project folder, then build. It rewrites events.fx.
 // Tokens: flag:<rome|dacia|huns|goths|sarmatia|greek|celt|war> (one or two, the side that struck first), fire,
 // burning-fort, burning-hut, treaty, wreath. The flags are emblems for the reader's eye, not records of standards.
+// death (from DEATHS below): a black flag stands by the event and fades away, where its text tells of a ruler or an army
+// that died. BATTLE_ART gives each battle marker one of the battle pictures (data/icons/bt-*.png).
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 const { open } = await import(pathToFileURL(path.resolve("scripts/db.mjs")));
@@ -80,11 +82,48 @@ const LIST = [
   [582, "The Avars take Sirmium", f("war", "rome")],
   [593, "Maurice's war across the river", f("rome", "war")],
   [602, "The Danube frontier breaks", f("war", "rome", "fire")],
+  [-339, "Philip II kills King Ateas in the Dobruja", f("greek", "war")],
+  [323, "Constantine pursues Rausimod over the Danube", f("rome", "sarmatia")],
+  [377, "The battle of Dibaltum", f("goths", "rome")],
+  [468, "The battle of Bolia", f("goths", "war")],
+  [559, "Belisarius stops the Kutrigurs at Melantias", f("rome", "huns")],
+  [598, "The Avars besiege a Roman army in Tomis", f("war", "rome")],
+  [599, "Priscus defeats the Avars by the Tisza", f("rome", "war")],
 ];
+/* Events whose text tells of a ruler, a commander or an army that died: they get the fading black flag. */
+const DEATHS = ["Lysimachus falls", "Philip II kills King Ateas in the Dobruja", "A Roxolani raid is destroyed", "The Dacians invade Moesia", "Decebalus against Domitian",
+  "A legion lost in Pannonia", "The fall of Dacia", "A governor killed in battle", "Marcus Aurelius dies in the middle of the war", "An emperor falls at Abritus",
+  "Valerian the Younger dies on the Danube", "Aurelian chases the Goths over the Danube", "Probus is killed at Sirmium", "Julian claims the throne in Pannonia",
+  "Constantine pursues Rausimod over the Danube", "The battle of Dibaltum", "The emperor Valens dies at Adrianople", "Attila dies", "The end of the western Huns",
+  "The Gepids fall; the Avars arrive"];
+/* Battle markers: [picture, battle names]. */
+const BATTLE_ART = {
+  "bt-horsearcher": ["Darius crosses into Scythia", "Philip II against Ateas", "Huns take Castra Martis", "Battle of the Utus", "Battle of the Nedao"],
+  "bt-champions": ["Alexander against the Getae", "Dromichaetes captures Lysimachus", "Battle of Bolia", "Lombards defeat the Gepids", "The end of the Gepid kingdom"],
+  "bt-fallen": ["Zopyrion's army is destroyed", "Dacian invasion: a governor killed", "A legion destroyed in Pannonia", "Battle of Abritus", "Battle of Adrianople", "Battle of Dibaltum", "Chilbudius falls north of the Danube", "Odotheus is destroyed on the Danube", "Uldin’s Huns kill Gainas", "Rausimod is killed beyond the Danube"],
+  "bt-rampart": ["Zoltes besieges Histria", "Fall of the Orăștie fortresses", "Last fighting at Porolissum", "Attacks on the Dobruja lines", "Siege of Tomis", "Huns take Viminacium"],
+  "bt-ram": ["Siege of Philippopolis", "Avars take Sirmium", "Sack of Histria", "Costoboci sack Tropaeum Traiani"],
+  "bt-ballista": ["Siege of Sarmizegetusa", "Winter battle of Adamclisi"],
+  "bt-falx": ["First battle of Tapae", "Second battle of Tapae", "Third battle of Tapae", "Night battle near Nicopolis"],
+  "bt-lancer": ["Roxolani beaten on the Danube", "Roxolani raiders destroyed", "Hadrian against the Roxolani and Iazyges", "Battle of Mursa", "Battle of Mursa Major", "Battle of Viminacium", "Battle of Horreum Margi"],
+  "bt-wading": ["Crassus defeats the Bastarnae", "Valens against Athanaric", "Battles on the Tisza", "Aurelian kills the Gothic king Cannabaudes"],
+  "bt-dugouts": ["Priscus fights the Slavs north of the Danube", "Peter defeats the Slavs in Wallachia"],
+  "bt-ambush": ["Battle near Histria", "Battle of Melantias", "Battle of Beroe"],
+  "bt-wagonfort": ["Battle of Marcianople", "Battle of the Willows", "Battle of Nicopolis ad Istrum"],
+  "bt-shieldwall": ["Battle of the Margus", "Battle of Cibalae", "Battle of Mardia", "Battle of Naissus", "Carpi against Philip the Arab", "Diocletian's war on the Carpi"],
+};
 const db = open();
 db.exec("UPDATE events SET fx = NULL");
 const set = db.prepare("UPDATE events SET fx = ? WHERE start_year = ? AND title = ?");
 for (const [y, title, fx] of LIST) if (set.run(fx, y, title).changes !== 1) console.warn(`event-fx: no event ${y} "${title}"`);
+const mourn = db.prepare("UPDATE events SET fx = trim(coalesce(fx, '') || ' death') WHERE title = ?");
+for (const t of DEATHS) if (mourn.run(t).changes !== 1) console.warn(`event-fx: no single event "${t}"`);
+if (!db.prepare("SELECT 1 FROM pragma_table_info('battles') WHERE name = 'art'").get()) db.exec("ALTER TABLE battles ADD COLUMN art TEXT");
+db.exec("UPDATE battles SET art = NULL");
+const bart = db.prepare("UPDATE battles SET art = ? WHERE name = ?");
+for (const [name, list] of Object.entries(BATTLE_ART)) for (const b of list) if (bart.run(name, b).changes !== 1) console.warn(`event-fx: no battle "${b}"`);
+const bare = db.prepare("SELECT name FROM battles WHERE art IS NULL").all().map(r => r.name);
+if (bare.length) console.warn("event-fx: battles without a picture:", bare.join(", "));
 console.log("events with effects:", db.prepare("SELECT count(*) n FROM events WHERE fx IS NOT NULL").get().n);
 db.close();
 /* Their own pictures and places, set again for the same reason. */

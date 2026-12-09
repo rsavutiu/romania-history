@@ -57,6 +57,14 @@ const ART = {
   rhyton: ["The Odrysian kingdom", "Seuthes III revives a Thracian state", "Thracian kings south of the Haemus"],
   harvest: ["Farmers of the forest-steppe"],
   yurt: ["Cimmerians on the steppe", "Scythians by the Danube mouths", "Bulgars and Kutrigurs on the steppe"],
+  /* Battle scenes (PixelLab, December 2026), shared with the battle markers (BATTLE_ART in event-fx.mjs). */
+  "bt-horsearcher": ["Philip II kills King Ateas in the Dobruja"],
+  "bt-cavalry": ["Constantine pursues Rausimod over the Danube"],
+  "bt-fallen": ["The battle of Dibaltum"],
+  "bt-champions": ["The battle of Bolia"],
+  "bt-ambush": ["Belisarius stops the Kutrigurs at Melantias"],
+  "bt-rampart": ["The Avars besiege a Roman army in Tomis"],
+  "bt-wading": ["Priscus defeats the Avars by the Tisza"],
   boundary: ["Dacia is divided", "A third Dacian province", "The empire is left in two halves: East and West"],
 };
 
