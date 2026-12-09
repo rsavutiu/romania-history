@@ -10,6 +10,25 @@ const wp = (...t) => t.map(x => "https://en.wikipedia.org/wiki/" + x).join("\n")
 /* pic: [a picture already on the page, what it shows here]; coins bring their credits from the rulers table, other files
    from the images table. match: "related" or "stand-in" (captioned "Borrowed from another entry"). */
 const EVENTS = [
+  { y: -277, date: "277 BC", title: "Antigonus traps the Gauls at Lysimachia", place: "Lysimachia, Thracian Chersonese", ll: [26.78, 40.55], src: wp("Battle_of_Lysimachia"),
+    body: "Antigonus Gonatas lands near Lysimachia on his way to take the throne of Macedon. Gauls under Cerethrius, who had settled in Thrace after being driven out of Greece, loot the camp he has left as bait; his hidden army then traps them against the sea and crushes them.",
+    details: "The victory let Antigonus claim the Macedonian throne. The Gauls of this region afterwards moved through Thrace and on into Asia. Lysimachia lay at the neck of the Gallipoli peninsula, at the edge of this map.",
+    pic: ["10-1.jpg", "A coin of Lysimachus with the portrait of Alexander; it does not show this battle."], match: "stand-in" },
+  { y: -55, date: "mid-1st century BC, in Burebista’s time", title: "Burebista’s Getae sack Olbia", place: "Olbia, by the Southern Bug", ll: [31.9, 46.69], src: wp("Pontic_Olbia", "Burebista"),
+    body: "The Getae under Burebista sack Olbia, the old Greek city near the mouth of the Southern Bug, which had flourished under Mithridates. The page read calls it a catastrophe that ended Olbia’s economic prominence.",
+    details: "The page read gives no year; the date on the ruler is the map’s convention within Burebista’s rule.",
+    pic: ["11-1.jpg", "A gold Koson coin of the 1st century BC; it does not show Olbia or its sack."], match: "stand-in" },
+  { y: 248, date: "AD 248", title: "The Goths besiege Marcianopolis", place: "Marcianopolis (Devnya)", ll: [27.57, 43.22], src: wp("Gothic_War_(248%E2%80%93253)"),
+    body: "When Rome stops paying tribute, Goths and their allies cross the Danube under King Ostrogotha. His subcommanders Argedo and Gunderic plunder Moesia and besiege the walled city of Marcianopolis; after a long siege the people buy them off with money.",
+    details: "Jordanes, the writer behind the account, puts the invading army at 300,000, a figure not to be taken literally; he also says that the soldiers on the Danube, neglected, went over to Ostrogotha.",
+    pic: ["coin-philip-the-arab.jpg", "Philip the Arab, emperor at the time, on a coin."], match: "related" },
+  { y: 550, date: "AD 550", title: "Hildigis raids Moesia with Slavs, Lombards and Gepids", place: "Moesia", ll: [24.6, 43.3], src: wp("Sclaveni"),
+    body: "Hildigis, an exiled Lombard prince with a claim to his people’s throne, leads 7,000 Slavs, Lombards and Gepids into Moesia, defeats the imperial troops sent against him and plunders as far as Constantinople.",
+    details: "In the 540s he had already led such a band into Thrace and routed Byzantine forces more than once. The places of the fighting are not known; the marker is symbolic.",
+    pic: ["coin-justinian-i.jpg", "Justinian, emperor at the time, on a coin."], match: "related" },
+  { y: 595, date: "AD 595", title: "Priscus saves Singidunum with the Danube fleet", place: "Singidunum (Belgrade)", ll: [20.46, 44.82], src: wp("Maurice%27s_Balkan_campaigns"),
+    body: "The Avars move to besiege Singidunum, today’s Belgrade, which Roman troops had taken back in 592. Priscus, commanding an army upstream, prevents the siege by acting together with the Roman fleet on the Danube.",
+    pic: ["coin-maurice.jpg", "Maurice, emperor at the time, on a coin."], match: "related" },
   { y: -339, date: "339 BC", title: "Philip II kills King Ateas in the Dobruja", place: "Dobruja", ll: [28.3, 44.5], src: wp("Ateas"),
     body: "Philip II of Macedon invades the lands of the Scythian king Ateas, who had refused to let him set up a statue of Heracles at the mouth of the Danube. The two armies meet on the plains of today’s Dobruja; Ateas is killed and his army routed.",
     details: "Philip seems to have been wounded too, and his horse was killed under him. The page read says that peace was bought with 20,000 Scythian women and as many steppe mares. Where exactly the battle was fought is not known; the marker is symbolic.",
@@ -41,6 +60,12 @@ const EVENTS = [
 
 /* [year, shown until, date, name, lon, lat, certainty, note, article] */
 const BATTLES = [
+  [-277, -276, "277 BC", "Battle of Lysimachia", 26.78, 40.55, "area", "Antigonus Gonatas ambushes the Gauls of Cerethrius by his beached ships near Lysimachia.", "Battle_of_Lysimachia"],
+  [-55, -54, "mid-1st century BC", "Sack of Olbia", 31.9, 46.69, "site", "Burebista’s Getae sack the Greek city of Olbia; the year is not known.", "Pontic_Olbia"],
+  [248, 249, "AD 248", "Siege of Marcianopolis", 27.57, 43.22, "site", "Ostrogotha’s Goths besiege Marcianopolis; the citizens pay them to leave.", "Gothic_War_(248%E2%80%93253)"],
+  [324, 325, "3 July 324", "Battle of Adrianople (324)", 26.53, 41.67, "area", "Constantine defeats Licinius in Thrace; the war ends with Licinius’ last defeat at Chrysopolis.", "Battle_of_Adrianople_(324)"],
+  [550, 551, "AD 550", "Hildigis in Moesia", 24.6, 43.3, "unknown", "Hildigis’ Slavs, Lombards and Gepids defeat imperial troops in Moesia. The marker is symbolic.", "Sclaveni"],
+  [595, 596, "AD 595", "Singidunum relieved", 20.46, 44.82, "site", "Priscus and the Danube fleet keep the Avars from besieging Singidunum.", "Maurice%27s_Balkan_campaigns"],
   [-339, -338, "339 BC", "Philip II against Ateas", 28.3, 44.5, "unknown", "Philip II of Macedon defeats the Scythians somewhere in the plains of the Dobruja; King Ateas is killed. The marker is symbolic.", "Ateas"],
   [323, 324, "AD 322 – 323", "Rausimod is killed beyond the Danube", 25.6, 44.2, "unknown", "Constantine pursues the raider Rausimod over the Danube, where he is killed. The place is not known; the marker is symbolic.", "Rausimod"],
   [377, 378, "summer 377", "Battle of Dibaltum", 27.29, 42.39, "area", "Goths, Huns and Alans surprise a Roman army camping outside Dibaltum; the commander Barzimeres is killed.", "Battle_of_Dibaltum"],

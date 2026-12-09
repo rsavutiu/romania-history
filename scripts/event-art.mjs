@@ -59,11 +59,13 @@ const ART = {
   yurt: ["Cimmerians on the steppe", "Scythians by the Danube mouths", "Bulgars and Kutrigurs on the steppe"],
   /* Battle scenes (PixelLab, December 2026), shared with the battle markers (BATTLE_ART in event-fx.mjs). */
   "bt-horsearcher": ["Philip II kills King Ateas in the Dobruja"],
-  "bt-cavalry": ["Constantine pursues Rausimod over the Danube"],
+  "bt-cavalry": ["Constantine pursues Rausimod over the Danube", "Hildigis raids Moesia with Slavs, Lombards and Gepids"],
   "bt-fallen": ["The battle of Dibaltum"],
   "bt-champions": ["The battle of Bolia"],
-  "bt-ambush": ["Belisarius stops the Kutrigurs at Melantias"],
-  "bt-rampart": ["The Avars besiege a Roman army in Tomis"],
+  "bt-ambush": ["Belisarius stops the Kutrigurs at Melantias", "Antigonus traps the Gauls at Lysimachia"],
+  "bt-ram": ["Burebista’s Getae sack Olbia"],
+  "bt-shieldwall": ["Priscus saves Singidunum with the Danube fleet"],
+  "bt-rampart": ["The Avars besiege a Roman army in Tomis", "The Goths besiege Marcianopolis"],
   "bt-wading": ["Priscus defeats the Avars by the Tisza"],
   boundary: ["Dacia is divided", "A third Dacian province", "The empire is left in two halves: East and West"],
 };

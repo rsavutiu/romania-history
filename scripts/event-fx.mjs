@@ -89,6 +89,11 @@ const LIST = [
   [559, "Belisarius stops the Kutrigurs at Melantias", f("rome", "huns")],
   [598, "The Avars besiege a Roman army in Tomis", f("war", "rome")],
   [599, "Priscus defeats the Avars by the Tisza", f("rome", "war")],
+  [-277, "Antigonus traps the Gauls at Lysimachia", f("greek", "celt")],
+  [-55, "Burebista’s Getae sack Olbia", f("dacia", "greek", "fire")],
+  [248, "The Goths besiege Marcianopolis", f("goths", "rome")],
+  [550, "Hildigis raids Moesia with Slavs, Lombards and Gepids", f("war", "rome", "fire")],
+  [595, "Priscus saves Singidunum with the Danube fleet", f("rome", "war")],
 ];
 /* Events whose text tells of a ruler, a commander or an army that died: they get the fading black flag. */
 const DEATHS = ["Lysimachus falls", "Philip II kills King Ateas in the Dobruja", "A Roxolani raid is destroyed", "The Dacians invade Moesia", "Decebalus against Domitian",
@@ -101,16 +106,17 @@ const BATTLE_ART = {
   "bt-horsearcher": ["Darius crosses into Scythia", "Philip II against Ateas", "Huns take Castra Martis", "Battle of the Utus", "Battle of the Nedao"],
   "bt-champions": ["Alexander against the Getae", "Dromichaetes captures Lysimachus", "Battle of Bolia", "Lombards defeat the Gepids", "The end of the Gepid kingdom"],
   "bt-fallen": ["Zopyrion's army is destroyed", "Dacian invasion: a governor killed", "A legion destroyed in Pannonia", "Battle of Abritus", "Battle of Adrianople", "Battle of Dibaltum", "Chilbudius falls north of the Danube", "Odotheus is destroyed on the Danube", "Uldin’s Huns kill Gainas", "Rausimod is killed beyond the Danube"],
-  "bt-rampart": ["Zoltes besieges Histria", "Fall of the Orăștie fortresses", "Last fighting at Porolissum", "Attacks on the Dobruja lines", "Siege of Tomis", "Huns take Viminacium"],
-  "bt-ram": ["Siege of Philippopolis", "Avars take Sirmium", "Sack of Histria", "Costoboci sack Tropaeum Traiani"],
+  "bt-rampart": ["Siege of Marcianopolis", "Zoltes besieges Histria", "Fall of the Orăștie fortresses", "Last fighting at Porolissum", "Attacks on the Dobruja lines", "Siege of Tomis", "Huns take Viminacium"],
+  "bt-ram": ["Sack of Olbia", "Siege of Philippopolis", "Avars take Sirmium", "Sack of Histria", "Costoboci sack Tropaeum Traiani"],
   "bt-ballista": ["Siege of Sarmizegetusa", "Winter battle of Adamclisi"],
   "bt-falx": ["First battle of Tapae", "Second battle of Tapae", "Third battle of Tapae", "Night battle near Nicopolis"],
   "bt-lancer": ["Roxolani beaten on the Danube", "Roxolani raiders destroyed", "Hadrian against the Roxolani and Iazyges", "Battle of Mursa", "Battle of Mursa Major", "Battle of Viminacium", "Battle of Horreum Margi"],
   "bt-wading": ["Crassus defeats the Bastarnae", "Valens against Athanaric", "Battles on the Tisza", "Aurelian kills the Gothic king Cannabaudes"],
   "bt-dugouts": ["Priscus fights the Slavs north of the Danube", "Peter defeats the Slavs in Wallachia"],
-  "bt-ambush": ["Battle near Histria", "Battle of Melantias", "Battle of Beroe"],
+  "bt-ambush": ["Battle near Histria", "Battle of Melantias", "Battle of Beroe", "Battle of Lysimachia"],
+  "bt-cavalry": ["Hildigis in Moesia"],
   "bt-wagonfort": ["Battle of Marcianople", "Battle of the Willows", "Battle of Nicopolis ad Istrum"],
-  "bt-shieldwall": ["Battle of the Margus", "Battle of Cibalae", "Battle of Mardia", "Battle of Naissus", "Carpi against Philip the Arab", "Diocletian's war on the Carpi"],
+  "bt-shieldwall": ["Singidunum relieved", "Battle of Adrianople (324)", "Battle of the Margus", "Battle of Cibalae", "Battle of Mardia", "Battle of Naissus", "Carpi against Philip the Arab", "Diocletian's war on the Carpi"],
 };
 const db = open();
 db.exec("UPDATE events SET fx = NULL");
