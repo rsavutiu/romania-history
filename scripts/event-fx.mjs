@@ -107,6 +107,7 @@ const BATTLE_ART = {
   "bt-champions": ["Alexander against the Getae", "Dromichaetes captures Lysimachus", "Battle of Bolia", "Lombards defeat the Gepids", "The end of the Gepid kingdom"],
   "bt-fallen": ["Zopyrion's army is destroyed", "Dacian invasion: a governor killed", "A legion destroyed in Pannonia", "Battle of Abritus", "Battle of Adrianople", "Battle of Dibaltum", "Chilbudius falls north of the Danube", "Odotheus is destroyed on the Danube", "Uldin’s Huns kill Gainas", "Rausimod is killed beyond the Danube"],
   "bt-rampart": ["Siege of Marcianopolis", "Zoltes besieges Histria", "Fall of the Orăștie fortresses", "Last fighting at Porolissum", "Attacks on the Dobruja lines", "Siege of Tomis", "Huns take Viminacium"],
+  "burning-fort": ["Tipia Ormenișului burned"],
   "bt-ram": ["Sack of Olbia", "Siege of Philippopolis", "Avars take Sirmium", "Sack of Histria", "Costoboci sack Tropaeum Traiani"],
   "bt-ballista": ["Siege of Sarmizegetusa", "Winter battle of Adamclisi"],
   "bt-falx": ["First battle of Tapae", "Second battle of Tapae", "Third battle of Tapae", "Night battle near Nicopolis"],

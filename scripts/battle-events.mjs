@@ -60,6 +60,7 @@ const EVENTS = [
 
 /* [year, shown until, date, name, lon, lat, certainty, note, article] */
 const BATTLES = [
+  [106, 107, "wars of the early 2nd century", "Tipia Ormenișului burned", 25.547, 46.045, "area", "The Dacian fortress on Tipia Ormenișului and the buildings on its terraces were destroyed and burned in the wars of the early 2nd century. The page read does not say in which war or by which Roman column; the map shows it in 106, beside the column that came through Bran.", "https://ro.wikipedia.org/wiki/A%C8%99ezarea_dacic%C4%83_fortificat%C4%83_de_pe_Tipia_Ormeni%C8%99ului"],
   [-277, -276, "277 BC", "Battle of Lysimachia", 26.78, 40.55, "area", "Antigonus Gonatas ambushes the Gauls of Cerethrius by his beached ships near Lysimachia.", "Battle_of_Lysimachia"],
   [-55, -54, "mid-1st century BC", "Sack of Olbia", 31.9, 46.69, "site", "Burebista’s Getae sack the Greek city of Olbia; the year is not known.", "Pontic_Olbia"],
   [248, 249, "AD 248", "Siege of Marcianopolis", 27.57, 43.22, "site", "Ostrogotha’s Goths besiege Marcianopolis; the citizens pay them to leave.", "Gothic_War_(248%E2%80%93253)"],
@@ -92,7 +93,7 @@ for (const v of EVENTS) {
 }
 for (const [y, to, date, name, lon, lat, certainty, note, article] of BATTLES) {
   db.prepare("DELETE FROM battles WHERE name = ?").run(name);
-  db.prepare("INSERT INTO battles (name, year, show_to, date_label, lon, lat, certainty, note, source) VALUES (?,?,?,?,?,?,?,?,?)").run(name, y, to, date, lon, lat, certainty, note, wp(article));
+  db.prepare("INSERT INTO battles (name, year, show_to, date_label, lon, lat, certainty, note, source) VALUES (?,?,?,?,?,?,?,?,?)").run(name, y, to, date, lon, lat, certainty, note, article.startsWith("http") ? article : wp(article));
 }
 db.exec("COMMIT");
 console.log("battle events", EVENTS.length, "battles", BATTLES.length);
