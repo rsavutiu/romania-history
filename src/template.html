@@ -347,35 +347,35 @@ body.fullmap #lanes{display:none}
 .mkart .sway{animation:sway64 1.6s ease-in-out infinite alternate;transform-origin:32px 62px}
 /* The event's writing on the map. */
 /* On the see-through layer (which takes no taps itself) the caption and the markers' titles take them. */
-#cap,#names{pointer-events:visiblePainted}#cap{cursor:pointer}#cap line{stroke:var(--gold);stroke-width:2.5}
-#cap .pin{fill:var(--gold);stroke:#0e3039;stroke-width:2}
-#cap .bg{fill:#0e3039f2;stroke:var(--gold);stroke-width:1.5;filter:drop-shadow(0 5px 8px #0008)}
+#cap,#names{pointer-events:visiblePainted}#cap{cursor:pointer}#cap line{stroke:#7a5a2a;stroke-width:2.5}
+#cap .pin{fill:#7a3a12;stroke:#f4ead0;stroke-width:2}
+#cap .bg{fill:#f4ead0;stroke:#7a5a2a;stroke-width:2;filter:drop-shadow(0 5px 8px #0008)}
 #cap .mkart image{image-rendering:pixelated}
 #cap text{pointer-events:none;stroke:none;paint-order:normal}
-#cap .cd{font:700 11px "Source Sans 3",sans-serif;fill:var(--gold);letter-spacing:.04em;text-transform:uppercase}
-#cap .ct{font:700 15px Cinzel,Georgia,serif;fill:#fff}
-#cap .cb{font:400 13px "Source Sans 3",sans-serif;fill:#dce6e4}
+#cap .cd{font:700 11px "Source Sans 3",sans-serif;fill:#7a4a14;letter-spacing:.04em;text-transform:uppercase}
+#cap .ct{font:700 15px Cinzel,Georgia,serif;fill:#3a1c06}
+#cap .cb{font:400 13px "Source Sans 3",sans-serif;fill:#2b1d0e}
 .mkname{cursor:pointer}.mkname text{font:700 12px "Source Sans 3",sans-serif;fill:#0e3039;stroke:#f6f3e6;stroke-width:3.5px;stroke-linejoin:round;paint-order:stroke}
 .mkname.fut{opacity:.7}
-.capbar{position:absolute;left:124px;right:60px;top:8px;z-index:2;display:flex;gap:10px;align-items:center;text-align:left;max-width:560px;margin:0 auto;padding:8px 12px;border-radius:10px;border:1.5px solid var(--gold);background:#0e3039f2;color:#dce6e4;font:400 13.5px/1.35 "Source Sans 3",sans-serif;cursor:pointer;box-shadow:0 8px 18px #0008}
+.capbar{position:absolute;left:124px;right:60px;top:8px;z-index:2;display:flex;gap:10px;align-items:center;text-align:left;max-width:560px;margin:0 auto;padding:8px 12px;border-radius:10px;border:2px solid #7a5a2a;background:linear-gradient(#f4ead0,#e8d9b0);color:#2b1d0e;box-shadow:0 6px 16px #0008;font:400 13.5px/1.35 "Source Sans 3",sans-serif;cursor:pointer;box-shadow:0 8px 18px #0008}
 .capbar[hidden]{display:none}.mapbox .capbar svg{position:static;overflow:hidden;cursor:pointer}.mapbox .capbar>svg{width:56px;height:56px;flex:none;image-rendering:pixelated}.capbar>svg image{image-rendering:pixelated}
 .capbar>svg .sway{animation:sway64 1.6s ease-in-out infinite alternate;transform-origin:32px 62px}
-.capbar>span{display:block}.capbar small{display:block;color:var(--gold);font-weight:700;font-size:11px;letter-spacing:.04em;text-transform:uppercase}
-.capbar b{display:block;color:#fff;font:700 15px/1.2 Cinzel,Georgia,serif;margin:2px 0}
+.capbar>span{display:block}.capbar small{display:block;color:#7a4a14;font-weight:700;font-size:11px;letter-spacing:.04em;text-transform:uppercase}
+.capbar b{display:block;color:#3a1c06;font:700 15px/1.2 Cinzel,Georgia,serif;margin:2px 0}
 @media(max-width:620px){.capbar{left:8px;right:8px;top:auto;bottom:8px;font-size:12px}.capbar>span>span{display:none}.mapbox .capbar>svg{width:40px;height:40px}}
 /* A map question must not be answered by the caption. */
-#cap .more rect{fill:var(--gold)}#cap .more text{font:700 12px "Source Sans 3",sans-serif;fill:#0e3039}#cap .more:hover rect,#cap .more:focus-visible rect{stroke:#fff;stroke-width:2}#cap .more:focus{outline:none}
-.capbar .morebtn{display:inline-block;margin-top:5px;padding:2px 12px;border-radius:12px;background:var(--gold);color:#0e3039;font:700 12px "Source Sans 3",sans-serif}
-.mapread{position:absolute;z-index:5;right:8px;top:8px;width:min(460px,calc(100% - 16px));overflow:auto;overscroll-behavior:contain;padding:0 16px 14px;border-radius:10px;border:1.5px solid var(--gold);background:#0e3039fa;color:#dce6e4;box-shadow:0 10px 30px #0009;text-align:left}
+#cap .more rect{fill:#7a3a12}#cap .more text{font:700 12px "Source Sans 3",sans-serif;fill:#f8f0da}#cap .more:hover rect,#cap .more:focus-visible rect{stroke:#3a1c06;stroke-width:2}#cap .more:focus{outline:none}
+.capbar .morebtn{display:inline-block;margin-top:5px;padding:2px 12px;border-radius:12px;background:#7a3a12;color:#f8f0da;font:700 12px "Source Sans 3",sans-serif}
+.mapread{position:absolute;z-index:5;right:8px;top:8px;width:min(460px,calc(100% - 16px));overflow:auto;overscroll-behavior:contain;padding:0 16px 14px;border-radius:10px;border:3px double #7a5a2a;background:linear-gradient(#f4ead0,#e8d9b0);color:#2b1d0e;box-shadow:0 10px 30px #000a,inset 0 0 40px #b8955a55;text-align:left}
 .mapread[hidden]{display:none}
-.mapread .top{position:sticky;top:0;z-index:1;display:flex;justify-content:space-between;gap:10px;align-items:center;padding:10px 0 6px;background:#0e3039}
-.mapread small{color:var(--gold);font-weight:700;font-size:12px;letter-spacing:.04em;text-transform:uppercase}
-.mapread .top button{flex:none;min-height:32px;padding:0 12px;border:0;border-radius:16px;background:var(--gold);color:#0e3039;font:700 13px "Source Sans 3",sans-serif;cursor:pointer}
-.mapread h3{margin:0;font:700 19px/1.25 Cinzel,Georgia,serif;color:#fff}
-.mapread p{margin:9px 0 0;font-size:15px;line-height:1.5}.mapread p.lead{color:#fff}
+.mapread .top{position:sticky;top:0;z-index:1;display:flex;justify-content:space-between;gap:10px;align-items:center;padding:10px 0 6px;background:#f4ead0}
+.mapread small{color:#7a4a14;font-weight:700;font-size:12px;letter-spacing:.04em;text-transform:uppercase}
+.mapread .top button{flex:none;min-height:32px;padding:0 12px;border:0;border-radius:16px;background:#7a3a12;color:#f8f0da;font:700 13px "Source Sans 3",sans-serif;cursor:pointer}
+.mapread h3{margin:0;font:700 19px/1.25 Cinzel,Georgia,serif;color:#3a1c06}
+.mapread p{margin:9px 0 0;font-size:15px;line-height:1.5}.mapread p.lead{color:#3a1c06}
 .mapread figure{margin:10px 0 0}.mapread figure img{display:block;max-width:100%;max-height:260px;margin:0 auto;border-radius:6px}
-.mapread figcaption{margin-top:4px;font-size:12.5px;line-height:1.35}.mapread figcaption small{display:block;text-transform:none;font-weight:400;letter-spacing:0;color:#a9bcb9}
-.mapread a{color:var(--gold)}.mapread .src{font-size:13px}
+.mapread figcaption{margin-top:4px;font-size:12.5px;line-height:1.35}.mapread figcaption small{display:block;text-transform:none;font-weight:400;letter-spacing:0;color:#6a5a40}
+.mapread a{color:#7a3a12}.mapread .src{font-size:13px}
 @media(max-width:620px){.mapread{position:fixed;z-index:50;left:8px;right:8px;top:8px;bottom:8px;width:auto}}
 .mapbox:has(#map.quiz) :is(#cap,#names),body.quizzing .capbar,body.quizzing .mapread{display:none}
 @media(prefers-reduced-motion:no-preference){#cap .capin.new{animation:capin .45s ease-out}}
@@ -418,25 +418,7 @@ body.fullmap #lanes{display:none}
 #map > defs,#map :is(.pl,.bt,.fig,.raid,.work,.route,.std):not(.on),.calm #map :is(.reg,.edge,.rlab):not(.on){--k:1;--z:1}
 #basemap.vecbase #basetiles,#basemap.noterrain #basetiles{display:none}
 .mapbox svg.basemap{pointer-events:none;cursor:auto}
-/* The event window (show.js, eventWindow): a parchment card with the event's own picture, in the manner of a strategy
-   game's event, shown when the camera lands. While it is open the caption on the map steps aside. */
-.evwin{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:30;width:min(380px,calc(100% - 24px));max-height:calc(100% - 24px);overflow:auto;
-  background:linear-gradient(#f4ead0,#e8d9b0);color:#2b1d0e;border:3px double #7a5a2a;border-radius:6px;box-shadow:0 10px 30px #000a,inset 0 0 40px #b8955a55;padding:14px 16px 12px;font:15px/1.45 "Source Sans 3",sans-serif}
-.evwin[hidden]{display:none}
-.evwin .art{display:block;width:128px;height:128px;margin:2px auto 8px;image-rendering:pixelated;background:#d9c695;border:2px solid #7a5a2a;border-radius:4px}
 .pagelink{display:inline-block;margin-top:8px;font-size:14px;color:var(--gold)}
-.evwin .art{position:relative}
-/* The map's own svg rule (.mapbox svg) must not reach the pictures inside the window. */
-.evwin .art>svg{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:auto;will-change:auto}.evwin .art svg svg{position:static;width:64px;height:64px;will-change:auto}
-.evwin small{display:block;text-align:center;font:700 11.5px "Source Sans 3",sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#7a4a14}
-.evwin h3{margin:2px 0 8px;text-align:center;font:700 19px/1.2 Cinzel,Georgia,serif;color:#3a1c06}
-.evwin p{margin:0 0 10px}
-.evwin .row{display:flex;gap:8px;justify-content:center}
-.evwin button{min-height:40px;padding:0 16px;border-radius:6px;border:1px solid #7a5a2a;background:#f8f0da;color:#3a1c06;font:700 14px "Source Sans 3",sans-serif;cursor:pointer}
-.evwin button.go{background:#7a3a12;color:#f8f0da}
-.mapbox:is(.evwin-open,.evwin-seen) :is(#cap,.capbar){visibility:hidden}
-@media(prefers-reduced-motion:no-preference){.evwin:not([hidden]){animation:evwin .35s ease-out}}
-@keyframes evwin{from{opacity:0;transform:translate(-50%,-46%)}}
 /* Notices of emperors' deaths and accessions (show.js, rulerNotice). */
 .notices{position:absolute;left:50%;top:10px;transform:translateX(-50%);z-index:29;display:flex;flex-direction:column;gap:6px;pointer-events:none;width:min(420px,calc(100% - 120px))}
 .notice{display:flex;align-items:center;gap:10px;background:#1b2b30f0;color:#f3ead2;border:1px solid var(--gold);border-radius:8px;padding:6px 10px;box-shadow:0 6px 16px #0008;font:14px/1.3 "Source Sans 3",sans-serif;transition:opacity .6s}
@@ -642,7 +624,6 @@ header .wrap,main.band>.wrap{max-width:1760px}
         <label><input type="checkbox" id="zoom" checked> Zoom to event</label>
         <label><input type="checkbox" id="towns" checked> Modern cities</label>
         <label><input type="checkbox" id="terrain" checked> Terrain</label>
-        <label><input type="checkbox" id="evwin" checked> Event windows</label>
         <label><input type="checkbox" id="widerev" checked> Wider empire events</label>
         <label><input type="checkbox" id="music" checked> Music</label>
         <label><input type="checkbox" id="sfx" checked> Sound effects</label>
@@ -2439,7 +2420,7 @@ function renderSome(force) {
 }
 let dragY = null, dragFrame = 0;
 function setYear(y, now) {
-  heading = null; Y = Math.min(MAXY, Math.max(MINY, y)); cur = curFor(Y); closeEvWin(true);
+  heading = null; Y = Math.min(MAXY, Math.max(MINY, y)); cur = curFor(Y);
   if (now) return renderSome(true);
   dragY = Y;
   if (!dragFrame) dragFrame = requestAnimationFrame(() => { dragFrame = 0; if (dragY !== null) renderSome(false); });
@@ -2447,7 +2428,7 @@ function setYear(y, now) {
 let jumpSpan = 0;
 function goTo(i, instant) {
   i = Math.max(0, Math.min(EV.length - 1, i));
-  closePanel(); closeEvWin(true); jumpSpan = Math.abs(EV[i].y - Y);
+  closePanel(); jumpSpan = Math.abs(EV[i].y - Y);
   cancelAnimationFrame(anim);
   if (zoomTo(viewFor(EV[i])) !== 0) capKey = ""; /* a new framing: place the caption for it */
   heading = i;

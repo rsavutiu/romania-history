@@ -568,44 +568,6 @@ function row(now) {
   }));
 }
 
-/* ---- The event window: when the camera lands, the event comes as a parchment card with its own picture, as in a
-   strategy game. Not in story mode, which has its own panel; during Play it closes by itself. ---- */
-const evWin = document.createElement("div");
-evWin.className = "evwin"; evWin.hidden = true; evWin.setAttribute("role", "dialog"); evWin.setAttribute("aria-live", "polite");
-document.querySelector(".mapbox").appendChild(evWin);
-let evWinTimer = 0;
-/* Once its window has been read, the event's caption (the same words, with Show more) stays away until the next
-   event (evwin-seen); goTo calls closeEvWin(true) to bring captions back. */
-function closeEvWin(next = false) {
-  clearTimeout(evWinTimer);
-  const box = document.querySelector(".mapbox");
-  if (next) box.classList.remove("evwin-seen");
-  if (evWin.hidden) return;
-  evWin.hidden = true; evWin.innerHTML = "";
-  box.classList.remove("evwin-open");
-  if (!next) box.classList.add("evwin-seen");
-}
-function eventWindow(i, tries = 0) {
-  const v = EV[i];
-  if (!$("evwin").checked || story.on || reading >= 0) return;
-  /* After a new era's title card, not on top of it. */
-  if (!$("eracard").hidden && tries < 12) { clearTimeout(evWinTimer); evWinTimer = setTimeout(() => { if (cur === i) eventWindow(i, tries + 1); }, 500); return; }
-  evWin.innerHTML = `<div class="art"><svg viewBox="0 0 64 64" aria-hidden="true">${eventArt(v, 0, 0, 64, true)}</svg></div>
-    <small>${esc(v.date)} · ${esc(nowhere(v) ? "elsewhere in the empire" : v.place)}</small><h3>${esc(v.title)}</h3><p>${esc(v.body)}</p>
-    <div class="row"><button type="button" data-ew="more">Read more</button><button type="button" class="go" data-ew="close">Continue</button></div>`;
-  evWin.hidden = false; evWin.scrollTop = 0;
-  document.querySelector(".mapbox").classList.add("evwin-open");
-  Sound.play("scratch", .1);
-  clearTimeout(evWinTimer);
-  if (playing) evWinTimer = setTimeout(closeEvWin, 4800);
-}
-evWin.addEventListener("click", ev => {
-  const b = ev.target.closest("button[data-ew]"); if (!b) return;
-  const i = cur; closeEvWin();
-  if (b.dataset.ew === "more") openReader(i);
-});
-$("evwin").addEventListener("change", ev => { if (!ev.target.checked) closeEvWin(true); });
-
 /* ---- A battle is fought at its marker: a few men of each side face each other, lunge and fall back in the dust, and
    the sound of the fight rises, then all fades. Who is drawn follows the time, not the sources' account of the battle:
    no winner is shown. ---- */
@@ -707,7 +669,6 @@ function arrive(i, instant) {
     if (v.fx?.some(f => f === "fire" || f.startsWith("burning"))) Sound.play("fire", changed ? 2.1 : .65);
     burst(v);
     if (v.icon === "battle" && !v.wider) skirmish(v);
-    eventWindow(i);
     const m = mkG.querySelector(".mk.act");
     if (m) { m.classList.remove("pop"); m.getBoundingClientRect(); m.classList.add("pop"); }
   }), Math.max(0, flightMs - 650));
