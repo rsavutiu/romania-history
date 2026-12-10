@@ -1,23 +1,15 @@
 # Photos to add
 
-Every event already has a picture. These 203 described places have none in their panel.
+Every event already has a picture. These 197 described places have none in their panel.
 
 Put each photo in data/img/ under the name shown, JPG about 500 px wide, of the place or its finds. Tell Claude which you added: it writes the place_images rows (credit you, CC BY-SA 4.0) and builds. One photo per place is enough; more are welcome (add -2, -3).
 
 ## Treasures and finds (museum objects) (16)
 
-- [ ] Biia gold cup → `data/img/find-biia-gold-cup.jpg`
-- [ ] Concești silver amphora → `data/img/find-concesti-silver-amphora.jpg`
-- [ ] Craiova hoard → `data/img/find-craiova-hoard.jpg`
 - [ ] Cuciulat Cave → `data/img/find-cuciulat-cave.jpg`
 - [ ] Cândeasa fortified settlement → `data/img/find-candeasa-fortified-settlement.jpg`
-- [ ] Hinova gold hoard → `data/img/find-hinova-gold-hoard.jpg`
 - [ ] Lăpuș barrow cemetery → `data/img/find-lapus-barrow-cemetery.jpg`
-- [ ] Moigrad gold idols → `data/img/find-moigrad-gold-idols.jpg`
 - [ ] Muncelul de Sus Roman silver → `data/img/find-muncelul-de-sus-roman-silver.jpg`
-- [ ] Perșinari gold hoard → `data/img/find-persinari-gold-hoard.jpg`
-- [ ] Stâncești gold → `data/img/find-stancesti-gold.jpg`
-- [ ] Sânnicolau Mare Sarmatian necklace → `data/img/find-sannicolau-mare-sarmatian-necklace.jpg`
 - [ ] Urechești hoard → `data/img/find-urechesti-hoard.jpg`
 - [ ] Șaeș silver hoard → `data/img/find-saes-silver-hoard.jpg`
 

@@ -113,11 +113,25 @@ const EXTRA = [
   ["Solnitsata (Provadia)","find-solnitsata.jpg","A modern artist’s reconstruction of the walled settlement","related","Kenny Arne Lang Antonsen","CC BY-SA 4.0","https://creativecommons.org/licenses/by-sa/4.0","https://commons.wikimedia.org/wiki/File:Solnitsata_4700_-_4200_B.C..jpg"],
 ];
 
+/* Museum photos taken by Rozalina, given to the project in December 2026 under CC BY-SA 4.0: [place, sort, file, caption, match] */
+const FRIENDS = [
+  ["Craiova hoard",0,"find-craiova.jpg","A silver fitting with an animal’s head from the Craiova hoard","direct"],
+  ["Hinova gold hoard",0,"find-hinova.jpg","The Hinova hoard in its museum case: bracelets, spirals, beads and the vessel shown with them","direct"],
+  ["Stâncești gold",0,"find-stancesti.jpg","The horse gear from Stâncești in its museum case, with the gold brow plate in the middle","direct"],
+  ["Stâncești gold",1,"find-stancesti-2.jpg","The gold brow plate from Stâncești, the fish-bodied creature","direct"],
+  ["Moigrad gold idols",0,"find-moigrad.jpg","Three flat gold idols from Moigrad","direct"],
+  ["Perșinari gold hoard",0,"find-persinari.jpg","Gold pieces from the Perșinari hoards","direct"],
+  ["Biia gold cup",0,"find-biia.jpg","The gold cup from Biia","direct"],
+  ["Concești silver amphora",0,"find-concesti.jpg","The silver amphora from Concești","direct"],
+  ["Sânnicolau Mare Sarmatian necklace",0,"find-sannicolau.jpg","The gold necklace from the Sarmatian grave at Sânnicolau Mare","direct"],
+];
+
 const db = open();
 const put = db.prepare(`INSERT INTO places (name, label, lon, lat, start_year, end_year, major, kind, source, info, info_sources) VALUES (?,?,?,?,?,?,?,?,?,?,?)
   ON CONFLICT(name) DO UPDATE SET label=excluded.label, lon=excluded.lon, lat=excluded.lat, start_year=excluded.start_year, end_year=excluded.end_year, major=excluded.major, kind=excluded.kind, source=excluded.source, info=excluded.info, info_sources=excluded.info_sources`);
 const drop = db.prepare("DELETE FROM place_images WHERE place = ?");
 const pic = db.prepare("INSERT INTO place_images (place,sort,file,caption,match,author,license,license_url,source_url) VALUES (?,0,?,?,?,?,?,?,?)");
+const friend = db.prepare("INSERT INTO place_images (place,sort,file,caption,match,author,license,license_url,source_url) VALUES (?,?,?,?,?,'Rozalina','CC BY-SA 4.0','https://creativecommons.org/licenses/by-sa/4.0',?)");
 db.exec("BEGIN");
 for (const [n, label, lon, lat, from, to, major, how, text, src, p] of FINDS) {
   put.run(n, label, lon, lat, from, to, major, "find", how, text, src.join("\n"));
@@ -127,6 +141,7 @@ for (const [n, label, lon, lat, from, to, major, how, text, src] of COINS) put.r
 for (const [kind, n, label, lon, lat, from, to, text, src] of SITES) put.run(n, label, lon, lat, from, to, 0, kind, RAN, text + " " + OWN, src);
 db.prepare("INSERT INTO place_images (place,sort,file,caption,match,author,license,license_url,source_url) VALUES ('Pietroasele treasure',1,?,?,'direct',?,?,?,?)").run("find-pietroasa-collar.jpg", "Drawing of the neck ring with its runic inscription, cut apart by a thief in 1875", "Asybaris01", "Public domain", null, "https://commons.wikimedia.org/wiki/File:Colanul_cu_inscrip%C8%9Bii_runice.jpg");
 for (const [n, ...p] of EXTRA) { drop.run(n); pic.run(n, ...p); }
+for (const [n, sort, ...p] of FRIENDS) { if (sort === 0) drop.run(n); friend.run(n, sort, ...p, "https://github.com/rsavutiu/romania-history/blob/main/data/img/" + p[0]); }
 db.exec("COMMIT");
 console.log("finds", FINDS.length, "coin hoards", COINS.length, "repertory sites", SITES.length);
 db.close();
