@@ -194,13 +194,13 @@ h1{font:700 clamp(32px,5vw,52px)/1.05 Cinzel,Georgia,serif;margin:0 0 10px;text-
 .town text{font:600 calc(11px*var(--k)) "Source Sans 3",sans-serif;fill:#2a4248;paint-order:stroke;stroke:#f3f2ea;stroke-width:calc(2.5px*var(--k))}
 .hidetowns .town{display:none}
 .mk{cursor:pointer}
-.mk .dot{r:calc(16.5px*var(--k));fill:var(--gold);stroke:#1b130c;stroke-width:calc(1.5px*var(--k))}
+.mk .dot{r:calc(11px*var(--k)*var(--mk,1.5));fill:var(--gold);stroke:#1b130c;stroke-width:calc(1.5px*var(--k))}
 .mk .glyph{pointer-events:none;color:#1b130c}
 .mk.fut .glyph{color:#7d8f8b}
 .mk .photo{pointer-events:none}
-.mk.pic .dot{r:calc(28.5px*var(--k));fill:#fff}
-.mk.act.pic .dot{r:calc(45px*var(--k));stroke-width:calc(5px*var(--k))}
-.mk.act.pic :is(.halo,.glow){r:calc(45px*var(--k))}
+.mk.pic .dot{r:calc(19px*var(--k)*var(--mk,1.5));fill:#fff}
+.mk.act.pic .dot{r:calc(30px*var(--k)*var(--mk,1.5));stroke-width:calc(5px*var(--k))}
+.mk.act.pic :is(.halo,.glow){r:calc(30px*var(--k)*var(--mk,1.5))}
 .badge circle{fill:var(--gold);stroke:#1b130c;stroke-width:1}
 .badge .glyph{color:#1b130c}
 .bt{display:none;cursor:help}.bt.on{display:inline}
@@ -388,8 +388,8 @@ body.fullmap #lanes{display:none}
 @media(prefers-reduced-motion:no-preference){#cap .capin.new{animation:capin .45s ease-out}}
 @keyframes capin{from{opacity:0}}
 @media(prefers-reduced-motion:reduce){.mkart .sway,.capbar>svg .sway{animation:none}}
-.mk.art .dot{r:calc(21px*var(--k));fill:#fbf6e6}
-.mk.act.art .dot{r:calc(36px*var(--k));fill:#fff}
+.mk.art .dot{r:calc(14px*var(--k)*var(--mk,1.5));fill:#fbf6e6}
+.mk.act.art .dot{r:calc(24px*var(--k)*var(--mk,1.5));fill:#fff}
 .mk.art.fut .mkart{filter:grayscale(1);opacity:.7}
 #deeds{pointer-events:none}#deeds image{image-rendering:pixelated}.quiz #deeds{display:none}
 .bt image,.raid image{image-rendering:pixelated}
@@ -477,23 +477,23 @@ body.fullmap #lanes{display:none}
 .mk text{font:700 calc(11.5px*var(--k)) "Source Sans 3",sans-serif;fill:#1b130c;text-anchor:middle;dominant-baseline:central;pointer-events:none}
 .mk.fut .dot{fill:#f3f2ea;stroke:#9aa8a4}
 /* The events before and after the current one are only small beads. */
-.mk.quiet .dot{r:calc(8px*var(--k))}.mk.quiet{opacity:.9}.mk.quiet.fut{opacity:.5}
+.mk.quiet .dot{r:calc(5.33px*var(--k)*var(--mk,1.5))}.mk.quiet{opacity:.9}.mk.quiet.fut{opacity:.5}
 /* With a picture of its own, a small marker needs no bead: the circle only takes the taps. */
-.mk.quiet.art .dot{r:calc(16.5px*var(--k));fill:transparent;stroke:transparent}.mk.quiet.art:hover .dot{fill:#fbf6e6;stroke:#1b130c}
+.mk.quiet.art .dot{r:calc(11px*var(--k)*var(--mk,1.5));fill:transparent;stroke:transparent}.mk.quiet.art:hover .dot{fill:#fbf6e6;stroke:#1b130c}
 .mk.fut{opacity:.62}
 .mk.fut text{fill:#7d8f8b}
-.mk.act .dot{r:calc(24px*var(--k));fill:#fff;stroke:var(--gold);stroke-width:calc(4px*var(--k))}
-.mk .halo{fill:none;stroke:var(--gold);stroke-width:calc(3px*var(--k));r:calc(24px*var(--k));opacity:0}
+.mk.act .dot{r:calc(16px*var(--k)*var(--mk,1.5));fill:#fff;stroke:var(--gold);stroke-width:calc(4px*var(--k))}
+.mk .halo{fill:none;stroke:var(--gold);stroke-width:calc(3px*var(--k));r:calc(16px*var(--k)*var(--mk,1.5));opacity:0}
 .mk.act .halo{animation:ping 1.8s ease-out infinite}.mk.act .halo.h2{animation-delay:.9s}
 /* The current event: a soft glow that breathes, and the marker bobs gently above its place. */
-.mk .glow{fill:var(--gold);r:calc(24px*var(--k));opacity:.3;pointer-events:none;transform-box:fill-box;transform-origin:50% 50%}
+.mk .glow{fill:var(--gold);r:calc(16px*var(--k)*var(--mk,1.5));opacity:.3;pointer-events:none;transform-box:fill-box;transform-origin:50% 50%}
 .mk.act .bob{transform-box:fill-box;transform-origin:50% 100%}
 @media(prefers-reduced-motion:no-preference){.mk.act .glow{animation:breathe 2.2s ease-in-out infinite}.mk.act .bob{animation:bob 2.2s ease-in-out infinite}
   .mk:not(.act):not(.quiet):hover .bob{animation:hop .45s ease-out 1;transform-box:fill-box;transform-origin:50% 100%}}
 @keyframes breathe{0%,100%{opacity:.18;transform:scale(1)}50%{opacity:.42;transform:scale(1.35)}}
 @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-9%)}}
 @keyframes hop{40%{transform:translateY(-14%) scale(1.12)}100%{transform:none}}
-@keyframes ping{0%{opacity:.95;r:calc(24px*var(--k))}100%{opacity:0;r:calc(62px*var(--k))}}
+@keyframes ping{0%{opacity:.95;r:calc(16px*var(--k)*var(--mk,1.5))}100%{opacity:0;r:calc(41px*var(--k)*var(--mk,1.5))}}
 .legend{display:flex;flex-wrap:wrap;gap:4px 18px;align-items:center;margin-top:8px;font-size:14px;color:var(--mute)}
 .sw{display:inline-block;width:22px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:6px;border:2px solid}
 .sw.b{border:0;border-top:3px dashed var(--land2);height:0;border-radius:0}
@@ -976,8 +976,9 @@ svg.innerHTML =
 const mkG = $("mk");
 /* Zoom: the viewBox keeps the map's 10:7 shape; --k keeps markers and labels the same size on screen. */
 const FULL = { x: 0, y: 0, w: 1000 }, POINT_W = 560;
-/* Event markers are drawn this much larger than at first (the map stays zoomed out now); keep the .mk radii in step. */
-const MK = 1.5;
+/* Event markers are drawn this much larger than at first (the map stays zoomed out now): they drive the map. The .mk radii read it as --mk. */
+const MK = 2.2;
+mkG.style.setProperty("--mk", MK);
 let view = { ...FULL }, goal = { ...FULL }, zoomAnim = null;
 const mapbox = svg.parentElement;
 /* The width in pixels that a 10:7 view fills in the map's box: all of it, unless the box has another shape (full
