@@ -977,7 +977,7 @@ const mkG = $("mk");
 /* Zoom: the viewBox keeps the map's 10:7 shape; --k keeps markers and labels the same size on screen. */
 const FULL = { x: 0, y: 0, w: 1000 }, POINT_W = 560;
 /* Event markers are drawn this much larger than at first (the map stays zoomed out now): they drive the map. The .mk radii read it as --mk. */
-const MK = 3;
+const MK = 3.6;
 mkG.style.setProperty("--mk", MK);
 let view = { ...FULL }, goal = { ...FULL }, zoomAnim = null;
 const mapbox = svg.parentElement;
