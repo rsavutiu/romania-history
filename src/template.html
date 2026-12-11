@@ -666,7 +666,7 @@ h1{letter-spacing:.04em}
         <label><input type="checkbox" id="battles" checked> Battles</label>
         <label><input type="checkbox" id="march" checked> Campaign routes</label>
         <label><input type="checkbox" id="mig" checked> Peoples on the move</label>
-        <label><input type="checkbox" id="zoom" checked> Zoom to event</label>
+        <label hidden><input type="checkbox" id="zoom"> Zoom to event</label>
         <label><input type="checkbox" id="towns" checked> Modern cities</label>
         <label><input type="checkbox" id="terrain" checked> Terrain</label>
         <label><input type="checkbox" id="widerev" checked> Wider empire events</label>
@@ -686,7 +686,7 @@ h1{letter-spacing:.04em}
       <div class="mapwrap">
       <div class="mapbox"><svg id="basemap" class="basemap" viewBox="0 0 1000 700" preserveAspectRatio="xMidYMid meet" aria-hidden="true"></svg><canvas id="regmap" class="regmap" aria-hidden="true"></canvas><svg id="map" viewBox="0 0 1000 700" preserveAspectRatio="xMidYMid meet" role="img" tabindex="0" aria-label="Map of the Carpathian and lower Danube lands with ancient territories and events for the selected year. Arrow keys move it, plus and minus zoom, 0 returns to the event."></svg><svg id="walkmap" class="walkmap" viewBox="0 0 1000 700" preserveAspectRatio="xMidYMid meet"></svg>
         <div class="tip" id="tip" role="status" hidden></div>
-        <div class="zbtns"><button id="zin" aria-label="Zoom in" title="Zoom in">+</button><button id="zout" aria-label="Zoom out" title="Zoom out">−</button><button id="zhome" aria-label="Back to the event" title="Back to the event">⌖</button><button type="button" id="zfull" aria-pressed="false" aria-label="Full screen" title="Full screen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button type="button" id="snd" aria-pressed="false" aria-label="Turn sound on: music and effects" title="Turn sound on: music and effects"></button></div>
+        <div class="zbtns"><button id="zin" aria-label="Zoom in" title="Zoom in">+</button><button id="zout" aria-label="Zoom out" title="Zoom out">−</button><button id="zhome" aria-label="Show the whole map" title="Show the whole map">⌖</button><button type="button" id="zfull" aria-pressed="false" aria-label="Full screen" title="Full screen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button type="button" id="snd" aria-pressed="false" aria-label="Turn sound on: music and effects" title="Turn sound on: music and effects"></button></div>
         <button type="button" class="storybtn" id="storybtn">▶ Story</button>
       </div>
       <div class="eracard" id="eracard" hidden></div>
@@ -1176,31 +1176,9 @@ function mapShown() {
   return m.height && r.top > m.top ? clamp((r.top - m.top) / m.height, .6, 1) : 1;
 }
 const inView = (xy, v) => xy[0] > v.x + v.w * .08 && xy[0] < v.x + v.w * .92 && xy[1] > v.y + v.w * .056 && xy[1] < v.y + v.w * .644;
-function viewFor(v) {
-  /* An event with no place at all leaves the map where it is. */
-  if (nowhere(v)) return { ...goal };
-  /* A voyage the event tells of is shown whole, from the mother city to the daughter, above the ruler. */
-  const sea = $("zoom").checked ? DATA.voyages.filter(s => s.ev === v.id) : [];
-  if (sea.length) {
-    const pts = sea.flatMap(s => s.pts).concat([v.xy]), f = mapShown();
-    const [x0, y0, x1, y1] = [0, 1].map(k => Math.min(...pts.map(p => p[k]))).concat([0, 1].map(k => Math.max(...pts.map(p => p[k]))));
-    const w = Math.min(2200, Math.max(1000, (x1 - x0) * 1.3, (y1 - y0) * 1.3 / (.7 * f)));
-    return { w, x: (x0 + x1) / 2 - w / 2, y: (y0 + y1) / 2 - w * .7 * f / 2 };
-  }
-  if (outside(v.xy)) return pullBack(v.xy);
-  /* A wider event at a named place moves the map only if that place is out of sight. */
-  if (v.wider) return inView(v.xy, goal) ? { ...goal } : { ...FULL };
-  if (!$("zoom").checked) return { ...FULL };
-  const r = v.view && DATA.regions.find(r => r.id === v.view);
-  const m = v.move && DATA.moves.find(m => m.id === v.move);
-  if (!r && !m) return frame(v.xy[0], v.xy[1], POINT_W);
-  const pts = m && (r ? m.pts.concat([[r.box[0], r.box[1]], [r.box[2], r.box[3]]]) : m.pts);
-  const [x0, y0, x1, y1] = m ? [0, 1].map(k => Math.min(...pts.map(p => p[k]))).concat([0, 1].map(k => Math.max(...pts.map(p => p[k])))) : r.box;
-  if (!m || !r) return frame((x0 + x1) / 2, (y0 + y1) / 2, Math.max(POINT_W, (x1 - x0) * 1.15, (y1 - y0) * 1.15 / .7));
-  /* An arrival that ends near the foot of the home map: fit it into the part above the ruler, past the map's edge if need be. */
-  const f = mapShown(), w = Math.min(1300, Math.max(POINT_W, (x1 - x0) * 1.15, (y1 - y0) * 1.12 / (.7 * f)));
-  return { w, x: (x0 + x1) / 2 - w / 2, y: (y0 + y1) / 2 - w * .7 * f / 2 };
-}
+/* The map no longer flies to events: it stays zoomed out over the home lands (or wherever the reader has moved it), and
+   an event whose place is out of sight is told in the strip over the map (showCaption). */
+function viewFor(v) { return { ...goal }; }
 /* The camera's path between two views (van Wijk and Nuij's smooth zoom, as in d3's interpolateZoom): a short hop is a
    plain pan, a long one pulls back just enough to keep both places in sight, glides, and settles. p = [cx, cy, w]. */
 function zoomPath(p0, p1) {
@@ -1365,7 +1343,7 @@ addEventListener("pointerup", lift); addEventListener("pointercancel", lift);
 /* A drag that ends on a marker must not jump to that event. */
 svg.addEventListener("click", ev => { if (moved) { ev.stopImmediatePropagation(); moved = false; } }, true);
 svg.addEventListener("dblclick", ev => { if (!ev.target.closest(".mk")) zoomBy(2, ...at(ev.clientX, ev.clientY)); });
-const backToEvent = () => { stop(); zoomTo(viewFor(EV[cur])); render(); };
+const backToEvent = () => { stop(); zoomTo({ ...FULL }); render(); };
 svg.addEventListener("keydown", ev => {
   const s = view.w * .12, act = { ArrowLeft: () => panBy(-s, 0), ArrowRight: () => panBy(s, 0), ArrowUp: () => panBy(0, -s), ArrowDown: () => panBy(0, s), "+": () => zoomBy(1.5), "=": () => zoomBy(1.5), "-": () => zoomBy(1 / 1.5), "0": backToEvent }[ev.key];
   if (act && !ev.ctrlKey && !ev.metaKey) { ev.preventDefault(); act(); }
@@ -1671,7 +1649,7 @@ function toChange(dir) {
   stop(); cancelAnimationFrame(anim); closePanel(); Sound.play("border"); Sound.setEra(eraOf(c).id);
   if (!$("areas").checked) $("areas").checked = true;
   setYear(c, true);
-  zoomTo(frame(DATA.labels.ro[0] - 20, DATA.labels.ro[1] + 15, 640)); render();
+  render();
   const fresh = new Set(regionsAt(c).filter(r => r.from === c).map(r => r.id));
   /* All restart together after one layout of the page, not one layout per outline. */
   const again = [...svg.querySelectorAll("path.reg")].filter(el => { el.classList.remove("fresh"); return fresh.has(el.dataset.r); });
@@ -1983,11 +1961,11 @@ function showCaption() {
   const i = heading ?? cur, v = EV[i], on = $("writing").checked, small = (boxW || 1000) < 620;
   if (reading >= 0 && reading !== i) closeReader();
   /* Its side is chosen when the event arrives, and kept while the reader zooms and pans. */
-  const key = [i, on, small, baseK().toFixed(3), $("zoom").checked].join("|");
+  const away = !nowhere(v) && !inView(v.xy, goal), key = [i, on, small, baseK().toFixed(3), away].join("|");
   if (key === capKey) return;
   const same = capKey.split("|")[0] === "" + i;
   capKey = key; capBox = null;
-  const bar = on && (small || nowhere(v)), pin = on && !bar;
+  const bar = on && (small || nowhere(v) || away), pin = on && !bar;
   capBar.hidden = !bar;
   if (bar) capBar.innerHTML = `<svg viewBox="0 0 56 56" aria-hidden="true">${eventArt(v, 0, 0, 56, true)}</svg><span><small>${esc(v.date)} · ${esc(nowhere(v) ? "elsewhere in the empire, no single place" : v.place)}</small><b>${esc(v.title)}</b><span>${esc(firstSentence(v.body))}</span><em class="morebtn">Show more</em></span>`;
   if (!pin) { capG.innerHTML = ""; return; }

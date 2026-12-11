@@ -780,7 +780,6 @@ function answer(x, y) {
   const [pts, word, sound] = km < 40 ? [3, "Spot on", "right"] : km < 100 ? [2, "Close", "near"] : km < 200 ? [1, "In the area", "near"] : [0, "Far off", "wrong"];
   story.score += pts; story.asked++; story.phase = "result"; document.body.classList.remove("quizzing"); Sound.play(sound);
   const mid = [(x + v.xy[0]) / 2, (y + v.xy[1]) / 2];
-  zoomTo(frame(mid[0], mid[1], Math.max(280, Math.abs(x - v.xy[0]) * 1.5, Math.abs(y - v.xy[1]) * 2.1)));
   quizG.innerHTML = `<line class="qline" x1="${x}" y1="${y}" x2="${v.xy[0]}" y2="${v.xy[1]}"/>
     <g ${at2([x, y])}><circle class="qguess" r="7"/><text class="qtxt" y="-12">You</text></g>
     <g ${at2(v.xy)}><circle class="qtrue" r="9"/><text class="qtxt" y="24">${esc(v.place.length > 44 ? v.place.slice(0, 42) + "…" : v.place)}</text></g>`;
