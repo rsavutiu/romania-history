@@ -942,7 +942,7 @@ svg.innerHTML =
   `<defs>${DATA.peoples.map(p => `<symbol id="fig-${p.id}" viewBox="0 0 100 150">${p.figure}</symbol>`).join("")}<marker id="ahead-sea" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="seahead" d="M0 0L10 5L0 10Z"/></marker><marker id="ahead-move" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="mvhead" d="M0 0L10 5L0 10Z"/></marker><clipPath id="clip-round" clipPathUnits="objectBoundingBox"><circle cx=".5" cy=".5" r=".5"/></clipPath>${["rome", "dacia"].map(s => `<marker id="ahead-${s}" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path class="ahead ${s}" d="M0 0L10 5L0 10Z"/></marker>`).join("")}</defs>
    <clipPath id="landclip"><path d="${DATA.land}"/><path d="${DATA.ro}"/></clipPath>
    ${REGS.map(r => `${COARSE ? "" : `<clipPath id="rc-${esc(r.id)}"><path d="${r.d}"/></clipPath><path class="edge ${esc(r.kind)}" data-r="${esc(r.id)}" d="${r.d}" clip-path="url(#rc-${esc(r.id)})"/>`}<path class="reg ${esc(r.kind)}${/roman|dacian/.test(r.kind) ? " drawn" : ""}" data-r="${esc(r.id)}" d="${r.d}"${/roman|dacian/.test(r.kind) ? ' pathLength="1"' : ""}/>`).join("")}
-   <g id="roads"></g>
+   <g id="roadlines"></g>
    ${DATA.works.map((w, i) => `<path class="work" data-w="${i}" d="${w.d}"></path><path id="wkl${i}" d="${w.ld}" fill="none" stroke="none" pointer-events="none"></path>`).join("")}
    ${DATA.routes.map((r, i) => `<path class="route ${r.side} ${r.certainty}" data-m="${i}" d="${r.d}" marker-end="url(#ahead-${r.side})"></path><path id="rtl${i}" d="${r.ld}" fill="none" stroke="none" pointer-events="none"></path>`).join("")}
    <text class="seal" x="${DATA.labels.sea[0]}" y="${DATA.labels.sea[1]}">PONTUS EUXINUS</text>
@@ -2082,7 +2082,7 @@ let roadsAsked = false;
 function needRoads() {
   if (roadsAsked) return;
   roadsAsked = true;
-  const build = list => { $("roads").innerHTML = ["roadbed", "road"].map(c => list.map(r => `<path class="${c} ${esc(r.cls)}" d="${r.d}"/>`).join("")).join(""); };
+  const build = list => { $("roadlines").innerHTML = ["roadbed", "road"].map(c => list.map(r => `<path class="${c} ${esc(r.cls)}" d="${r.d}"/>`).join("")).join(""); };
   if (DATA.roads) build(DATA.roads); else fetch(DATA.roadsSrc).then(r => r.json()).then(build).catch(() => { roadsAsked = false; });
 }
 /* The card's longer text and its sources. */
