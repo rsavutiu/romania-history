@@ -194,13 +194,13 @@ h1{font:700 clamp(32px,5vw,52px)/1.05 Cinzel,Georgia,serif;margin:0 0 10px;text-
 .town text{font:600 calc(11px*var(--k)) "Source Sans 3",sans-serif;fill:#2a4248;paint-order:stroke;stroke:#f3f2ea;stroke-width:calc(2.5px*var(--k))}
 .hidetowns .town{display:none}
 .mk{cursor:pointer}
-.mk .dot{r:calc(11px*var(--k));fill:var(--gold);stroke:#1b130c;stroke-width:calc(1.5px*var(--k))}
+.mk .dot{r:calc(16.5px*var(--k));fill:var(--gold);stroke:#1b130c;stroke-width:calc(1.5px*var(--k))}
 .mk .glyph{pointer-events:none;color:#1b130c}
 .mk.fut .glyph{color:#7d8f8b}
 .mk .photo{pointer-events:none}
-.mk.pic .dot{r:calc(19px*var(--k));fill:#fff}
-.mk.act.pic .dot{r:calc(30px*var(--k));stroke-width:calc(4px*var(--k))}
-.mk.act.pic .halo{r:calc(30px*var(--k))}
+.mk.pic .dot{r:calc(28.5px*var(--k));fill:#fff}
+.mk.act.pic .dot{r:calc(45px*var(--k));stroke-width:calc(5px*var(--k))}
+.mk.act.pic :is(.halo,.glow){r:calc(45px*var(--k))}
 .badge circle{fill:var(--gold);stroke:#1b130c;stroke-width:1}
 .badge .glyph{color:#1b130c}
 .bt{display:none;cursor:help}.bt.on{display:inline}
@@ -298,9 +298,9 @@ body.fullmap #lanes{display:none}
 @media(prefers-reduced-motion:no-preference){.ship .rock{animation:rock 3.4s ease-in-out infinite;transform-origin:0 2px}}
 @keyframes rock{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg) translateY(.6px)}}
 /* The current event's marker drops into place when the camera arrives. */
-@media(prefers-reduced-motion:no-preference){#mk .mk.pop{animation:pop .6s cubic-bezier(.3,1.6,.5,1) 1;transform-box:fill-box;transform-origin:50% 50%}
+@media(prefers-reduced-motion:no-preference){#mk .mk.pop{animation:pop .8s cubic-bezier(.3,1.6,.5,1) 1;transform-box:fill-box;transform-origin:50% 50%}
 }
-@keyframes pop{0%{transform:translateY(-14px) scale(.4);opacity:0}60%{opacity:1}100%{transform:none}}
+@keyframes pop{0%{transform:translateY(-40px) scale(.2) rotate(-12deg);opacity:0}45%{opacity:1;transform:translateY(4px) scale(1.25) rotate(4deg)}70%{transform:translateY(-3px) scale(.95)}100%{transform:none}}
 @keyframes flicker{0%{fill:#e8601c;scale:1}40%{fill:#ffb02e;scale:1.08 1.14}70%{fill:#d9451a;scale:.96 1.02}100%{fill:#f58a22;scale:1.05 1.1}}
 .smoke{fill:#5b5550;pointer-events:none}
 /* Peoples on the move: the way still ahead faintly, the way covered strongly, with light running along it. */
@@ -385,8 +385,8 @@ body.fullmap #lanes{display:none}
 @media(prefers-reduced-motion:no-preference){#cap .capin.new{animation:capin .45s ease-out}}
 @keyframes capin{from{opacity:0}}
 @media(prefers-reduced-motion:reduce){.mkart .sway,.capbar>svg .sway{animation:none}}
-.mk.art .dot{r:calc(14px*var(--k));fill:#fbf6e6}
-.mk.act.art .dot{r:calc(20px*var(--k));fill:#fff}
+.mk.art .dot{r:calc(21px*var(--k));fill:#fbf6e6}
+.mk.act.art .dot{r:calc(36px*var(--k));fill:#fff}
 .mk.art.fut .mkart{filter:grayscale(1);opacity:.7}
 #deeds{pointer-events:none}#deeds image{image-rendering:pixelated}.quiz #deeds{display:none}
 .bt image,.raid image{image-rendering:pixelated}
@@ -394,7 +394,7 @@ body.fullmap #lanes{display:none}
 /* Strips of frames (.strip) are stepped by script on the common beat (stepStrips in show.js). */
 /* On touch screens (mostly phones) the smooth loops on the map stand still, since each of their frames redraws the whole
    map; the pixel-art steps (walkers, flags, flames) go on, all on one beat (the beat in show.js). */
-.calm .mapbox :is(.tail,.rock,.sealane,.flow,.trail,.token,.sway,.halo){animation:none!important}
+.calm .mapbox :is(.tail,.rock,.sealane,.flow,.trail,.token,.sway,.halo,.glow,.bob){animation:none!important}
 .calm .reg,.calm .edge,.calm .rlab{transition:none!important}
 /* On touch screens, where they do not fade, the areas and names of other times leave the page altogether: kept only
    invisible, all 174 outlines, their bands and their names were styled again on every change of zoom and laid out
@@ -402,7 +402,7 @@ body.fullmap #lanes{display:none}
 /* Off-era outlines, bands and names leave the render tree (on every screen): otherwise each zoom restyled and laid out
    hundreds of them, the curved names most of all. A leaving outline stays for its fade (.gone). */
 :is(.reg,.edge,.rlab):not(.on):not(.gone){display:none}
-.calm .pl text,.calm .pl.lab.fresh text,.calm .reg.fresh,.calm .reg.gone,.calm .edge.fresh,.calm #mk .mk.pop{animation:none!important}
+.calm .pl text,.calm .pl.lab.fresh text,.calm .reg.fresh,.calm .reg.gone,.calm .edge.fresh{animation:none!important}
 #deeds .sway{animation:sway64 1.6s ease-in-out infinite alternate;transform-origin:32px 62px}
 .deed{animation:plant .7s cubic-bezier(.3,1.5,.5,1)}}
 @keyframes strip{to{transform:translateX(-512px)}}
@@ -474,15 +474,23 @@ body.fullmap #lanes{display:none}
 .mk text{font:700 calc(11.5px*var(--k)) "Source Sans 3",sans-serif;fill:#1b130c;text-anchor:middle;dominant-baseline:central;pointer-events:none}
 .mk.fut .dot{fill:#f3f2ea;stroke:#9aa8a4}
 /* The events before and after the current one are only small beads. */
-.mk.quiet .dot{r:calc(5.5px*var(--k))}.mk.quiet{opacity:.9}.mk.quiet.fut{opacity:.5}
+.mk.quiet .dot{r:calc(8px*var(--k))}.mk.quiet{opacity:.9}.mk.quiet.fut{opacity:.5}
 /* With a picture of its own, a small marker needs no bead: the circle only takes the taps. */
-.mk.quiet.art .dot{r:calc(11px*var(--k));fill:transparent;stroke:transparent}.mk.quiet.art:hover .dot{fill:#fbf6e6;stroke:#1b130c}
+.mk.quiet.art .dot{r:calc(16.5px*var(--k));fill:transparent;stroke:transparent}.mk.quiet.art:hover .dot{fill:#fbf6e6;stroke:#1b130c}
 .mk.fut{opacity:.62}
 .mk.fut text{fill:#7d8f8b}
-.mk.act .dot{r:calc(15px*var(--k));fill:#fff;stroke:var(--gold);stroke-width:calc(3px*var(--k))}
-.mk .halo{fill:none;stroke:var(--gold);stroke-width:calc(2px*var(--k));r:calc(15px*var(--k));opacity:0}
-.mk.act .halo{animation:ping 1.6s ease-out infinite}
-@keyframes ping{0%{opacity:.9;r:calc(15px*var(--k))}100%{opacity:0;r:calc(34px*var(--k))}}
+.mk.act .dot{r:calc(24px*var(--k));fill:#fff;stroke:var(--gold);stroke-width:calc(4px*var(--k))}
+.mk .halo{fill:none;stroke:var(--gold);stroke-width:calc(3px*var(--k));r:calc(24px*var(--k));opacity:0}
+.mk.act .halo{animation:ping 1.8s ease-out infinite}.mk.act .halo.h2{animation-delay:.9s}
+/* The current event: a soft glow that breathes, and the marker bobs gently above its place. */
+.mk .glow{fill:var(--gold);r:calc(24px*var(--k));opacity:.3;pointer-events:none;transform-box:fill-box;transform-origin:50% 50%}
+.mk.act .bob{transform-box:fill-box;transform-origin:50% 100%}
+@media(prefers-reduced-motion:no-preference){.mk.act .glow{animation:breathe 2.2s ease-in-out infinite}.mk.act .bob{animation:bob 2.2s ease-in-out infinite}
+  .mk:not(.act):not(.quiet):hover .bob{animation:hop .45s ease-out 1;transform-box:fill-box;transform-origin:50% 100%}}
+@keyframes breathe{0%,100%{opacity:.18;transform:scale(1)}50%{opacity:.42;transform:scale(1.35)}}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-9%)}}
+@keyframes hop{40%{transform:translateY(-14%) scale(1.12)}100%{transform:none}}
+@keyframes ping{0%{opacity:.95;r:calc(24px*var(--k))}100%{opacity:0;r:calc(62px*var(--k))}}
 .legend{display:flex;flex-wrap:wrap;gap:4px 18px;align-items:center;margin-top:8px;font-size:14px;color:var(--mute)}
 .sw{display:inline-block;width:22px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:6px;border:2px solid}
 .sw.b{border:0;border-top:3px dashed var(--land2);height:0;border-radius:0}
@@ -965,6 +973,8 @@ svg.innerHTML =
 const mkG = $("mk");
 /* Zoom: the viewBox keeps the map's 10:7 shape; --k keeps markers and labels the same size on screen. */
 const FULL = { x: 0, y: 0, w: 1000 }, POINT_W = 560;
+/* Event markers are drawn this much larger than at first (the map stays zoomed out now); keep the .mk radii in step. */
+const MK = 1.5;
 let view = { ...FULL }, goal = { ...FULL }, zoomAnim = null;
 const mapbox = svg.parentElement;
 /* The width in pixels that a 10:7 view fills in the map's box: all of it, unless the box has another shape (full
@@ -2147,11 +2157,11 @@ function renderMap(e, era, yr) {
     const free = (x, y, d) => !placed.some(p => Math.hypot(p[0] - x, p[1] - y) < d);
     const order = shown.map(([v, i], n) => ({ v, i, n })).sort((a, b) => (b.i === cur) - (a.i === cur) || a.n - b.n);
     for (const { v, i, n } of order) {
-      const quiet = i !== cur && !many, [ax, ay] = v.xy, photo = pix && !v.art && v.pics[0] && !quiet, R = photo ? (i === cur ? 30 : 19) : quiet ? 8 : 11, d = (R + (quiet ? 6 : 11)) * gap;
+      const quiet = i !== cur && !many, [ax, ay] = v.xy, photo = pix && !v.art && v.pics[0] && !quiet, R = (photo ? (i === cur ? 30 : 19) : quiet ? 8 : 11) * MK, d = (R + (quiet ? 6 : 11) * MK) * gap;
       let x = ax, y = ay;
       for (let ring = 1; ring < 9 && !free(x, y, d); ring++) {
         for (let s = 0; s < 6 * ring; s++) {
-          const a = s / (6 * ring) * 2 * Math.PI, cx = ax + Math.cos(a) * 23 * gap * ring, cy = ay + Math.sin(a) * 23 * gap * ring;
+          const a = s / (6 * ring) * 2 * Math.PI, cx = ax + Math.cos(a) * 23 * MK * gap * ring, cy = ay + Math.sin(a) * 23 * MK * gap * ring;
           if (free(cx, cy, d)) { x = cx; y = cy; break; }
         }
       }
@@ -2160,12 +2170,12 @@ function renderMap(e, era, yr) {
       const cls = (i === cur ? "act" : v.y > Y ? "fut" : "") + (quiet ? " quiet" : "") + (photo ? " pic" : "") + (v.icon === "battle" ? " battle" : "");
       const ring = v.icon === "battle" ? CLANK : "";
       /* Pixel art for the plain markers; battles keep the drawn swords, which strike. */
-      const px = (i === cur ? 36 : quiet ? 22 : 26) * gap, art = !photo && eventArt(v, x - px / 2, y - px / 2, px, i === cur);
+      const px = (i === cur ? 36 * 1.25 : quiet ? 22 : 26) * MK * gap, art = !photo && eventArt(v, x - px / 2, y - px / 2, px, i === cur);
       const r = (R - 2) * gap;
       const inner = art ? art : photo
-        ? `<image class="photo" href="${v.pics[0].src}" x="${x - r}" y="${y - r}" width="${2 * r}" height="${2 * r}" preserveAspectRatio="xMidYMid slice" clip-path="url(#clip-round)"/><g class="badge" style="transform:translate(${x + (R - 5) * gap}px,${y + (R - 5) * gap}px) scale(var(--k))"><circle r="9"/>${glyph(v.icon, .72)}${ring}</g>`
-        : quiet ? "" : `<g style="transform:translate(${x}px,${y}px) scale(var(--k))">${glyph(v.icon, .9)}${ring}</g>`;
-      drawn.push(`<g class="mk ${cls}${art ? " art" : ""}" data-i="${i}"><circle class="halo" cx="${x}" cy="${y}"/><circle class="dot" cx="${x}" cy="${y}"/>${inner}</g>`);
+        ? `<image class="photo" href="${v.pics[0].src}" x="${x - r}" y="${y - r}" width="${2 * r}" height="${2 * r}" preserveAspectRatio="xMidYMid slice" clip-path="url(#clip-round)"/><g class="badge" style="transform:translate(${x + (R - 5 * MK) * gap}px,${y + (R - 5 * MK) * gap}px) scale(calc(var(--k) * ${MK}))"><circle r="9"/>${glyph(v.icon, .72)}${ring}</g>`
+        : quiet ? "" : `<g style="transform:translate(${x}px,${y}px) scale(calc(var(--k) * ${MK}))">${glyph(v.icon, .9)}${ring}</g>`;
+      drawn.push(`<g class="mk ${cls}${art ? " art" : ""}" data-i="${i}"><circle class="halo" cx="${x}" cy="${y}"/>${i === cur ? `<circle class="halo h2" cx="${x}" cy="${y}"/><circle class="glow" cx="${x}" cy="${y}"/>` : ""}<g class="bob"><circle class="dot" cx="${x}" cy="${y}"/>${inner}</g></g>`);
     }
     mkG.innerHTML = leads.join("") + drawn.reverse().join("");
   }
