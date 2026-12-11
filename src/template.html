@@ -289,8 +289,8 @@ body.fullmap #lanes{display:none}
 /* A Roman standard beside the name of each Roman province. */
 .std{display:none;pointer-events:none}.std.on{display:inline}.std image{image-rendering:pixelated;transform:scale(min(var(--z,1),1.1))}
 .quiz .std{display:none}
-/* Walkers keep their size on screen from far off and grow as the reader comes close in (up to 1.8 times, --z). */
-.walker{pointer-events:none}.mapbox svg.walkmap{pointer-events:none;cursor:auto}.mapbox:has(#map.quiz) #walk{display:none}.wk{transform:scale(calc(var(--k) * max(1, var(--z,1))))}
+/* Walkers are small from far off and grow as the reader comes close in (--wz, walkSize). */
+.walker{pointer-events:none}.mapbox svg.walkmap{pointer-events:none;cursor:auto}.mapbox:has(#map.quiz) #walk{display:none}.wk{transform:scale(calc(var(--k) * var(--wz,1)))}
 /* Ships along the coast: they rock a little as they sail. */
 .ship{pointer-events:none}
 .ship .hull{fill:#5a3a1e;stroke:#2a1808;stroke-width:.6}.ship .sail{fill:#f1e7cf;stroke:#6b5a3a;stroke-width:.5}.ship .mast{stroke:#2a1808;stroke-width:.8}
@@ -993,13 +993,18 @@ function seenRect() {
 }
 const baseK = () => Math.min(2.1, Math.max(1, 1000 / fitPx()));
 const zoomSize = () => Math.min(1.8, Math.max(view.w > 900 ? .55 : .75, Math.sqrt(470 / view.w)));
+/* The walking and riding figures (--wz): small from far off, so the zoomed-out map stays calm, and growing faster than
+   the other symbols as the reader comes in, up to about three times their old size. */
+const walkSize = () => Math.min(3.2, Math.max(.45, .6 * Math.pow(1000 / view.w, .75)));
 /* --k and --z are read by thousands of shapes, so they are written only when they change; during a camera flight only
    when they have changed by a few per cent, and exactly when it lands. */
-let shownK = 0, shownZ = "";
+let shownK = 0, shownZ = "", shownW = "";
 const fitMap = (exact = true) => {
   const k = baseK() * view.w / 1000, z = zoomSize().toFixed(2);
   if (exact ? k.toFixed(3) !== shownK.toFixed(3) : Math.abs(k / shownK - 1) > .04) { shownK = k; maps.forEach(m => m.style.setProperty("--k", k.toFixed(3))); }
   if (z !== shownZ) { shownZ = z; maps.forEach(m => m.style.setProperty("--z", z)); }
+  const wz = walkSize().toFixed(2);
+  if (wz !== shownW) { shownW = wz; maps.forEach(m => m.style.setProperty("--wz", wz)); }
 };
 /* Sharp relief: only the pieces in view, and only when the screen shows more detail than the overview picture holds
    (DATA.relief.px pixels across its width). A piece stays once made. */

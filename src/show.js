@@ -88,7 +88,7 @@ function sprite(name) {
   return `<svg class="spr" x="${(-w / 2).toFixed(1)}" y="${(6 - h).toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" style="width:${w.toFixed(1)}px;height:${h.toFixed(1)}px" viewBox="0 0 ${m.w} ${m.size}"><image href="${m.east}" width="${m.w * m.frames}" height="${m.size}" data-f="${m.frames}" data-w="${m.w}"/></svg>`;
 }
 /* Close in, walkers are drawn bigger (see .wk in the template), so the gaps between them grow with them. */
-const grown = k => k * Math.max(1, zoomSize());
+const grown = k => k * walkSize();
 const walking = new Map();
 function walker(i) {
   const r = DATA.routes[i], line = svg.querySelector("#rtm" + i);
