@@ -222,7 +222,18 @@ const Sound = (() => {
     right: t => [0, 4, 7, 12].forEach((n, i) => pluck(hz(n), t + i * .09, .6, sfxBus)),
     near: t => [0, 7].forEach((n, i) => pluck(hz(n), t + i * .12, .5, sfxBus)),
     wrong: t => [-9, -12].forEach((n, i) => voice("horn", hz(n), t + i * .22, .4, .4, sfxBus)),
+    /* Stingers, as in strategy games: a short phrase of brass, horns and drums for a war, a death, a peace or a new era.
+       The era's music steps back while one plays (duck). Made here, not taken from any game. */
+    war: t => { duck(t, 3.2); for (let i = 0; i < 10; i++) drum(t + i * .06, .1 + i * .035, 82, sfxBus); drum(t + .62, .9, 55, sfxBus);
+      [[0, [-17, -10, -5], .5], [.62, [-17, -9, -5], .45], [1.05, [-19, -12, -7, 0], 1.9]].forEach(([d, ch, l]) => ch.forEach(n => voice("brass", hz(n), t + .1 + d, l, .3, sfxBus))); drum(t + 1.15, .8, 50, sfxBus); },
+    lament: t => { duck(t, 4.5); [[0, [-12, -5, 0, 3]], [1.6, [-14, -7, -2, 3]], [3.0, [-12, -5, 0, 3]]].forEach(([d, ch], k) => ch.forEach(n => voice("horn", hz(n), t + d, k === 2 ? 2.6 : 1.7, .26, sfxBus)));
+      voice("bell", hz(-12), t + .05, 3, .3, sfxBus); voice("bell", hz(-12), t + 3, 3, .22, sfxBus); },
+    peace: t => { duck(t, 3.5); [-12, -5, 0, 4, 7].forEach((n, i) => voice("horn", hz(n), t + i * .05, 3, .2, sfxBus)); [0, 4, 7, 12, 16].forEach((n, i) => pluck(hz(n), t + .2 + i * .16, .5, sfxBus)); voice("bell", hz(12), t + 1.1, 2, .1, sfxBus); },
+    era: t => { duck(t, 4); drum(t, .9, 58, sfxBus); [[0, [-12, -5, 0], .55], [.5, [-10, -3, 2], .5], [1.0, [-12, -5, 0, 4, 7], 2.6]].forEach(([d, ch, l]) => ch.forEach(n => voice("brass", hz(n), t + d, l, .26, sfxBus)));
+      drum(t + 1, .8, 52, sfxBus); voice("bell", hz(7), t + 1.05, 2.5, .12, sfxBus); },
   };
+  /* The era's music (recording or the page's own) steps back under a stinger and comes back. */
+  function duck(t, secs) { const g = musicBus.gain, was = prefs.music ? .5 : 0; if (!was) return; g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(.15, t + .25); g.setValueAtTime(.15, t + secs); g.linearRampToValueAtTime(was, t + secs + 1.8); }
 
   const running = () => on && ctx && ctx.state === "running";
   function play(name, delay = 0) {

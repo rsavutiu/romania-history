@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Romania, before Romania: an interactive history map</title>
 <meta name="description" content="An interactive history map of the lands of today’s Romania and around them, from Europe’s first modern humans to the end of antiquity: Dacians and Getae, Greek colonies, Roman Dacia, Goths, Huns and Avars.">
-<meta name="theme-color" content="#0e3039">
+<meta name="theme-color" content="#1b130c">
 <link rel="icon" type="image/png" href="/*ICON*/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Romania, before Romania">
@@ -19,7 +19,7 @@
    PICTURE: a large map of the Carpathian–Danube region, Black Sea in deep teal, no modern borders, ancient territories and numbered finds.
    COLOUR and TYPE: Black Sea teal ground, limestone land, Dacian gold, Roman crimson, Neolithic green; Cinzel (Roman capitals) + Source Sans 3.
    LAYOUT: title; map with the "now" card beside it; full-width ruler with controls; then the whole chronicle as one continuous list. */
-:root{color-scheme:dark;--bg:#0e3039;--bg2:#13404b;--bg3:#184d59;--ink:#eef2ee;--mute:#a9c0bf;--line:#2c5a64;--land:#cfd3c9;--land2:#f3f2ea;--sea:#164a56;--gold:#e0a62e}
+:root{color-scheme:dark;--bg:#1b130c;--bg2:#2a1d12;--bg3:#3a2817;--ink:#f2e7cd;--mute:#c8b48e;--line:#6e5432;--land:#cfd3c9;--land2:#f3f2ea;--sea:#1c3c46;--gold:#dcaa48;--bronze:#a87c36;--bronze2:#e2c27a;--dark:#120b05}
 :root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
@@ -34,7 +34,7 @@ h1{font:700 clamp(32px,5vw,52px)/1.05 Cinzel,Georgia,serif;margin:0 0 10px;text-
 .mapbox svg.panning,.mapbox svg.panning .mk{cursor:grabbing}
 .mapbox svg:focus-visible{outline:3px solid var(--gold);outline-offset:-3px}
 .zbtns{position:absolute;right:8px;top:8px;display:flex;flex-direction:column;gap:6px}
-.zbtns button{width:44px;height:44px;border-radius:8px;border:1px solid var(--line);background:#0e3039e0;color:var(--ink);font:600 22px/1 "Source Sans 3",sans-serif;cursor:pointer}
+.zbtns button{width:44px;height:44px;border-radius:8px;border:1px solid var(--line);background:#1b130ce0;color:var(--ink);font:600 22px/1 "Source Sans 3",sans-serif;cursor:pointer}
 @media(max-width:600px),(max-height:500px){.zbtns{flex-direction:row}.zbtns button{width:36px;height:36px;font-size:19px}}
 @media(max-width:360px){.zbtns{gap:4px}.zbtns button{width:32px;height:32px;font-size:17px}.mapbox .zbtns svg{width:19px;height:19px}}
 /* Land and sea: the terrain picture carries the colour (green plains, brown mountains); the sea shows its depth.
@@ -47,7 +47,7 @@ h1{font:700 clamp(32px,5vw,52px)/1.05 Cinzel,Georgia,serif;margin:0 0 10px;text-
 .noterrain :is(.nbr,.ro){fill:var(--land2)}
 .noterrain .sea{fill:var(--sea)}
 .noterrain :is(.seabed,.surf,.wash,.borderline){display:none}
-.roline{fill:none;stroke:#0e3039;stroke-width:calc(2.2px*var(--k));stroke-dasharray:calc(7px*var(--k)) calc(4px*var(--k));stroke-linejoin:round}
+.roline{fill:none;stroke:#1b130c;stroke-width:calc(2.2px*var(--k));stroke-dasharray:calc(7px*var(--k)) calc(4px*var(--k));stroke-linejoin:round}
 .riv{fill:none;stroke:#3f86a8;stroke-opacity:.85;stroke-width:calc(.8px*var(--k));stroke-linecap:round;stroke-linejoin:round}
 .riv.major{stroke-opacity:1;stroke-width:calc(1.5px*var(--k))}
 .danube{fill:none;stroke:#2f7fa6;stroke-width:calc(2.6px*var(--k));stroke-linecap:round;stroke-linejoin:round}
@@ -93,9 +93,9 @@ h1{font:700 clamp(32px,5vw,52px)/1.05 Cinzel,Georgia,serif;margin:0 0 10px;text-
 .pl.has{cursor:pointer}
 .pl.has .sym{stroke:#fff;stroke-width:1.3}
 .pl,.work,.raid{cursor:help}
-.lead{stroke:#0e3039;stroke-width:calc(1.2px*var(--k))}
-.anchor{fill:#0e3039;stroke:#f3f2ea;stroke-width:calc(.8px*var(--k));r:calc(2.6px*var(--k))}
-.tip{position:absolute;z-index:2;max-width:min(280px,80%);padding:5px 9px;border-radius:6px;background:#08222af2;border:1px solid var(--gold);color:var(--ink);font-size:14px;line-height:1.35;pointer-events:none}
+.lead{stroke:#1b130c;stroke-width:calc(1.2px*var(--k))}
+.anchor{fill:#1b130c;stroke:#f3f2ea;stroke-width:calc(.8px*var(--k));r:calc(2.6px*var(--k))}
+.tip{position:absolute;z-index:2;max-width:min(280px,80%);padding:5px 9px;border-radius:6px;background:#120b05f2;border:1px solid var(--gold);color:var(--ink);font-size:14px;line-height:1.35;pointer-events:none}
 .tip[hidden]{display:none}
 .pl text{font:600 13px Cinzel,Georgia,serif;fill:#5a160c;paint-order:stroke;stroke:#f3f2ea;stroke-width:2.8px;transform:translate(calc(var(--lx,0px) * var(--z,1)),calc(var(--ly,0px) * var(--z,1)))}
 .pl.fort text{font-size:11.5px}
@@ -137,14 +137,15 @@ h1{font:700 clamp(32px,5vw,52px)/1.05 Cinzel,Georgia,serif;margin:0 0 10px;text-
 /* Hidden areas are also made invisible, so that the browser does not draw them at all during camera flights. */
 .reg,.edge{opacity:0;visibility:hidden;transition:opacity .45s,visibility .45s;pointer-events:none;stroke-linejoin:round}
 .reg.on,.edge.on{visibility:visible}
-.reg{stroke:var(--c);stroke-width:calc(1.6px*var(--k));fill:color-mix(in srgb,var(--c) 9%,transparent)}
+/* Grand-strategy look: each realm tinted over the land, with a dark ink outline and a band of its colour inside. Keep BAND and drawRegions in step. */
+.reg{stroke:color-mix(in srgb,var(--c) 62%,#140c04);stroke-width:calc(2.2px*var(--k));fill:color-mix(in srgb,var(--c) 26%,transparent)}
 .reg.on,.edge.on{opacity:1}
 .reg.on{pointer-events:visiblePainted;cursor:pointer}
-.reg.on:hover{fill:color-mix(in srgb,var(--c) 28%,transparent);stroke-width:calc(2.6px*var(--k))}
-.reg.on.sel{fill:color-mix(in srgb,var(--c) 32%,transparent);stroke-width:calc(3.5px*var(--k))}
-.edge{fill:none;stroke:var(--c);stroke-opacity:.34;stroke-width:calc(14px*var(--k))}
-.edge.roman{stroke-opacity:.2;stroke-width:calc(5px*var(--k))}
-.reg.roman{stroke-width:calc(.8px*var(--k));stroke-opacity:.75}
+.reg.on:hover{fill:color-mix(in srgb,var(--c) 40%,transparent);stroke-width:calc(3px*var(--k))}
+.reg.on.sel{fill:color-mix(in srgb,var(--c) 46%,transparent);stroke-width:calc(3.8px*var(--k))}
+.edge{fill:none;stroke:var(--c);stroke-opacity:.5;stroke-width:calc(14px*var(--k))}
+.edge.roman{stroke-opacity:.34;stroke-width:calc(6px*var(--k))}
+.reg.roman{stroke-width:calc(1.1px*var(--k));stroke-opacity:.85}
 /* The edge of the empire as a whole, far heavier than the lines between its provinces. */
 #limes,#limes *{pointer-events:none}
 /* The mask covers hairline slits between provinces; zoomed far in it narrows, or it would swallow the frontier itself. */
@@ -162,11 +163,11 @@ h1{font:700 clamp(32px,5vw,52px)/1.05 Cinzel,Georgia,serif;margin:0 0 10px;text-
 .advancing path.reg.roman,.advancing path.edge.roman{opacity:0!important;transition:none}
 .reg.roman,.edge.roman{transition:opacity .8s,visibility .8s}
 .quiz #limes{display:none}
-.edge.dacian{stroke-opacity:.36;stroke-width:calc(13px*var(--k))}
-.edge.people,.edge.culture,.edge.other{stroke-opacity:.2;stroke-width:calc(26px*var(--k))}
+.edge.dacian{stroke-opacity:.52;stroke-width:calc(13px*var(--k))}
+.edge.people,.edge.culture,.edge.other{stroke-opacity:.34;stroke-width:calc(24px*var(--k))}
 .road,.roadbed,.work-x,.riv,.danube,.lake,.roline,.nbr+.ro{pointer-events:none}
 .people{--c:#5a4a90}
-.reg.people{stroke-dasharray:calc(6px*var(--k)) calc(4px*var(--k));fill:color-mix(in srgb,var(--c) 19%,transparent)}
+.reg.people{stroke-dasharray:calc(9px*var(--k)) calc(4px*var(--k));fill:color-mix(in srgb,var(--c) 30%,transparent)}
 [data-r=dacia-goths]{--c:#2f5f96}[data-r=dacia-left]{--c:#7a6248}[data-r=gepids-early]{--c:#16707a}
 [data-r=getae]{--c:#a86e12}[data-r=agathyrsi]{--c:#7a5a9a}[data-r=celts]{--c:#1f7a52}[data-r=scythians]{--c:#a0452a}[data-r=bastarnae]{--c:#4f6a3a}
 [data-r=costoboci]{--c:#7a6a2a}[data-r=carpi]{--c:#c2560f}[data-r=iazyges],[data-r=iazyges-118]{--c:#7b3478}[data-r=roxolani]{--c:#8a3f66}[data-r=goths]{--c:#2f5f96}
@@ -175,30 +176,33 @@ h1{font:700 clamp(32px,5vw,52px)/1.05 Cinzel,Georgia,serif;margin:0 0 10px;text-
 .dacian{--c:#b37a0c}
 .roman{--c:#a3231c}
 .culture,.other{--c:#2c7d64}
-.reg.culture,.reg.other{stroke-dasharray:calc(3px*var(--k)) calc(3px*var(--k))}
+.reg.culture,.reg.other{stroke-dasharray:calc(5px*var(--k)) calc(3px*var(--k));fill:color-mix(in srgb,var(--c) 20%,transparent)}
 /* A new Roman or Dacian border draws itself, then fills. */
 @media(prefers-reduced-motion:no-preference){
 .reg.drawn.fresh{animation:drawon 2.2s ease-in-out 1}
 .edge.fresh{animation:bandin 2.2s ease-out 1}}
 @keyframes drawon{0%{stroke-dasharray:0 1;fill-opacity:0;stroke-width:calc(3.2px*var(--k))}65%{stroke-dasharray:1 0;fill-opacity:0;stroke-width:calc(3.2px*var(--k))}100%{stroke-dasharray:1 0;fill-opacity:1}}
 @keyframes bandin{0%,40%{stroke-width:0}100%{}}
-.rlab{font:600 calc(12.5px*var(--k)) Cinzel,Georgia,serif;letter-spacing:.14em;fill:#3b2a10;paint-order:stroke;stroke:#f3f2eacc;stroke-width:calc(3px*var(--k));text-anchor:middle;opacity:0;transition:opacity .45s;pointer-events:none}
-.rlab.on{opacity:.9}
+/* Realm names, large and curved along each area (labelArc in the build), in map units so they grow with the map, kept between
+   11 and 64 screen pixels. */
+.rarc{fill:none;stroke:none;pointer-events:none}
+.rlab{font:700 clamp(calc(11px*var(--k)),var(--fs),calc(64px*var(--k))) Cinzel,Georgia,serif;letter-spacing:.24em;text-transform:uppercase;fill:#2a1806;fill-opacity:.78;paint-order:stroke;stroke:#f6ead0;stroke-opacity:.45;stroke-width:calc(2.2px*var(--k));stroke-linejoin:round;text-anchor:middle;dominant-baseline:central;opacity:0;transition:opacity .45s;pointer-events:none}
+.rlab.on{opacity:1}
 .seal{font:600 calc(15px*var(--k)) Cinzel,Georgia,serif;fill:#8cc3cf;letter-spacing:.08em;text-anchor:middle;opacity:.8}
-.rolab{font:700 calc(19px*var(--k)) Cinzel,Georgia,serif;fill:#0e303926;text-anchor:middle;letter-spacing:.15em}
-.town circle{fill:#0e3039;r:calc(2.6px*var(--k))}
+.rolab{font:700 calc(19px*var(--k)) Cinzel,Georgia,serif;fill:#1b130c26;text-anchor:middle;letter-spacing:.15em}
+.town circle{fill:#1b130c;r:calc(2.6px*var(--k))}
 .town text{font:600 calc(11px*var(--k)) "Source Sans 3",sans-serif;fill:#2a4248;paint-order:stroke;stroke:#f3f2ea;stroke-width:calc(2.5px*var(--k))}
 .hidetowns .town{display:none}
 .mk{cursor:pointer}
-.mk .dot{r:calc(11px*var(--k));fill:var(--gold);stroke:#0e3039;stroke-width:calc(1.5px*var(--k))}
-.mk .glyph{pointer-events:none;color:#0e3039}
+.mk .dot{r:calc(11px*var(--k));fill:var(--gold);stroke:#1b130c;stroke-width:calc(1.5px*var(--k))}
+.mk .glyph{pointer-events:none;color:#1b130c}
 .mk.fut .glyph{color:#7d8f8b}
 .mk .photo{pointer-events:none}
 .mk.pic .dot{r:calc(19px*var(--k));fill:#fff}
 .mk.act.pic .dot{r:calc(30px*var(--k));stroke-width:calc(4px*var(--k))}
 .mk.act.pic .halo{r:calc(30px*var(--k))}
-.badge circle{fill:var(--gold);stroke:#0e3039;stroke-width:1}
-.badge .glyph{color:#0e3039}
+.badge circle{fill:var(--gold);stroke:#1b130c;stroke-width:1}
+.badge .glyph{color:#1b130c}
 .bt{display:none;cursor:help}.bt.on{display:inline}
 .bt circle{fill:#fff4ec99;stroke:#8c1d10;stroke-width:1.2}
 .bt.vague circle{stroke-dasharray:2.5 2}
@@ -222,7 +226,7 @@ h1{font:700 clamp(32px,5vw,52px)/1.05 Cinzel,Georgia,serif;margin:0 0 10px;text-
 @keyframes sway{0%,100%{transform:none}25%{transform:rotate(-11deg) scaleX(.88)}50%{transform:rotate(2deg) scaleX(1.06)}75%{transform:rotate(11deg) scaleX(.9)}}
 /* Story mode, chapter cards, sound button and map effects. */
 .mapwrap{position:relative}
-.storybtn{position:absolute;left:8px;top:8px;z-index:3;display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 16px;border-radius:999px;border:2px solid #fff3cc;background:var(--gold);color:#0e3039;font:700 15px Cinzel,Georgia,serif;cursor:pointer;box-shadow:0 4px 14px #0007}
+.storybtn{position:absolute;left:8px;top:8px;z-index:3;display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 16px;border-radius:999px;border:2px solid #fff3cc;background:var(--gold);color:#1b130c;font:700 15px Cinzel,Georgia,serif;cursor:pointer;box-shadow:0 4px 14px #0007}
 .storybtn[hidden]{display:none}
 /* Three pulses only: a box-shadow animation cannot run off the main thread, and running forever it repainted the page
    on every frame (on a phone, 14% of the main thread with nothing else happening). */
@@ -233,7 +237,7 @@ h1{font:700 clamp(32px,5vw,52px)/1.05 Cinzel,Georgia,serif;margin:0 0 10px;text-
 body.telling .rulerbox{position:static}
 /* The event card beside the map would give a map question away. */
 body.quizzing .now,body.quizzing .borders{visibility:hidden}
-.zbtns button[aria-pressed=true]{background:var(--gold);color:#0e3039}
+.zbtns button[aria-pressed=true]{background:var(--gold);color:#1b130c}
 /* Full screen: the map fills the window above the ruler; everything else steps aside. --rulerh is the ruler's height. */
 body.fullmap{overflow:hidden}
 body.fullmap header.band,body.fullmap .toolbar,body.fullmap .borders,body.fullmap .stage>div>.legend,body.fullmap .now,body.fullmap .band.chron,body.fullmap .band.foot{display:none!important}
@@ -247,8 +251,8 @@ body.fullmap #lanes{display:none}
 .eracard.in{opacity:1}
 .eracard.passing{pointer-events:none}
 .eracard.passing .box{pointer-events:auto;cursor:pointer}
-.eracard.choose{background:#06191fd9}
-.eracard .box{margin:auto;max-width:560px;width:100%;background:#0e3039f5;border:1px solid var(--gold);border-radius:12px;padding:14px 18px;box-shadow:0 18px 50px #000a;transform:scale(.94);transition:transform .5s}
+.eracard.choose{background:#0d0804d9}
+.eracard .box{margin:auto;max-width:560px;width:100%;background:#1b130cf5;border:1px solid var(--gold);border-radius:12px;padding:14px 18px;box-shadow:0 18px 50px #000a;transform:scale(.94);transition:transform .5s}
 .eracard.in .box{transform:none}
 .eracard .head{display:flex;gap:14px;align-items:center;margin-top:6px}
 .eracard .head img{width:64px;height:96px;object-fit:contain;image-rendering:pixelated;background:#e9e4d4;border-radius:8px;flex:none}
@@ -258,7 +262,7 @@ body.fullmap #lanes{display:none}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
 .row label{display:inline-flex;gap:6px;align-items:center;margin-right:auto;font-size:14px}
 .eracard button,.story button{min-height:40px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:600 14px "Source Sans 3",sans-serif;cursor:pointer;padding:4px 14px}
-.eracard button.go,.story button.go{background:var(--gold);border-color:var(--gold);color:#0e3039}
+.eracard button.go,.story button.go{background:var(--gold);border-color:var(--gold);color:#1b130c}
 .story button:disabled{opacity:.35;cursor:default}
 .chapters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
 .eracard .chapters button{display:flex;gap:10px;align-items:center;text-align:left;padding:6px 10px}
@@ -266,7 +270,7 @@ body.fullmap #lanes{display:none}
 .eracard .chapters button:hover{background:var(--bg3);border-color:var(--gold)}
 .chapters img{width:34px;height:51px;object-fit:contain;image-rendering:pixelated;background:#e9e4d4;border-radius:5px;flex:none}
 .chapters b{display:block;font-size:14px;line-height:1.25}.chapters small{color:var(--mute);font-size:12px}
-.story{position:relative;overflow:hidden;margin-top:8px;background:#0e3039f2;border:1px solid var(--gold);border-radius:10px;padding:12px 14px}
+.story{position:relative;overflow:hidden;margin-top:8px;background:#1b130cf2;border:1px solid var(--gold);border-radius:10px;padding:12px 14px}
 .story[hidden]{display:none}
 .story h3{font:700 clamp(17px,1.7vw,21px)/1.2 Cinzel,Georgia,serif;margin:3px 0 0}
 .story h3 span{color:var(--gold);font:700 14px "Source Sans 3",sans-serif;margin-right:6px}
@@ -340,9 +344,9 @@ body.fullmap #lanes{display:none}
 .mapbox svg.quiz{cursor:crosshair}
 .quiz #moves,.quiz #mk,.quiz .pl,.quiz .bt,.quiz .raid,.quiz .route,.quiz .wlab,.quiz .work,.quiz .fig,.quiz .rlab,.quiz #walk{display:none}
 .quiz .reg{pointer-events:none}
-.qline{stroke:#0e3039;stroke-width:calc(2.5px*var(--k));stroke-dasharray:calc(6px*var(--k)) calc(4px*var(--k))}
-.qguess{fill:#fff;stroke:#8c1d10;stroke-width:3}.qtrue{fill:var(--gold);stroke:#0e3039;stroke-width:2.5}
-.qtxt{font:700 12.5px "Source Sans 3",sans-serif;fill:#0e3039;paint-order:stroke;stroke:#fff;stroke-width:3.5;text-anchor:middle}
+.qline{stroke:#1b130c;stroke-width:calc(2.5px*var(--k));stroke-dasharray:calc(6px*var(--k)) calc(4px*var(--k))}
+.qguess{fill:#fff;stroke:#8c1d10;stroke-width:3}.qtrue{fill:var(--gold);stroke:#1b130c;stroke-width:2.5}
+.qtxt{font:700 12.5px "Source Sans 3",sans-serif;fill:#1b130c;paint-order:stroke;stroke:#fff;stroke-width:3.5;text-anchor:middle}
 .mk .mkart,.mk .mkart image{image-rendering:pixelated;pointer-events:none}
 .mkart .sway{animation:sway64 1.6s ease-in-out infinite alternate;transform-origin:32px 62px}
 /* The event's writing on the map. */
@@ -355,7 +359,7 @@ body.fullmap #lanes{display:none}
 #cap .cd{font:700 11px "Source Sans 3",sans-serif;fill:#7a4a14;letter-spacing:.04em;text-transform:uppercase}
 #cap .ct{font:700 15px Cinzel,Georgia,serif;fill:#3a1c06}
 #cap .cb{font:400 13px "Source Sans 3",sans-serif;fill:#2b1d0e}
-.mkname{cursor:pointer}.mkname text{font:700 12px "Source Sans 3",sans-serif;fill:#0e3039;stroke:#f6f3e6;stroke-width:3.5px;stroke-linejoin:round;paint-order:stroke}
+.mkname{cursor:pointer}.mkname text{font:700 12px "Source Sans 3",sans-serif;fill:#1b130c;stroke:#f6f3e6;stroke-width:3.5px;stroke-linejoin:round;paint-order:stroke}
 .mkname.fut{opacity:.7}
 .capbar{position:absolute;left:124px;right:60px;top:8px;z-index:2;display:flex;gap:10px;align-items:center;text-align:left;max-width:560px;margin:0 auto;padding:8px 12px;border-radius:10px;border:2px solid #7a5a2a;background:linear-gradient(#f4ead0,#e8d9b0);color:#2b1d0e;box-shadow:0 6px 16px #0008;font:400 13.5px/1.35 "Source Sans 3",sans-serif;cursor:pointer;box-shadow:0 8px 18px #0008}
 .capbar[hidden]{display:none}.mapbox .capbar svg{position:static;overflow:hidden;cursor:pointer}.mapbox .capbar>svg{width:56px;height:56px;flex:none;image-rendering:pixelated}.capbar>svg image{image-rendering:pixelated}
@@ -421,7 +425,7 @@ body.fullmap #lanes{display:none}
 .pagelink{display:inline-block;margin-top:8px;font-size:14px;color:var(--gold)}
 /* Notices of emperors' deaths and accessions (show.js, rulerNotice). */
 .notices{position:absolute;left:50%;top:10px;transform:translateX(-50%);z-index:29;display:flex;flex-direction:column;gap:6px;pointer-events:none;width:min(420px,calc(100% - 120px))}
-.notice{display:flex;align-items:center;gap:10px;background:#1b2b30f0;color:#f3ead2;border:1px solid var(--gold);border-radius:8px;padding:6px 10px;box-shadow:0 6px 16px #0008;font:14px/1.3 "Source Sans 3",sans-serif;transition:opacity .6s}
+.notice{display:flex;align-items:center;gap:10px;background:#2a1d12f0;color:#f3ead2;border:1px solid var(--gold);border-radius:8px;padding:6px 10px;box-shadow:0 6px 16px #0008;font:14px/1.3 "Source Sans 3",sans-serif;transition:opacity .6s}
 .notice img{width:40px;height:40px;border-radius:50%;object-fit:cover;flex:none}
 .notice b{font-family:Cinzel,Georgia,serif;color:var(--gold)}
 .notice.out{opacity:0}
@@ -463,14 +467,14 @@ body.fullmap #lanes{display:none}
 .gal svg{width:100%;max-width:128px;aspect-ratio:2/3;background:#e9e4d4;border-radius:8px}
 .gal image,.panel .portrait image{image-rendering:pixelated}
 .gal.sites button{align-items:flex-start;text-align:left;padding:12px 14px}
-.gal.sites img{width:100%;height:104px;object-fit:cover;border-radius:6px;background:#08222a}
+.gal.sites img{width:100%;height:104px;object-fit:cover;border-radius:6px;background:#120b05}
 .gal b{font-size:15px;line-height:1.25}.gal small{font-size:12.5px;color:var(--mute);line-height:1.3}
-.mk text{font:700 calc(11.5px*var(--k)) "Source Sans 3",sans-serif;fill:#0e3039;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.mk text{font:700 calc(11.5px*var(--k)) "Source Sans 3",sans-serif;fill:#1b130c;text-anchor:middle;dominant-baseline:central;pointer-events:none}
 .mk.fut .dot{fill:#f3f2ea;stroke:#9aa8a4}
 /* The events before and after the current one are only small beads. */
 .mk.quiet .dot{r:calc(5.5px*var(--k))}.mk.quiet{opacity:.9}.mk.quiet.fut{opacity:.5}
 /* With a picture of its own, a small marker needs no bead: the circle only takes the taps. */
-.mk.quiet.art .dot{r:calc(11px*var(--k));fill:transparent;stroke:transparent}.mk.quiet.art:hover .dot{fill:#fbf6e6;stroke:#0e3039}
+.mk.quiet.art .dot{r:calc(11px*var(--k));fill:transparent;stroke:transparent}.mk.quiet.art:hover .dot{fill:#fbf6e6;stroke:#1b130c}
 .mk.fut{opacity:.62}
 .mk.fut text{fill:#7d8f8b}
 .mk.act .dot{r:calc(15px*var(--k));fill:#fff;stroke:var(--gold);stroke-width:calc(3px*var(--k))}
@@ -512,7 +516,7 @@ body.fullmap #lanes{display:none}
 .pics{margin:0 0 8px}
 .pics figure{margin:0}
 .pics figure+figure{margin-top:12px}
-.pics img{display:block;width:100%;height:clamp(170px,23vh,300px);object-fit:contain;background:#08222a;border-radius:7px}
+.pics img{display:block;width:100%;height:clamp(170px,23vh,300px);object-fit:contain;background:#120b05;border-radius:7px}
 .pics figcaption{margin-top:6px;font-size:13px;line-height:1.4;color:var(--ink)}
 .pics figcaption small{display:block;font-size:11.5px;color:var(--mute);overflow-wrap:anywhere}
 .pics a,.credits a{color:inherit}
@@ -524,10 +528,10 @@ body.fullmap #lanes{display:none}
 @media(min-width:901px){.now .card,.now .panel{overflow-y:auto}}
 .card:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .count{font-size:13px;color:var(--mute);margin-top:10px}
-.rulerbox{margin-top:12px;background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:8px 12px 2px;position:sticky;bottom:8px;z-index:5;box-shadow:0 -10px 30px #0e303999}
+.rulerbox{margin-top:12px;background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:8px 12px 2px;position:sticky;bottom:8px;z-index:5;box-shadow:0 -10px 30px #1b130c99}
 .ctl{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .ctl button{min-height:44px;min-width:44px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:600 15px "Source Sans 3",sans-serif;cursor:pointer}
-.ctl button.play{background:var(--gold);color:#0e3039;border-color:var(--gold);min-width:92px}
+.ctl button.play{background:var(--gold);color:#1b130c;border-color:var(--gold);min-width:92px}
 .ctl button:disabled{opacity:.35;cursor:default}
 /* On touch screens the arrows to the previous and next event are big targets with a big glyph. */
 @media(pointer:coarse){.ctl #prev,.ctl #next{min-width:64px;min-height:54px;font-size:30px;font-weight:700;line-height:1}}
@@ -550,17 +554,17 @@ body.fullmap #lanes{display:none}
 .ruler{position:relative;height:70px;margin-top:4px;touch-action:none;cursor:ew-resize;outline:none;border-radius:6px}
 .ruler:focus-visible{box-shadow:0 0 0 3px var(--gold)}
 .ruler svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-.rb{fill:#0e3039}.rb.on{fill:#21606d}
+.rb{fill:#1b130c}.rb.on{fill:#21606d}
 .rbl{font:600 12.5px Cinzel,Georgia,serif;fill:var(--mute);text-anchor:middle;pointer-events:none}
 .rbl.on{fill:var(--ink)}
 .tk{stroke:#6f9298;stroke-width:1}
 .tkl{font:13px "Source Sans 3",sans-serif;fill:var(--mute);text-anchor:middle}
-.ed{fill:var(--gold);stroke:#0e3039;stroke-width:1.5}
+.ed{fill:var(--gold);stroke:#1b130c;stroke-width:1.5}
 .ed.fut{fill:#4e7880}
 .ed.act{fill:#fff;stroke:var(--gold);stroke-width:2.5}
 .brk{fill:none;stroke:var(--mute);stroke-width:1.5}
 .hl{stroke:var(--ink);stroke-width:2}
-.hk{fill:var(--ink);stroke:#0e3039;stroke-width:2}
+.hk{fill:var(--ink);stroke:#1b130c;stroke-width:2}
 button:focus-visible,.ev:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .chron h2{font:700 clamp(24px,3vw,32px)/1.1 Cinzel,Georgia,serif;margin:0 0 4px}
 .chron .sub{color:var(--mute);margin:0 0 18px}
@@ -568,7 +572,7 @@ button:focus-visible,.ev:focus-visible{outline:3px solid var(--gold);outline-off
 .eh span{font:14px "Source Sans 3",sans-serif;color:var(--mute)}
 .evs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:8px}
 .ev{display:grid;grid-template-columns:72px minmax(0,1fr);grid-template-rows:auto 1fr;column-gap:12px;row-gap:2px;align-content:start;padding:12px 14px;border-radius:8px;background:var(--bg2);border:1px solid transparent;cursor:pointer;text-align:left;color:inherit;font:inherit;width:100%;min-height:44px}
-.ev img{grid-row:span 2;width:72px;height:72px;object-fit:cover;border-radius:6px;background:#08222a}
+.ev img{grid-row:span 2;width:72px;height:72px;object-fit:cover;border-radius:6px;background:#120b05}
 .ev .d{font-size:13px;color:var(--gold);font-weight:700}
 .ev b{display:block;font-size:16px;line-height:1.3}
 .ev small{color:var(--mute);font-size:13px}
@@ -604,6 +608,42 @@ header .wrap,main.band>.wrap{max-width:1760px}
 .pl .vex text{display:inline;transform:none;animation:none;font:700 10px Cinzel,Georgia,serif;fill:#fff0b8;stroke:#4a0703;stroke-width:2px;text-anchor:middle}
 .pl .vex text.sm{font-size:8px}
 .pl .vex text.big{font-size:12.5px}
+
+/* ---- Grand-strategy skin: carved dark wood, bronze frames, round medallion buttons, the map behind a framed glass.
+   Plain CSS laid over the rules above; the frame and vignette on the map are one still layer above it (no blend modes,
+   so moving the map costs nothing more). ---- */
+body{background:#1b130c repeating-linear-gradient(93deg,#ffffff03 0 2px,#00000000 2px 7px,#0000000d 7px 9px,#00000000 9px 15px),radial-gradient(ellipse at 50% 0,#3a2817,#1b130c 70%);background-attachment:fixed}
+h1,h2,h3{color:var(--bronze2);text-shadow:0 1px 0 #000,0 0 12px #0008}
+h1{letter-spacing:.04em}
+.mapbox{border-radius:4px;box-shadow:0 0 0 2px var(--dark),0 0 0 5px var(--bronze),0 0 0 6px var(--bronze2),0 0 0 9px #5a3f1a,0 0 0 11px var(--dark),0 22px 44px #000c}
+.mapbox::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;border-radius:inherit;
+  background:radial-gradient(ellipse at 50% 50%,#0000 58%,#1e10044d 82%,#1e100499 100%),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .24 0 0 0 0 .1 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)' opacity='.33'/%3E%3C/svg%3E");
+  box-shadow:inset 0 0 0 1px #0008,inset 0 0 26px #1e1004aa}
+.zbtns,.storybtn,.capbar,.tip,.movebar{z-index:3}
+.mapread{z-index:5}
+.zbtns button{border-radius:50%;border:2px solid var(--bronze);background:radial-gradient(circle at 35% 30%,#5a3f22,#2a1b0d 70%);color:var(--bronze2);box-shadow:0 0 0 1px var(--dark),inset 0 1px 0 #ffffff26,inset 0 -2px 4px #0009,0 3px 6px #000a;text-shadow:0 1px 0 #000}
+.zbtns button:hover{border-color:var(--bronze2);color:#fff3d0}
+.zbtns button[aria-pressed=true]{background:radial-gradient(circle at 35% 30%,#f2cf7c,#a8741f 75%);color:#2a1806}
+.storybtn{border:2px solid var(--bronze2);background:linear-gradient(#e7bb5c,#a8741f);color:#2a1806;box-shadow:0 0 0 1px var(--dark),inset 0 1px 0 #fff6,0 3px 8px #000a;font-family:Cinzel,Georgia,serif}
+/* Framed panels: wood inside a bronze rim with a dark inner line and a rivet in each corner. */
+.card,.panel,.rulerbox,.story,.eracard .box,#hits,.notice{border:2px solid var(--bronze)!important;border-radius:6px;
+  background:linear-gradient(#ffffff08,#0000 40%),repeating-linear-gradient(92deg,#ffffff04 0 3px,#0000 3px 9px,#00000014 9px 11px,#0000 11px 18px),var(--bg2);
+  box-shadow:0 0 0 1px var(--dark),inset 0 0 0 1px var(--dark),inset 0 0 0 3px #e2c27a22,inset 0 0 24px #0008,0 10px 26px #000b}
+.card,.panel,.eracard .box{position:relative}
+.card::before,.panel::before,.rulerbox::before,.eracard .box::before{content:"";position:absolute;inset:3px;pointer-events:none;border-radius:4px;
+  --rv:radial-gradient(circle at 50% 50%,var(--bronze2) 0 1.6px,#5a3f1a 2.2px 3px,#0000 3.5px);
+  background:var(--rv) left top/8px 8px no-repeat,var(--rv) right top/8px 8px no-repeat,var(--rv) left bottom/8px 8px no-repeat,var(--rv) right bottom/8px 8px no-repeat}
+.rulerbox{box-shadow:0 0 0 1px var(--dark),inset 0 0 0 1px var(--dark),inset 0 0 0 3px #e2c27a22,inset 0 0 24px #0008,0 -10px 30px #000c}
+/* Buttons: carved plaques with a bronze edge; the main ones gilded. */
+.ctl button,.panel button,.eracard button,.story button,#allrulers button,.layers summary{border:1px solid var(--bronze)!important;border-radius:4px;background:linear-gradient(#4a331d,#2a1b0d);color:var(--ink);box-shadow:inset 0 1px 0 #ffffff1f,inset 0 -2px 3px #0008,0 2px 4px #0009;text-shadow:0 1px 0 #000}
+.ctl button:hover,.panel button:hover,.eracard button:hover,.story button:hover,#allrulers button:hover,.layers summary:hover{border-color:var(--bronze2)!important;color:#fff3d0}
+.ctl button.play,.eracard button.go,.story button.go{background:linear-gradient(#e7bb5c,#a8741f);color:#2a1806;text-shadow:0 1px 0 #fff5;font-family:Cinzel,Georgia,serif;font-weight:700}
+#rnow button{border:2px solid var(--bronze);background:linear-gradient(#6e2219,#3e110c);box-shadow:inset 0 1px 0 #ffffff26,0 2px 5px #000a}
+.finder input{border:1px solid var(--bronze);border-radius:4px;background:#120b05;color:var(--ink);box-shadow:inset 0 2px 5px #000c}
+.ev,.gal button,.types figure{background:var(--bg2);border:1px solid #6e543255}
+.ev.act{border-color:var(--bronze2);background:var(--bg3);box-shadow:inset 0 0 0 1px var(--dark),0 0 12px #dcaa4833}
+.tip{background:linear-gradient(#f4e7c6,#e6d3a3);color:#2a1806;border:2px solid var(--bronze);border-radius:4px;box-shadow:0 0 0 1px var(--dark),0 6px 14px #000a}
+.pics img,.ev img,.gal.sites img{background:#120b05}
 </style>
 </head>
 <body>
@@ -915,9 +955,9 @@ svg.innerHTML =
    ${DATA.towns.map(t => `<g class="town"><circle cx="${t.xy[0]}" cy="${t.xy[1]}"/><text x="${t.xy[0] + 6}" y="${t.xy[1] - 5}">${esc(t.n)}</text></g>`).join("")}
    ${DATA.places.map((p, i) => [p, i]).sort((a, b) => !!a[0].leg - !!b[0].leg).map(([p, i]) => `<g class="pl ${esc(p.kind)}${p.major ? " major" : ""}${p.info ? " has" : ""}" data-p="${i}"><g ${at2(p.xy)}><g class="s"><circle class="hit" r="${p.kind === "capital" ? 12 : 6.5}"/>${CAPITAL_ART[p.n] && DATA.icons?.[CAPITAL_ART[p.n]] ? `<image class="capart" href="${DATA.icons[CAPITAL_ART[p.n]]}" x="-13" y="-17" width="26" height="26"/>` : SITE[p.kind] || SITE.city}</g><text x="5" y="11">${esc(p.n.replace(/, Greek city$/, ""))}</text>${(p.leg || []).map(vexillum).join("")}</g></g>`).join("")}
    ${DATA.raids.map((r, i) => `<g class="raid" data-a="${i}"><g style="transform:translate(${r.xy[0]}px,${r.xy[1]}px) scale(var(--k))">${sprite64Raid(i)}</g><text x="${r.xy[0]}" y="${r.xy[1] - 12}">${esc(r.n)}</text></g>`).join("")}
-   ${DATA.regions.map(r => `<text class="rlab" data-r="${esc(r.id)}" x="${r.c[0]}" y="${r.c[1]}">${esc(r.short)}</text>`).join("")}
+   ${DATA.regions.map(r => `<path id="ra-${esc(r.id)}" class="rarc" d="${r.arc.d}"/><text class="rlab" data-r="${esc(r.id)}" style="--fs:${r.arc.fs}px"><textPath href="#ra-${esc(r.id)}" startOffset="50%">${esc(r.short)}</textPath></text>`).join("")}
    ${DATA.standard ? DATA.regions.filter(r => r.kind === "roman").map(r => `<g class="std" data-r="${esc(r.id)}" ${at2(r.c)}><g transform="translate(${-r.short.length * 4.9 - 4} -5)"><image href="${DATA.standard}" x="-86" y="-50" width="86" height="86"/></g></g>`).join("") : ""}
-   <text class="seal" x="${DATA.labels.rome[0]}" y="${DATA.labels.rome[1] + 34}" style="fill:#0e3039;opacity:1;paint-order:stroke;stroke:#f3f2ea;stroke-width:calc(4px*var(--k))">ROMA</text>
+   <text class="seal" x="${DATA.labels.rome[0]}" y="${DATA.labels.rome[1] + 34}" style="fill:#1b130c;opacity:1;paint-order:stroke;stroke:#f3f2ea;stroke-width:calc(4px*var(--k))">ROMA</text>
    ${DATA.battles.map((b, i) => `<g class="bt${b.certainty === "site" ? "" : " vague"}" data-b="${i}"><g ${at2(b.xy)}><circle r="9"/>${DATA.icons[b.art] ? `<image href="${DATA.icons[b.art]}" x="-17" y="-26" width="34" height="34"/>` : DATA.icons.battle ? `<image href="${DATA.icons.battle}" x="-14" y="-19" width="28" height="28"/>` : glyph("battle", .85) + CLANK}</g></g>`).join("")}
    <g id="figures">${REGS.map(r => WHO[r.who] && r.id !== "dacia-left" ? `<g class="fig" data-r="${esc(r.id)}" data-fig="${esc(r.id)}"><g ${at2(r.c)}><rect class="fb" x="-17" y="-60" width="34" height="48" rx="6"/>${mapFig(r.who)}</g></g>` : "").join("")}</g>
    <g id="mk"></g>`;
@@ -979,7 +1019,10 @@ function baseTiles() {
 const CANVAS_AREAS = COARSE;
 const regCtx = CANVAS_AREAS ? regCanvas.getContext("2d", { willReadFrequently: true }) : null;
 if (CANVAS_AREAS) svg.classList.add("cv"); else regCanvas.style.display = "none";
-const BAND = { roman: [.2, 5], dacian: [.36, 13], people: [.2, 26], culture: [.2, 26], other: [.2, 26] };
+const BAND = { roman: [.34, 6], dacian: [.52, 13], people: [.34, 24], culture: [.34, 24], other: [.34, 24] };
+const FILL = { roman: .26, dacian: .26, people: .3, culture: .2, other: .2 };
+/* The outline: the area's colour 62% mixed with dark ink, as color-mix in .reg. */
+const inked = c => { const h = c.trim().replace("#", ""), m = (i, d) => Math.round(parseInt(h.slice(i, i + 2), 16) * .62 + d * .38); return `rgb(${m(0, 20)},${m(2, 12)},${m(4, 4)})`; };
 const path2d = el => { const d = el.getAttribute("d"); if (el._d !== d) { el._d = d; el._p = new Path2D(d); } return el._p; };
 const withAlpha = (c, a) => { const h = c.trim().replace("#", ""); return `rgba(${parseInt(h.slice(0, 2), 16)},${parseInt(h.slice(2, 4), 16)},${parseInt(h.slice(4, 6), 16)},${a})`; };
 /* The Roman frontier at rest (restFrontier) is painted on the same canvas, above the areas: the provinces' outlines in
@@ -1032,11 +1075,11 @@ function drawRegions() {
     const c = el._c ||= getComputedStyle(el).getPropertyValue("--c").trim() || "#a3231c", p = path2d(el), sel = cl.contains("sel");
     const [bo, bw] = BAND[kind] || [.34, 14];
     ctx.save(); ctx.clip(p); ctx.setLineDash([]); ctx.strokeStyle = withAlpha(c, bo); ctx.lineWidth = bw * k; ctx.stroke(p); ctx.restore();
-    ctx.fillStyle = withAlpha(c, sel ? .32 : kind === "people" ? .19 : .09); ctx.fill(p);
-    ctx.strokeStyle = withAlpha(c, kind === "roman" && !sel ? .75 : 1);
-    ctx.lineWidth = (sel ? 3.5 : kind === "roman" ? .8 : 1.6) * k;
-    ctx.setLineDash(kind === "people" ? [6 * k, 4 * k] : kind === "culture" || kind === "other" ? [3 * k, 3 * k] : []);
-    ctx.stroke(p);
+    ctx.fillStyle = withAlpha(c, sel ? .46 : FILL[kind] ?? .26); ctx.fill(p);
+    ctx.strokeStyle = inked(c); ctx.globalAlpha = kind === "roman" && !sel ? .85 : 1;
+    ctx.lineWidth = (sel ? 3.8 : kind === "roman" ? 1.1 : 2.2) * k;
+    ctx.setLineDash(kind === "people" ? [9 * k, 4 * k] : kind === "culture" || kind === "other" ? [5 * k, 3 * k] : []);
+    ctx.stroke(p); ctx.globalAlpha = 1;
   }
   ctx.setLineDash([]);
   drawFrontier(W, H, u, k);

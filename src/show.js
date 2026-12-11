@@ -634,7 +634,7 @@ function rulerNotice(ended, begun) {
     setTimeout(() => el.remove(), 6000 + n * 400);
   });
   while (notices.children.length > 3) notices.firstChild.remove();
-  Sound.play(list.some(([, k]) => k === "end") ? "bell" : "horn", .05);
+  Sound.play(list.some(([, k]) => k === "end") ? "lament" : "horn", .05);
 }
 
 /* ---- A title card when the reader reaches another era. ---- */
@@ -658,7 +658,7 @@ function arrive(i, instant) {
   reachedEra = e; Sound.setEra(e.id);
   const again = reached === i; reached = i;
   if (instant || again) return;
-  if (changed) { Sound.play(e.id === "wars" ? "roll" : "horn"); if (!story.on) showEraCard(e); }
+  if (changed) { Sound.play(e.id === "wars" ? "war" : "era"); if (!story.on) showEraCard(e); }
   if (v.wider) { clearTimeout(landing); fxG.innerHTML = ""; if (!changed) Sound.play("click"); return; }
   /* The marker drops in, the effect plays and the sound sounds when the camera lands, not before. */
   clearTimeout(landing);
@@ -667,7 +667,9 @@ function arrive(i, instant) {
   landing = setTimeout(landed(() => {
     Sound.play(ICON_SOUND[v.icon] || "chime", changed ? 1.5 : .05);
     if (v.fx?.some(f => f === "fire" || f.startsWith("burning"))) Sound.play("fire", changed ? 2.1 : .65);
-    if (v.fx?.includes("death")) Sound.play("bell", changed ? 2.4 : .9);
+    if (v.fx?.includes("death")) Sound.play("lament", changed ? 2.4 : .9);
+    else if (v.fx?.includes("treaty")) Sound.play("peace", changed ? 2.4 : .6);
+    else if (v.icon === "battle" && !changed) Sound.play("war", .4);
     burst(v);
     if (v.icon === "battle" && !v.wider) skirmish(v);
     const m = mkG.querySelector(".mk.act");

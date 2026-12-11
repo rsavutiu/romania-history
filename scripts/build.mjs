@@ -39,6 +39,39 @@ const xy = (lon, lat) => proj([lon, lat]).map(v => Math.round(v * 10) / 10);
 
 /* A line and a copy that runs left to right, so a name written along it is never upside down. */
 const toD = pts => "M" + pts.map(p => p.join(",")).join("L");
+/* A realm's name is written large along the area's long axis, as on a grand-strategy map: points sampled inside the
+   outline give the axis (principal components) and, bin by bin along it, a centre line; a gentle curve through its
+   first, middle and last bins carries the name. The font size fills the curve without spilling over the area's width. */
+const inside = (pts, x, y) => { let r = false; for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) { const [xi, yi] = pts[i], [xj, yj] = pts[j]; if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) r = !r; } return r; };
+function labelArc(pts, c, text) {
+  const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+  const N = 48, step = Math.max(x1 - x0, y1 - y0) / N, inn = [];
+  for (let x = x0 + step / 2; x < x1; x += step) for (let y = y0 + step / 2; y < y1; y += step) if (inside(pts, x, y)) inn.push([x, y]);
+  const chars = Math.max(3, [...text].length), straight = fs => ({ d: `M${(c[0] - fs * chars * .5).toFixed(1)},${c[1].toFixed(1)}L${(c[0] + fs * chars * .5).toFixed(1)},${c[1].toFixed(1)}`, fs: +fs.toFixed(1) });
+  if (inn.length < 12) return straight(Math.max(6, step * 1.2));
+  const mx = inn.reduce((a, p) => a + p[0], 0) / inn.length, my = inn.reduce((a, p) => a + p[1], 0) / inn.length;
+  let sxx = 0, syy = 0, sxy = 0; for (const [x, y] of inn) { sxx += (x - mx) ** 2; syy += (y - my) ** 2; sxy += (x - mx) * (y - my); }
+  let ang = .5 * Math.atan2(2 * sxy, sxx - syy);
+  /* Names read left to right and never steeper than 50 degrees. */
+  if (Math.cos(ang) < 0) ang += Math.PI;
+  ang = Math.max(-0.87, Math.min(0.87, Math.atan2(Math.sin(ang), Math.cos(ang))));
+  const ux = Math.cos(ang), uy = Math.sin(ang), proj = inn.map(([x, y]) => [(x - mx) * ux + (y - my) * uy, -(x - mx) * uy + (y - my) * ux]);
+  const tmin = Math.min(...proj.map(p => p[0])), tmax = Math.max(...proj.map(p => p[0])), B = 9, bins = Array.from({ length: B }, () => []);
+  for (const [t, v] of proj) bins[Math.min(B - 1, Math.floor((t - tmin) / (tmax - tmin + 1e-9) * B))].push(v);
+  const mid = b => { const v = bins[b]; return v.length ? (Math.min(...v) + Math.max(...v)) / 2 : 0; }, wide = b => bins[b].length ? Math.max(...bins[b]) - Math.min(...bins[b]) + step : 0;
+  const at = (b, v) => { const t = tmin + (b + .5) / B * (tmax - tmin); return [mx + t * ux - v * uy, my + t * uy + v * ux]; };
+  const b0 = 1, b2 = B - 2, b1 = (B - 1) / 2, p0 = at(b0, mid(b0)), p2 = at(b2, mid(b2)), pm = at(b1, mid(b1));
+  const len = Math.hypot(p2[0] - p0[0], p2[1] - p0[1]);
+  let q = [2 * pm[0] - (p0[0] + p2[0]) / 2, 2 * pm[1] - (p0[1] + p2[1]) / 2];
+  /* Keep the bend gentle: at most a fifth of the length off the chord. */
+  const cx = (p0[0] + p2[0]) / 2, cy = (p0[1] + p2[1]) / 2, off = Math.hypot(q[0] - cx, q[1] - cy), lim = len * .2;
+  if (off > lim) q = [cx + (q[0] - cx) * lim / off, cy + (q[1] - cy) * lim / off];
+  const thick = Math.min(...[2, 3, 4, 5, 6].map(wide).filter(Boolean));
+  const fs = Math.max(6, Math.min(len / (chars * 1.02), thick * .42));
+  const f = n => n.toFixed(1);
+  return { d: `M${f(p0[0])},${f(p0[1])}Q${f(q[0])},${f(q[1])} ${f(p2[0])},${f(p2[1])}`, fs: +fs.toFixed(1) };
+}
+
 const lineOf = json => { const pts = JSON.parse(json).map(p => xy(p[0], p[1])); return { d: toD(pts), ld: toD(pts.at(-1)[0] < pts[0][0] ? pts.slice().reverse() : pts) }; };
 
 const db = open();
@@ -160,7 +193,7 @@ const data = {
     return { id: r.id, name: r.name, short: r.short, kind: r.kind, from: r.start_year, to: r.end_year, who: r.people_id, basis: r.basis || "", ...(real.includes(1) ? { real: real.join("") } : {}),
       ...(r.assumed_json ? { soft: JSON.parse(r.assumed_json).map(l => toD(l.map(p => xy(p[0], p[1])))).join("") } : {}),
       d: "M" + pts.map(p => p.join(",")).join("L") + "Z",
-      box: [0, 1].map(k => Math.min(...pts.map(p => p[k]))).concat([0, 1].map(k => Math.max(...pts.map(p => p[k])))), c: xy(r.label_lon, r.label_lat) };
+      box: [0, 1].map(k => Math.min(...pts.map(p => p[k]))).concat([0, 1].map(k => Math.max(...pts.map(p => p[k])))), c: xy(r.label_lon, r.label_lat), arc: labelArc(pts, xy(r.label_lon, r.label_lat), r.short || r.name) };
   }),
   events: events.map(v => ({ id: v.id, era: v.era_id, y: v.start_year, y2: v.end_year, date: v.date_label, details: v.details || "", sources: v.sources ? v.sources.split("\n") : [],
     title: v.title, place: v.place, body: v.body, icon: v.icon || "village", wider: !!v.wider, region: v.region_id, view: v.view_region, off: !!v.off_map, pics: picsFor(v.id), ...(v.move_id ? { move: v.move_id } : {}), ...(v.fx ? { fx: v.fx.split(" ") } : {}), ...(v.art ? { art: v.art } : {}),
