@@ -488,9 +488,9 @@ svg.querySelector("defs").insertAdjacentHTML("beforeend", `<path id="lane" d="M$
 const lane = svg.querySelector("#lane"), laneLen = lane.getTotalLength();
 const SHIP = `<g class="sk"><path class="wake" d="M-9 3Q-14 2-18 4M-9 4.5Q-13 6-17 6.5"/><g class="rock"><path class="hull" d="M-8 1H8L5.5 4.5H-6Z"/><line class="mast" x1="0" y1="1" x2="0" y2="-11"/><path class="sail" d="M-5.5-10Q0-7 5.5-10V-1.5Q0 0-5.5-1.5Z"/></g></g>`;
 const ships = [0, .55].map(phase => { const g = document.createElementNS(NS, "g"); g.setAttribute("class", "ship"); g.innerHTML = SHIP; shipG.appendChild(g); return { g, phase }; });
-/* The writing about the events lies over everything, the walking and riding figures included: on the see-through
-   layer, after its last group. */
-walkSvg.append(namesG, capG);
+/* The event markers and the writing about the events lie over everything, the walking and riding figures included:
+   on the see-through layer, after its last group (the markers, then their names and the caption). */
+walkSvg.append(mkG, namesG, capG);
 [walkG, fxG, shipG].forEach(g => g.setAttribute("aria-hidden", "true"));
 let sailing = false, mapSeen = true;
 /* The ships rest while the map is scrolled away, while the camera flies, and while the coast is out of view. */

@@ -342,7 +342,10 @@ body.fullmap #lanes{display:none}
 #mk.newera{animation:newera 1.1s ease-out 1}
 @keyframes newera{from{opacity:0}to{opacity:1}}
 .mapbox svg.quiz{cursor:crosshair}
-.quiz #moves,.quiz #mk,.quiz .pl,.quiz .bt,.quiz .raid,.quiz .route,.quiz .wlab,.quiz .work,.quiz .fig,.quiz .rlab,.quiz #walk{display:none}
+.mapbox:has(#map.quiz) #mk{display:none}
+/* The event markers lie on the see-through layer, above every figure, so they take pointers themselves. */
+#mk{pointer-events:auto}
+.quiz #moves,.quiz .pl,.quiz .bt,.quiz .raid,.quiz .route,.quiz .wlab,.quiz .work,.quiz .fig,.quiz .rlab,.quiz #walk{display:none}
 .quiz .reg{pointer-events:none}
 .qline{stroke:#1b130c;stroke-width:calc(2.5px*var(--k));stroke-dasharray:calc(6px*var(--k)) calc(4px*var(--k))}
 .qguess{fill:#fff;stroke:#8c1d10;stroke-width:3}.qtrue{fill:var(--gold);stroke:#1b130c;stroke-width:2.5}
@@ -1428,12 +1431,12 @@ function placeLabels() {
   const k = baseK() * view.w / 1000, boxes = [];
   const hit = b => boxes.some(o => b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1]);
   /* Markers (at their drawn size), town names and raid labels are already taken. */
-  svg.querySelectorAll("#mk .dot").forEach(c => { const b = c.getBBox(); boxes.push([b.x, b.y, b.x + b.width, b.y + b.height]); });
+  mkG.querySelectorAll(".dot").forEach(c => { const b = c.getBBox(); boxes.push([b.x, b.y, b.x + b.width, b.y + b.height]); });
   svg.querySelectorAll(".town text, .raid.on text").forEach(t => { const b = t.getBBox(); if (b.width) boxes.push([b.x, b.y, b.x + b.width, b.y + b.height]); });
   svg.querySelectorAll(".fig.on").forEach(g => { const r = DATA.regions.find(r => r.id === g.dataset.fig); boxes.push([r.c[0] - 17 * k, r.c[1] - 60 * k, r.c[0] + 17 * k, r.c[1] - 12 * k]); });
   svg.querySelectorAll(".rlab.on").forEach(t => { const b = t.getBBox(); boxes.push([b.x, b.y, b.x + b.width, b.y + b.height]); });
   DATA.battles.forEach((b, i) => { if (svg.querySelector(`[data-b="${i}"]`).classList.contains("on")) boxes.push([b.xy[0] - 9 * k, b.xy[1] - 9 * k, b.xy[0] + 9 * k, b.xy[1] + 9 * k]); });
-  const mark = svg.querySelector("#mk .mk.act .dot")?.getBBox();
+  const mark = mkG.querySelector(".mk.act .dot")?.getBBox();
   /* Walls and routes: write the name along the line where there is room. A wall that has no such room still gets
      its name, level beside the line: clear of everything if possible, and in any case clear of other wall names. */
   const sr = seenRect(), seen = q => q[0] >= sr.x && q[2] <= sr.x + sr.w && q[1] >= sr.y && q[3] <= sr.y + sr.h;
@@ -1564,6 +1567,10 @@ function showTip(ev) {
 }
 svg.addEventListener("pointermove", ev => { if (ev.pointerType === "mouse" && !ptrs.size) showTip(ev); });
 svg.addEventListener("pointerleave", ev => { if (ev.pointerType === "mouse") hideTip(); });
+/* The markers sit on the layer above the map (show.js): they show their names and pass the wheel on to the map. */
+mkG.addEventListener("pointermove", ev => { if (ev.pointerType === "mouse" && !ptrs.size) showTip(ev); });
+mkG.addEventListener("pointerleave", ev => { if (ev.pointerType === "mouse") hideTip(); });
+mkG.addEventListener("wheel", ev => { ev.preventDefault(); svg.dispatchEvent(new WheelEvent("wheel", ev)); }, { passive: false });
 svg.addEventListener("click", showTip);
 
 /* Pictures: every caption says what is shown; "related" and "stand-in" ones are tagged. */
@@ -2019,7 +2026,7 @@ let namesHtml = "";
 const nameSpot = new Map();
 function placeNames(k, boxes, hit) {
   let html = "";
-  if ($("writing").checked && (boxW || 1000) >= 620) svg.querySelectorAll("#mk .mk:not(.act)").forEach(g => {
+  if ($("writing").checked && (boxW || 1000) >= 620) mkG.querySelectorAll(".mk:not(.act)").forEach(g => {
     const v = EV[g.dataset.i], dot = g.querySelector(".dot"), x = +dot.getAttribute("cx"), y = +dot.getAttribute("cy"), r = dot.getBBox().width / 2 || 8 * k;
     if (x < view.x || x > view.x + view.w || y < view.y || y > view.y + view.w * .7) return;
     const rows = wrap(v.title, 24).slice(0, 3), R = r / k + 4, w = Math.max(...rows.map(t => t.length)) * 6.6, h = rows.length * 14;
