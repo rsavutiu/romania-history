@@ -399,7 +399,9 @@ body.fullmap #lanes{display:none}
 /* On touch screens, where they do not fade, the areas and names of other times leave the page altogether: kept only
    invisible, all 174 outlines, their bands and their names were styled again on every change of zoom and laid out
    again on every redraw. */
-.calm :is(.reg,.edge,.rlab):not(.on){display:none}
+/* Off-era outlines, bands and names leave the render tree (on every screen): otherwise each zoom restyled and laid out
+   hundreds of them, the curved names most of all. A leaving outline stays for its fade (.gone). */
+:is(.reg,.edge,.rlab):not(.on):not(.gone){display:none}
 .calm .pl text,.calm .pl.lab.fresh text,.calm .reg.fresh,.calm .reg.gone,.calm .edge.fresh,.calm #mk .mk.pop{animation:none!important}
 #deeds .sway{animation:sway64 1.6s ease-in-out infinite alternate;transform-origin:32px 62px}
 .deed{animation:plant .7s cubic-bezier(.3,1.5,.5,1)}}
@@ -419,7 +421,7 @@ body.fullmap #lanes{display:none}
 #map.cv #rest{display:none}
 /* --k and --z change with every zoom and are inherited by the whole map, so each change restyled all ~6,000 shapes,
    hidden ones and the drawings' definitions included. Fixed here, they stop the change at the top of what is not shown. */
-#map > defs,#map :is(.pl,.bt,.fig,.raid,.work,.route,.std):not(.on),.calm #map :is(.reg,.edge,.rlab):not(.on){--k:1;--z:1}
+#map > defs,#map :is(.pl,.bt,.fig,.raid,.work,.route,.std):not(.on),#map :is(.reg,.edge,.rlab):not(.on){--k:1;--z:1}
 #basemap.vecbase #basetiles,#basemap.noterrain #basetiles{display:none}
 .mapbox svg.basemap{pointer-events:none;cursor:auto}
 .pagelink{display:inline-block;margin-top:8px;font-size:14px;color:var(--gold)}
@@ -612,13 +614,12 @@ header .wrap,main.band>.wrap{max-width:1760px}
 /* ---- Grand-strategy skin: carved dark wood, bronze frames, round medallion buttons, the map behind a framed glass.
    Plain CSS laid over the rules above; the frame and vignette on the map are one still layer above it (no blend modes,
    so moving the map costs nothing more). ---- */
-body{background:#1b130c repeating-linear-gradient(93deg,#ffffff03 0 2px,#00000000 2px 7px,#0000000d 7px 9px,#00000000 9px 15px),radial-gradient(ellipse at 50% 0,#3a2817,#1b130c 70%);background-attachment:fixed}
-h1,h2,h3{color:var(--bronze2);text-shadow:0 1px 0 #000,0 0 12px #0008}
+body{background:linear-gradient(#2e2013,#1b130c 520px) no-repeat #1b130c}
+h1,h2,h3{color:var(--bronze2);text-shadow:0 1px 0 #000}
 h1{letter-spacing:.04em}
-.mapbox{border-radius:4px;box-shadow:0 0 0 2px var(--dark),0 0 0 5px var(--bronze),0 0 0 6px var(--bronze2),0 0 0 9px #5a3f1a,0 0 0 11px var(--dark),0 22px 44px #000c}
-.mapbox::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;border-radius:inherit;
-  background:radial-gradient(ellipse at 50% 50%,#0000 58%,#1e10044d 82%,#1e100499 100%),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .24 0 0 0 0 .1 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)' opacity='.33'/%3E%3C/svg%3E");
-  box-shadow:inset 0 0 0 1px #0008,inset 0 0 26px #1e1004aa}
+.mapbox{border-radius:4px;box-shadow:0 0 0 2px var(--dark),0 0 0 5px var(--bronze),0 0 0 6px var(--bronze2),0 0 0 9px #5a3f1a,0 0 0 11px var(--dark),0 12px 24px #0009}
+/* The darkened edge of the map: one still gradient on its own layer (no filters, no blur), so moving the map underneath costs nothing. */
+.mapbox::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;transform:translateZ(0);background:radial-gradient(ellipse at 50% 50%,#0000 62%,#1e100433 84%,#1e100480 100%);box-shadow:inset 0 0 0 1px #0008}
 .zbtns,.storybtn,.capbar,.tip,.movebar{z-index:3}
 .mapread{z-index:5}
 .zbtns button{border-radius:50%;border:2px solid var(--bronze);background:radial-gradient(circle at 35% 30%,#5a3f22,#2a1b0d 70%);color:var(--bronze2);box-shadow:0 0 0 1px var(--dark),inset 0 1px 0 #ffffff26,inset 0 -2px 4px #0009,0 3px 6px #000a;text-shadow:0 1px 0 #000}
@@ -627,13 +628,13 @@ h1{letter-spacing:.04em}
 .storybtn{border:2px solid var(--bronze2);background:linear-gradient(#e7bb5c,#a8741f);color:#2a1806;box-shadow:0 0 0 1px var(--dark),inset 0 1px 0 #fff6,0 3px 8px #000a;font-family:Cinzel,Georgia,serif}
 /* Framed panels: wood inside a bronze rim with a dark inner line and a rivet in each corner. */
 .card,.panel,.rulerbox,.story,.eracard .box,#hits,.notice{border:2px solid var(--bronze)!important;border-radius:6px;
-  background:linear-gradient(#ffffff08,#0000 40%),repeating-linear-gradient(92deg,#ffffff04 0 3px,#0000 3px 9px,#00000014 9px 11px,#0000 11px 18px),var(--bg2);
-  box-shadow:0 0 0 1px var(--dark),inset 0 0 0 1px var(--dark),inset 0 0 0 3px #e2c27a22,inset 0 0 24px #0008,0 10px 26px #000b}
+  background:linear-gradient(#ffffff0a,#0000 120px) no-repeat var(--bg2);
+  box-shadow:0 0 0 1px var(--dark),inset 0 0 0 1px var(--dark),inset 0 0 0 3px #e2c27a22,0 6px 14px #0009}
 .card,.panel,.eracard .box{position:relative}
 .card::before,.panel::before,.rulerbox::before,.eracard .box::before{content:"";position:absolute;inset:3px;pointer-events:none;border-radius:4px;
   --rv:radial-gradient(circle at 50% 50%,var(--bronze2) 0 1.6px,#5a3f1a 2.2px 3px,#0000 3.5px);
   background:var(--rv) left top/8px 8px no-repeat,var(--rv) right top/8px 8px no-repeat,var(--rv) left bottom/8px 8px no-repeat,var(--rv) right bottom/8px 8px no-repeat}
-.rulerbox{box-shadow:0 0 0 1px var(--dark),inset 0 0 0 1px var(--dark),inset 0 0 0 3px #e2c27a22,inset 0 0 24px #0008,0 -10px 30px #000c}
+.rulerbox{box-shadow:0 0 0 1px var(--dark),inset 0 0 0 1px var(--dark),inset 0 0 0 3px #e2c27a22,0 -4px 12px #0009}
 /* Buttons: carved plaques with a bronze edge; the main ones gilded. */
 .ctl button,.panel button,.eracard button,.story button,#allrulers button,.layers summary{border:1px solid var(--bronze)!important;border-radius:4px;background:linear-gradient(#4a331d,#2a1b0d);color:var(--ink);box-shadow:inset 0 1px 0 #ffffff1f,inset 0 -2px 3px #0008,0 2px 4px #0009;text-shadow:0 1px 0 #000}
 .ctl button:hover,.panel button:hover,.eracard button:hover,.story button:hover,#allrulers button:hover,.layers summary:hover{border-color:var(--bronze2)!important;color:#fff3d0}
@@ -963,7 +964,7 @@ svg.innerHTML =
    <g id="mk"></g>`;
 const mkG = $("mk");
 /* Zoom: the viewBox keeps the map's 10:7 shape; --k keeps markers and labels the same size on screen. */
-const FULL = { x: 0, y: 0, w: 1000 }, POINT_W = 470;
+const FULL = { x: 0, y: 0, w: 1000 }, POINT_W = 560;
 let view = { ...FULL }, goal = { ...FULL }, zoomAnim = null;
 const mapbox = svg.parentElement;
 /* The width in pixels that a 10:7 view fills in the map's box: all of it, unless the box has another shape (full
@@ -1203,7 +1204,8 @@ function viewFor(v) {
 /* The camera's path between two views (van Wijk and Nuij's smooth zoom, as in d3's interpolateZoom): a short hop is a
    plain pan, a long one pulls back just enough to keep both places in sight, glides, and settles. p = [cx, cy, w]. */
 function zoomPath(p0, p1) {
-  const R = Math.SQRT2, [x0, y0, w0] = p0, [x1, y1, w1] = p1, dx = x1 - x0, dy = y1 - y0, d2 = dx * dx + dy * dy;
+  /* rho 1 rather than d3's sqrt 2: the camera pulls back less between places, which is what made long flights swoop. */
+  const R = 1, [x0, y0, w0] = p0, [x1, y1, w1] = p1, dx = x1 - x0, dy = y1 - y0, d2 = dx * dx + dy * dy;
   if (d2 < 1e-9) { const S = Math.log(w1 / w0) / R; return { S: Math.abs(S), at: t => [x0, y0, w0 * Math.exp(R * t * S)] }; }
   const d1 = Math.sqrt(d2), b0 = (w1 * w1 - w0 * w0 + 4 * d2) / (2 * w0 * 2 * d1), b1 = (w1 * w1 - w0 * w0 - 4 * d2) / (2 * w1 * 2 * d1);
   const r0 = Math.log(Math.sqrt(b0 * b0 + 1) - b0), r1 = Math.log(Math.sqrt(b1 * b1 + 1) - b1), S = (r1 - r0) / R;
@@ -1213,13 +1215,20 @@ function zoomPath(p0, p1) {
 let flightMs = 0, flying = false;
 function zoomTo(to) {
   if (to.x === goal.x && to.y === goal.y && to.w === goal.w) return flightMs = 0;
+  cancelFade();
+  /* A view that barely differs from the one on screen (the place already well in sight, the zoom within a quarter) is
+     left as it is: small hops at every event were the restless part of Play. */
+  const tx = to.x + to.w / 2, ty = to.y + to.w * .35, ratio = to.w / view.w;
+  if (ratio > .8 && ratio < 1.25 && tx > view.x + view.w * .25 && tx < view.x + view.w * .75 && ty > view.y + view.w * .12 && ty < view.y + view.w * .58) { goal = { ...view }; return flightMs = 0; }
   goal = to; cancelAnimationFrame(zoomAnim);
-  const t0 = performance.now(), path = zoomPath([view.x + view.w / 2, view.y + view.w * .35, view.w], [to.x + to.w / 2, to.y + to.w * .35, to.w]);
-  const dur = flightMs = reduce ? 0 : Math.min(3800, Math.max(1100, path.S * 1350));
-  if (dur && path.S > 1.3) Sound.play("whoosh");
+  const t0 = performance.now(), path = zoomPath([view.x + view.w / 2, view.y + view.w * .35, view.w], [tx, ty, to.w]);
+  /* A very long trip is not flown: the map fades out, moves and fades in, instead of a dizzying swoop. */
+  if (!reduce && path.S > 3) return fadeTo(to);
+  const dur = flightMs = reduce ? 0 : Math.min(2000, Math.max(700, path.S * 800));
+  if (dur && path.S > 1.6) Sound.play("whoosh");
   flying = dur > 0;
-  /* Eases in and out with no jolt at either end. */
-  const ease = k => k * k * k * (k * (6 * k - 15) + 10);
+  /* Gentle in and out (sine): its top speed is lower than that of the steeper curves. */
+  const ease = k => .5 - Math.cos(Math.PI * k) / 2;
   cancelAnimationFrame(glideAnim); glideAnim = 0; coasting = false;
   const viewAt = k => { const [cx, cy, w] = k >= 1 ? [to.x + to.w / 2, to.y + to.w * .35, to.w] : path.at(ease(k)); return { w, x: cx - w / 2, y: cy - w * .35 }; };
   const step = now => {
@@ -1236,11 +1245,23 @@ function zoomTo(to) {
   return dur;
 }
 
+let fadeTimer = 0;
+function fadeTo(to) {
+  flying = true; flightMs = 520;
+  maps.forEach(e => { e.style.transition = "opacity .22s ease-in"; e.style.opacity = "0"; });
+  fadeTimer = setTimeout(() => {
+    fadeTimer = 0; view = { ...to }; flying = false; applyView(); if (mapLate) render();
+    maps.forEach(e => { e.style.transition = "opacity .3s ease-out"; e.style.opacity = ""; });
+  }, 230);
+  return flightMs;
+}
+/* A fade cut short by another flight or by the reader's hand shows the map again at once. */
+function cancelFade() { if (!fadeTimer) return; clearTimeout(fadeTimer); fadeTimer = 0; flying = false; maps.forEach(e => { e.style.transition = ""; e.style.opacity = ""; }); }
 /* The map moves to each event; from there the reader can zoom and pan. Any manual move cancels the flight. */
 const MIN_W = 50, MAX_W = 2400, clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 let redraw = 0;
 /* Everything the reader does by hand goes through here: it ends any flight and any glide. */
-function takeOver() { cancelAnimationFrame(zoomAnim); cancelAnimationFrame(glideAnim); glideAnim = 0; coasting = false; stop(); flying = false; }
+function takeOver() { cancelAnimationFrame(zoomAnim); cancelFade(); cancelAnimationFrame(glideAnim); glideAnim = 0; coasting = false; stop(); flying = false; }
 function place(w, cx, cy) {
   cx = clamp(cx, -900, 1700); cy = clamp(cy, -500, 1300);
   return { w, x: cx - w / 2, y: cy - w * .35 };
@@ -1273,7 +1294,7 @@ function zoomBy(f, px = .5, py = .5, direct = false) {
   if (running) return;
   let last = performance.now();
   const step = now => {
-    const k = 1 - Math.exp(-Math.min(64, now - last) / 110); last = now;
+    const k = 1 - Math.exp(-Math.min(64, now - last) / 140); last = now;
     let nw = view.w * Math.pow(goal.w / view.w, k);
     const done = Math.abs(nw / goal.w - 1) < .002; if (done) nw = goal.w;
     view = place(nw, anchor.ax + (.5 - anchor.px) * nw, anchor.ay + (.5 - anchor.py) * nw * .7);
@@ -1290,7 +1311,7 @@ function coast(vx, vy) {
   let last = performance.now();
   const step = now => {
     const dt = Math.min(64, now - last); last = now;
-    const slow = Math.exp(-dt / 280); vx *= slow; vy *= slow;
+    const slow = Math.exp(-dt / 200); vx *= slow; vy *= slow;
     view = place(view.w, view.x + view.w / 2 + vx * dt, view.y + view.w * .35 + vy * dt); goal = { ...view };
     liveView();
     if (Math.hypot(vx, vy) > view.w * .00002) glideAnim = requestAnimationFrame(step); else { glideAnim = 0; coasting = false; settle(); }
@@ -1308,7 +1329,7 @@ let moved = false;
 svg.addEventListener("wheel", ev => {
   ev.preventDefault();
   const d = ev.deltaY * (ev.deltaMode === 1 ? 33 : ev.deltaMode === 2 ? 300 : 1);
-  zoomBy(Math.exp(-clamp(d, -300, 300) * .0022), ...at(ev.clientX, ev.clientY));
+  zoomBy(Math.exp(-clamp(d, -240, 240) * .0016), ...at(ev.clientX, ev.clientY));
 }, { passive: false });
 svg.addEventListener("pointerdown", ev => {
   if (ev.pointerType === "mouse" && ev.button !== 0) return;

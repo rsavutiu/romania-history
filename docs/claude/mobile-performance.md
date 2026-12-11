@@ -36,6 +36,15 @@ Then:
 - Test phone: moto g54 5G, Chrome 158, adb works (`adb forward tcp:9222 localabstract:chrome_devtools_remote`).
   A CDP trace script stalled (touch events waited on the page); user asked to stop phone tracing for now.
 
+Then (Dec 2026, after the grand-strategy skin made it slow again):
+- Skin made cheap: no `background-attachment:fixed` (repainted the page on every scroll), no feTurbulence grain over
+  the map, no blurred inset shadows on panels; the map's vignette is one gradient on its own layer.
+- `:is(.reg,.edge,.rlab):not(.on):not(.gone){display:none}` on every screen, not only touch: the curved realm names
+  (`textPath`) made each zoom lay out hundreds of hidden ones.
+- Camera (user: nausea): rho 1 instead of sqrt 2, sine ease, 0.7-2 s flights, no flight when the target is already
+  in sight at nearly the same zoom, a fade (`fadeTo`) instead of a flight when the trip is long (S > 3), `POINT_W` 560,
+  gentler wheel (.0016) and glide (140 ms), shorter coast (200 ms).
+
 Remaining suspects, unmeasured, in rough order:
 1. Relief `<image>` under `clip-path="url(#landclip)"` with the 143 KB land path: expensive to re-raster.
 2. Device pixel ratio 3: raster cost ~ pixels; idea = size the svg smaller and scale up (touches `liveView`/`drawAhead` maths).
