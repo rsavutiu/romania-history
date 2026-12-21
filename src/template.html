@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Romania, before Romania: an interactive history map</title>
 <meta name="description" content="An interactive history map of the lands of today’s Romania and around them, from Europe’s first modern humans to the end of antiquity: Dacians and Getae, Greek colonies, Roman Dacia, Goths, Huns and Avars.">
 <meta name="theme-color" content="#1b130c">
@@ -246,6 +246,44 @@ body.fullmap .mapbox{flex:1 1 0;min-height:0;aspect-ratio:auto;border-radius:0;b
 body.fullmap .rulerbox{position:fixed;left:0;right:0;bottom:0;z-index:41;margin:0;border-radius:0;max-height:50vh;overflow-y:auto}
 body.fullmap #lanes{display:none}
 @media(max-height:520px){body.fullmap .reigns{display:none}body.fullmap .rulerbox{padding-top:4px}}
+/* Full screen on a phone (body.phonefull, set by phoneFull()): the map is what is seen. The ruler shrinks to one strip, the
+   event's writing is a small card in the corner instead of a window over its place, the era card is a short notice, and
+   zoomed out (.far, set by fitMap) the smaller roads and the people's drawings wait until the reader comes closer. */
+body.phonefull .reigns{display:none}
+body.phonefull .mapbox .zbtns{flex-direction:row;top:calc(8px + env(safe-area-inset-top));right:calc(8px + env(safe-area-inset-right));gap:8px}
+body.phonefull .mapbox .zbtns button{width:44px;height:44px}
+body.phonefull #zin,body.phonefull #zout{display:none}
+body.phonefull .storybtn{left:calc(8px + env(safe-area-inset-left));top:calc(8px + env(safe-area-inset-top));min-height:44px;padding:0 14px;font-size:13px}
+body.phonefull .capbar{left:calc(8px + env(safe-area-inset-left));right:auto;top:auto;bottom:8px;margin:0;max-width:min(300px,calc(100% - 16px));min-height:48px;padding:5px 12px 5px 7px;gap:8px}
+body.phonefull .mapbox .capbar>svg{width:36px;height:36px}
+body.phonefull .capbar>span>span{display:none}
+body.phonefull .capbar b{font-size:14px;margin:1px 0 0}
+body.phonefull .capbar .morebtn{margin:0;padding:0;background:none;color:#7a3a12}
+body.phonefull .eracard.passing{inset:8px 0 auto;padding:0;overflow:visible;pointer-events:none}
+body.phonefull .eracard.passing .box{width:auto;max-width:280px;margin:0 auto;padding:5px 14px 5px 8px}
+body.phonefull .eracard.passing .head{margin:0;gap:10px}
+body.phonefull .eracard.passing .head img{width:26px;height:36px;border-radius:4px}
+body.phonefull .eracard.passing h3{font-size:16px}
+body.phonefull .eracard.passing .head span{font-size:11.5px}
+body.phonefull .eracard.passing p{display:none}
+body.phonefull .notices{left:auto;right:calc(8px + env(safe-area-inset-right));top:auto;bottom:8px;transform:none;width:min(270px,45%)}
+body.phonefull .notice{padding:4px 8px;font-size:12.5px}body.phonefull .notice img{width:28px;height:28px}
+.far :is(.road,.roadbed).minor,.far .fig.on{display:none!important}
+.far .std image{transform:scale(.45)}
+.far .pl .s{transform:scale(calc(var(--b) * var(--z,1) * .7))}
+.far .wlab{display:none!important}.far .geo{opacity:.5}
+.far .rlab{font-size:clamp(calc(8px*var(--k)),var(--fs),calc(17px*var(--k)));letter-spacing:.14em;stroke-width:calc(1.4px*var(--k))}
+@media(orientation:landscape){
+body.phonefull .rulerbox{display:flex;align-items:center;gap:10px;padding:4px calc(12px + env(safe-area-inset-right)) calc(4px + env(safe-area-inset-bottom)) calc(10px + env(safe-area-inset-left));overflow:hidden}
+body.phonefull .ctl{flex:none;flex-wrap:nowrap;gap:6px}
+body.phonefull .ctl button{min-width:44px;min-height:44px;padding:0 8px;font-size:22px}
+body.phonefull .ctl button.play{min-width:64px;font-size:13px}
+body.phonefull #bprev,body.phonefull #bnext,body.phonefull .ctl::before{display:none}
+body.phonefull .yr{order:0;margin:0 0 0 4px;min-width:5.4em;font-size:17px;text-align:center}
+body.phonefull .ruler{flex:1;min-width:0;height:56px;margin:0}
+}
+/* A phone's camera cut-out: the page runs under it (viewport-fit=cover), its writing does not. */
+.band{padding-left:max(4vw,16px,env(safe-area-inset-left));padding-right:max(4vw,16px,env(safe-area-inset-right))}
 .eracard{position:absolute;inset:0;z-index:4;display:flex;padding:10px;border-radius:10px;opacity:0;transition:opacity .5s;overflow:auto}
 .eracard[hidden]{display:none}
 .eracard.in{opacity:1}
@@ -575,6 +613,7 @@ body.fullmap #lanes{display:none}
 .ed{fill:var(--gold);stroke:#1b130c;stroke-width:1.5}
 .ed.fut{fill:#4e7880}
 .ed.act{fill:#fff;stroke:var(--gold);stroke-width:2.5}
+.rgo{cursor:pointer}.rgo rect{stroke:#8a6a34;stroke-width:1}
 .brk{fill:none;stroke:var(--mute);stroke-width:1.5}
 .hl{stroke:var(--ink);stroke-width:2}
 .hk{fill:var(--ink);stroke:#1b130c;stroke-width:2}
@@ -976,9 +1015,15 @@ svg.innerHTML =
 const mkG = $("mk");
 /* Zoom: the viewBox keeps the map's 10:7 shape; --k keeps markers and labels the same size on screen. */
 const FULL = { x: 0, y: 0, w: 1000 }, POINT_W = 560;
+/* The whole map, as the ⌖ button shows it. In full screen on a phone the box is wide and low, and the plain view left
+   today's Romania small between Italy and the Crimea: there it stands closer. */
+const PHONE_HOME = { x: 150, y: 105, w: 700 }, homeView = () => ({ ...(phoneFull() ? PHONE_HOME : FULL) });
 /* Event markers are drawn this much larger than at first (the map stays zoomed out now): they drive the map. The .mk radii read it as --mk. */
-const MK = 3.6;
+const MK_FULL = 3.6, MK_PHONE = 1.35;
+let MK = MK_FULL;
 mkG.style.setProperty("--mk", MK);
+/* Full screen on a phone: a window with one short side. The layout is in the style sheet (body.phonefull). */
+const phoneFull = () => document.body.classList.contains("phonefull");
 let view = { ...FULL }, goal = { ...FULL }, zoomAnim = null;
 const mapbox = svg.parentElement;
 /* The width in pixels that a 10:7 view fills in the map's box: all of it, unless the box has another shape (full
@@ -996,7 +1041,7 @@ const baseK = () => Math.min(2.1, Math.max(1, 1000 / fitPx()));
 const zoomSize = () => Math.min(1.8, Math.max(view.w > 900 ? .55 : .75, Math.sqrt(470 / view.w)));
 /* The walking and riding figures (--wz): small from far off, so the zoomed-out map stays calm, and growing faster than
    the other symbols as the reader comes in, up to about three times their old size. */
-const walkSize = () => Math.min(3.2, Math.max(.45, .6 * Math.pow(1000 / view.w, .75)));
+const walkSize = () => Math.min(3.2, Math.max(.45, (phoneFull() ? .45 : .6) * Math.pow(1000 / view.w, .75)));
 /* --k and --z are read by thousands of shapes, so they are written only when they change; during a camera flight only
    when they have changed by a few per cent, and exactly when it lands. */
 let shownK = 0, shownZ = "", shownW = "";
@@ -1005,6 +1050,8 @@ const fitMap = (exact = true) => {
   if (exact ? k.toFixed(3) !== shownK.toFixed(3) : Math.abs(k / shownK - 1) > .04) { shownK = k; maps.forEach(m => m.style.setProperty("--k", k.toFixed(3))); }
   if (z !== shownZ) { shownZ = z; maps.forEach(m => m.style.setProperty("--z", z)); }
   const wz = walkSize().toFixed(2);
+  /* Changed only at rest: it restyles the roads. */
+  if (exact) { const far = phoneFull() && view.w > 620; if (far !== svg.classList.contains("far")) svg.classList.toggle("far", far); }
   if (wz !== shownW) { shownW = wz; maps.forEach(m => m.style.setProperty("--wz", wz)); }
 };
 /* Sharp relief: only the pieces in view, and only when the screen shows more detail than the overview picture holds
@@ -1362,7 +1409,7 @@ addEventListener("pointerup", lift); addEventListener("pointercancel", lift);
 /* A drag that ends on a marker must not jump to that event. */
 svg.addEventListener("click", ev => { if (moved) { ev.stopImmediatePropagation(); moved = false; } }, true);
 svg.addEventListener("dblclick", ev => { if (!ev.target.closest(".mk")) zoomBy(2, ...at(ev.clientX, ev.clientY)); });
-const backToEvent = () => { stop(); zoomTo({ ...FULL }); render(); };
+const backToEvent = () => { stop(); zoomTo(homeView()); render(); };
 svg.addEventListener("keydown", ev => {
   const s = view.w * .12, act = { ArrowLeft: () => panBy(-s, 0), ArrowRight: () => panBy(s, 0), ArrowUp: () => panBy(0, -s), ArrowDown: () => panBy(0, s), "+": () => zoomBy(1.5), "=": () => zoomBy(1.5), "-": () => zoomBy(1 / 1.5), "0": backToEvent }[ev.key];
   if (act && !ev.ctrlKey && !ev.metaKey) { ev.preventDefault(); act(); }
@@ -1385,7 +1432,20 @@ function fullMap(on) {
   if (!on) try { screen.orientation?.unlock?.(); } catch {}
   if (!on && document.fullscreenElement) document.exitFullscreen().catch(() => {});
   if (on) scrollTo(0, 0);
+  fitPhone();
 }
+/* The phone's own full-screen layout: smaller markers, writing in the corner, a ruler of one era at a time. */
+function fitPhone() {
+  const on = document.body.classList.contains("fullmap") && Math.min(innerWidth, innerHeight) <= 520;
+  if (on === phoneFull()) return;
+  const was = homeView(), home = goal.x === was.x && goal.y === was.y && goal.w === was.w;
+  document.body.classList.toggle("phonefull", on);
+  MK = on ? MK_PHONE : MK_FULL; mkG.style.setProperty("--mk", MK);
+  keyMk = ""; laneW = 0; fitMap(); drawRuler();
+  if (home) zoomTo(homeView());
+  render();
+}
+addEventListener("resize", fitPhone);
 $("zfull").onclick = () => fullMap(!document.body.classList.contains("fullmap"));
 document.addEventListener("fullscreenchange", () => { if (!document.fullscreenElement && document.body.classList.contains("fullmap")) fullMap(false); });
 addEventListener("keydown", ev => { if (ev.key === "Escape" && document.body.classList.contains("fullmap") && !document.fullscreenElement) fullMap(false); });
@@ -1616,10 +1676,41 @@ const curFor = y => { let c = 0; EV.forEach((v, i) => { if (v.y <= y) c = i; });
 const SHORT = { dacia: ["Dacia"], wars: ["Dacian Wars", "Wars"] };
 const PAD = 18;
 let RW = 800;
-const X = t => PAD + t * (RW - 2 * PAD);
-const T = x => Math.min(1, Math.max(0, (x - PAD) / (RW - 2 * PAD)));
+/* The stretch of the time scale the ruler shows: all of it, or in full screen on a phone only the current era, so that its
+   events stand far enough apart to be picked by a finger. */
+let R0 = 0, R1 = 1, rpad = PAD;
+const X = t => rpad + (t - R0) / (R1 - R0) * (RW - 2 * rpad);
+/* A drag stays inside the era shown (just short of the next one's first year); the names beside it lead to the others. */
+const T = x => Math.min(R1 < 1 ? R1 - 1e-4 : 1, Math.max(R0, R0 + (x - rpad) / (RW - 2 * rpad) * (R1 - R0)));
+/* Round years for the ruler of one era: the coarsest first, finer ones where there is still room. */
+function eraTicks(e) {
+  const from = e.start, to = eraEnd(e), out = [];
+  for (const s of [10000, 5000, 1000, 500, 100, 50, 25, 10, 5, 1]) for (let y = Math.ceil(from / s) * s; y <= to; y += s) {
+    const yr = y || 1, lab = yr < 0 ? (-yr).toLocaleString("en-US") + " BC" : "AD " + yr, x = X(pos(yr)), half = lab.length * 3.1 + 7;
+    if (x - half < 0 || x + half > RW || out.some(o => Math.abs(o.x - x) < o.half + half)) continue;
+    out.push({ x, lab, half });
+  }
+  return out;
+}
+function drawEraRuler() {
+  const e = eraOf(Y), i = ERAS.indexOf(e), prev = ERAS[i - 1], next = ERAS[i + 1];
+  rpad = 14; R0 = pos(e.start); R1 = pos(eraEnd(e));
+  const w = Math.min(120, RW * .24), name = (x, t, a, c) => `<text class="rbl${c}" x="${x}" y="14" style="text-anchor:${a}">${esc(t)}</text>`;
+  const short = x => { const names = SHORT[x.id] || [x.label.split(/[ &]/)[0]]; return names.find(n => w > n.length * 8 + 22) || names.at(-1); };
+  let h = `<rect class="rb on" x="${w + 4}" y="0" width="${RW - 2 * w - 8}" height="19" rx="4"/>${name(RW / 2, e.label, "middle", " on")}`;
+  if (prev) h += `<g class="rgo" data-era="${prev.id}" role="button" aria-label="${esc(prev.label)}"><rect class="rb" x="0" y="0" width="${w}" height="19" rx="4"/>${name(w / 2, "‹ " + short(prev), "middle", "")}</g>`;
+  if (next) h += `<g class="rgo" data-era="${next.id}" role="button" aria-label="${esc(next.label)}"><rect class="rb" x="${RW - w}" y="0" width="${w}" height="19" rx="4"/>${name(RW - w / 2, short(next) + " ›", "middle", "")}</g>`;
+  h += `<line class="tk" x1="${X(R0)}" x2="${X(R1)}" y1="33" y2="33"/>`;
+  for (const t of eraTicks(e)) h += `<line class="tk" x1="${t.x}" x2="${t.x}" y1="33" y2="40"/><text class="tkl" x="${t.x}" y="53" style="font-size:12px">${t.lab}</text>`;
+  h += `<g id="eds">${EV.map((v, n) => `<circle class="ed${v.wider ? " wide" : ""}" data-i="${n}" cx="${X(pos(v.y))}" cy="33" r="3.6"${v.era === e.id ? "" : ' style="display:none"'}/>`).join("")}</g>`;
+  h += `<g id="hd"><line class="hl" x1="0" x2="0" y1="21" y2="42"/><circle class="hk" cx="0" cy="33" r="9"/></g>`;
+  rs.innerHTML = h;
+  placeHandle(); markDots(true);
+}
 function drawRuler() {
   RW = ruler.clientWidth || 800;
+  if (phoneFull()) return drawEraRuler();
+  R0 = 0; R1 = 1; rpad = PAD;
   const era = eraOf(Y), small = RW < 560;
   let h = "";
   ERAS.forEach(e => {
@@ -1981,7 +2072,7 @@ function eventArt(v, x, y, s, move) {
 /* An event the sources only put somewhere in the empire has nowhere to be pinned. */
 const nowhere = v => v.wider && v.place === "Elsewhere in the Roman world";
 function showCaption() {
-  const i = heading ?? cur, v = EV[i], on = $("writing").checked, small = (boxW || 1000) < 620;
+  const i = heading ?? cur, v = EV[i], on = $("writing").checked, small = (boxW || 1000) < 620 || phoneFull();
   if (reading >= 0 && reading !== i) closeReader();
   /* Its side is chosen when the event arrives, and kept while the reader zooms and pans. */
   const away = !nowhere(v) && !inView(v.xy, goal), key = [i, on, small, baseK().toFixed(3), away].join("|");
@@ -2032,7 +2123,7 @@ let namesHtml = "";
 const nameSpot = new Map();
 function placeNames(k, boxes, hit) {
   let html = "";
-  if ($("writing").checked && (boxW || 1000) >= 620) mkG.querySelectorAll(".mk:not(.act)").forEach(g => {
+  if ($("writing").checked && (boxW || 1000) >= 620 && !svg.classList.contains("far")) mkG.querySelectorAll(".mk:not(.act)").forEach(g => {
     const v = EV[g.dataset.i], dot = g.querySelector(".dot"), x = +dot.getAttribute("cx"), y = +dot.getAttribute("cy"), r = dot.getBBox().width / 2 || 8 * k;
     if (x < view.x || x > view.x + view.w || y < view.y || y > view.y + view.w * .7) return;
     const rows = wrap(v.title, 24).slice(0, 3), R = r / k + 4, w = Math.max(...rows.map(t => t.length)) * 6.6, h = rows.length * 14;
@@ -2541,7 +2632,10 @@ let drag = false;
 const xOf = ev => ev.clientX - ruler.getBoundingClientRect().left;
 ruler.addEventListener("pointerdown", ev => {
   stop(); cancelAnimationFrame(anim); drag = true; ruler.setPointerCapture(ev.pointerId);
-  const dot = ev.target.closest(".ed");
+  const go = ev.target.closest("[data-era]"), dot = !phoneFull() && ev.target.closest(".ed");
+  if (go) {
+    drag = false; goTo(EV.findIndex(v => v.era === go.dataset.era && ($("widerev").checked || !v.wider))); return;
+  }
   if (dot) { drag = false; goTo(+dot.dataset.i); return; }
   setYear(yearAt(T(xOf(ev))));
 });
