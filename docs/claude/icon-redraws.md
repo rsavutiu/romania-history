@@ -1,7 +1,9 @@
-# Icons to redraw (marked by the owner in the icon review, 21 Dec 2026)
+# Nine icons put back to earlier pictures (marked by the owner in the icon review, 21 Dec 2026)
+
+Closed: the owner decided to keep the restored pictures as they are. The briefs stay here in case they are ever redrawn.
 
 The December enlargement (64 -> 128 -> 256 px) changed what these nine show. They are back to an earlier correct version for now
-(`bt-horsearcher` at 128 px, the others at 64 px); each still wants a sharp 256 px picture made with PixelLab.
+(`bt-horsearcher` at 128 px, the others at 64 px). A sharp 256 px picture would be made with PixelLab.
 
 How: `create-image-pixflux`, 256 x 256, transparent background, side view for riders, style as in `darius.png`, `fisher.png`
 and `hoard.png`. Start from the present picture as init image, but go in ONE step from it, and higher than 120 in strength:
