@@ -9,6 +9,7 @@
   "scripts": {
     "build": "node --no-warnings scripts/build.mjs",
     "serve": "node scripts/serve.mjs",
+    "icon-review": "node --no-warnings scripts/icon-review.mjs",
     "dump": "node --no-warnings scripts/dump.mjs",
     "restore": "node --no-warnings scripts/restore.mjs"
   },

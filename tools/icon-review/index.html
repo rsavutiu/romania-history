@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Icon review</title>
+<meta name="claude:search" content="Icon review board for the Romania, before Romania history map. Browse every pixel-art icon by era, tap the ones to redraw, and add a reason or note. Dark wood and bronze look, white icon tiles. Also: sprite review, art approval grid, picture picker.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Source+Sans+3:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#1b130c;--panel:#2a1d12;--ink:#f3ead2;--mute:#c9b78f;--line:#7a5a2a;--gold:#e0ad4c;--red:#ff6a4d}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Cinzel,Georgia,serif;line-height:1.12;margin:0}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border:1px solid var(--line);border-radius:6px;background:var(--panel);padding:0 14px}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+main,header{max-width:1240px;margin:auto;padding:14px 16px}
+img{image-rendering:pixelated}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header h1{font-size:32px;color:var(--gold)}header p{margin:6px 0 0;color:var(--mute);max-width:62ch}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-block:1px solid var(--line)}
+.tabs{display:flex;gap:8px;overflow-x:auto;max-width:1240px;margin:auto;padding:8px 16px;scrollbar-width:none}
+.tabs button{flex:none;white-space:nowrap}.tabs button[aria-pressed=true]{background:var(--gold);color:#1b130c;border-color:var(--gold);font-weight:700}
+.tabs b{color:var(--red);margin-left:6px}.tabs [aria-pressed=true] b{color:#7c1500}
+#state{font-size:14px;color:var(--mute);margin:8px 0 0}
+</style>
+<header><h1>Icon review</h1><p>Tap a picture to mark it for redrawing; tap again to unmark. Use the magnifier to see it large and say what is wrong.</p><p id="state" role="status">Connecting…</p></header>
+<nav aria-label="Icon groups"><div class="tabs" id="tabs"></div></nav>
+<style>
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}.bar h2{font-size:22px;flex:1 1 180px}
+.bar label{display:flex;gap:8px;align-items:center;min-height:44px;color:var(--mute)}.bar input{width:22px;height:22px;accent-color:var(--gold)}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px}
+.t{position:relative;content-visibility:auto;contain-intrinsic-size:auto 170px}
+.pick{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;width:100%;height:100%;padding:0 0 8px;text-align:left;border:2px solid var(--line);overflow:hidden;font-size:13.5px;line-height:1.25}
+.pic{display:grid;place-items:center;aspect-ratio:1;background:#fbf6e6;overflow:hidden;margin-bottom:6px}
+.pic img,.pic i{display:block;width:92%;height:92%;object-fit:contain}.pic i{image-rendering:pixelated;background-repeat:no-repeat}
+.pick span,.pick small{display:block;padding:0 7px;overflow-wrap:anywhere}.pick small{color:var(--mute);font-size:13px}
+.t.on .pick{border-color:var(--red);box-shadow:0 0 0 2px var(--red)}
+.t.on::after{content:"Redo";position:absolute;left:0;top:0;background:var(--red);color:#2a0800;font-weight:700;font-size:13px;padding:2px 9px;border-radius:6px 0 6px 0;pointer-events:none}
+.zoom{position:absolute;right:2px;top:2px;width:44px;height:44px;padding:0;background:none;border:0;display:grid;place-items:center}
+.zoom svg{width:30px;height:30px;padding:6px;border-radius:50%;background:#2a1d12d9;stroke:var(--gold);fill:none;stroke-width:2.6}
+.end{display:flex;justify-content:center;margin:22px 0 40px}.end button{background:var(--gold);color:#1b130c;font-weight:700}
+#empty{color:var(--mute)}
+</style>
+<main><div class="bar"><h2 id="name"></h2><label id="lowl"><input type="checkbox" id="low"> Only coarse ones (64 px)</label><button id="copy" hidden>Copy list</button></div>
+<p id="empty" hidden></p><div id="grid"></div><div class="end"><button id="next"></button></div></main>
+<style>
+dialog{width:min(560px,100vw);max-width:none;max-height:100dvh;margin:auto;border:1px solid var(--gold);border-radius:10px;background:var(--panel);color:var(--ink);padding:14px 16px;overflow:auto}
+dialog::backdrop{background:#0d0804d9}
+.top{display:flex;gap:10px;align-items:start;justify-content:space-between}.top h3{font-size:20px;color:var(--gold)}
+.top p{margin:2px 0 0;color:var(--mute);font-size:14px}
+.big{display:flex;gap:14px;align-items:end;margin:12px 0}
+.big .pic{flex:1;max-height:42vh;margin:0;border-radius:6px}
+.side{flex:none;width:84px;text-align:center;font-size:13px;color:var(--mute)}.side .pic{width:54px;height:54px;border-radius:50%;border:3px solid var(--gold);margin:0 auto 4px}
+.side .pic+span{display:block;margin-bottom:12px}
+#uses{font-size:14px;color:var(--mute);margin:0 0 10px}
+#redo{width:100%;font-weight:700}#redo[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#2a0800}
+#why{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}#why button{padding:0 12px;font-size:15px}#why [aria-pressed=true]{border-color:var(--red);background:#5a2114}
+textarea{width:100%;min-height:64px;font-size:16px;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px 10px;resize:vertical}
+.go{display:flex;gap:10px;margin-top:10px}.go button{flex:1}
+</style>
+<dialog id="dlg" aria-labelledby="dt"><div class="top"><div><h3 id="dt"></h3><p id="ds"></p></div><button id="close" aria-label="Close">✕</button></div>
+<div class="big"><div class="pic" id="dbig"></div><div class="side"><div id="dan"></div><div class="pic" id="dmap"></div><span>Phone map size</span></div></div>
+<p id="uses"></p><button id="redo" aria-pressed="false">Mark for redo</button><div id="why"></div>
+<label for="note">What should change? (optional)</label><textarea id="note" maxlength="600"></textarea>
+<div class="go"><button id="pv">← Previous</button><button id="nx">Next →</button></div></dialog>
+<script>{
+const GROUPS=[["prehistory","Prehistory"],["greeks","Greeks & Getae"],["dacia","Kingdom of Dacia"],["wars","Dacian Wars"],["roman","Roman Dacia"],["late","Late Antiquity"],["symbols","Map symbols"],["peoples","Peoples"],["warriors","Warriors"]];
+const WHY=["Can't tell what it is","Wrong subject","Messy or broken","Doesn't match the style","Not historical","Animation is bad"];
+const $=i=>document.getElementById(i),packs={},items=new Map(),marks=new Map();
+const touched=new Set();let tab="prehistory",col=null,open=null,shown=[],noteT=0;
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const url=b=>{const s=atob(b),a=new Uint8Array(s.length);for(let i=0;i<s.length;i++)a[i]=s.charCodeAt(i);return URL.createObjectURL(new Blob([a],{type:"image/png"}))};
+const load=k=>packs[k]||=fetch(k+".json").then(r=>{if(!r.ok)throw 0;return r.json()}).then(l=>{for(const x of l){x.group=k;x.src=url(x.img);x.img=0;if(x.anim)x.anim=url(x.anim);items.set(x.id,x)}return l}).catch(e=>{delete packs[k];throw e});
+/* A still picture, or one frame of a strip; with move, the strip plays at the map's pace. */
+function art(x,move){
+  const src=move&&x.anim?x.anim:x.src,n=move&&x.anim?x.an:x.n||1;
+  if(n<2){const i=el("img");i.src=src;i.alt="";return i}
+  const w=x.anim&&move?1:x.fw/x.h,i=el("i");
+  i.style.cssText=`height:auto;aspect-ratio:${w};background-image:url(${src});background-size:${n*100}% 100%`+(w<1?";width:auto;height:92%":"");
+  if(move&&!matchMedia("(prefers-reduced-motion:reduce)").matches)i.animate([{backgroundPosition:"0 0"},{backgroundPosition:n/(n-1)*100+"% 0"}],{duration:n*125,iterations:Infinity,easing:`steps(${n})`});
+  return i}
+/* Saving: one write at a time for each icon, always its newest state. */
+const busy=new Set(),again=new Set();let failed=false;
+async function save(id){
+  try{localStorage.setItem("icon-marks",JSON.stringify([...marks]))}catch{}
+  if(!col)return;
+  if(busy.has(id)){again.add(id);return}
+  busy.add(id);state();
+  try{do{again.delete(id);const m=marks.get(id);if(m)await col.doc(id).set(m);else await col.doc(id).delete()}while(again.has(id));failed=false}catch{failed=true}
+  busy.delete(id);state()}
+function state(){const n=marks.size,t=n+(n===1?" icon":" icons")+" marked. ";
+  $("state").textContent=t+(failed?"The last change did not save. Check your connection and tap it again.":col?(busy.size?"Saving…":"Saved. When you are finished, tell Claude in the chat."):"Not saving to Claude here: use Copy list under Marked and paste it in the chat.");
+  $("copy").hidden=tab!=="marked"||!n;tabs()}
+function set(id,m){touched.add(id);m?marks.set(id,m):marks.delete(id);save(id);paint(id);state()}
+const blank=x=>({title:x.title,group:x.group,why:[],note:""});
+const toggle=id=>{set(id,marks.has(id)?null:blank(items.get(id)))};
+function paint(id){for(const t of $("grid").children)if(!id||t.dataset.id===id){const on=marks.has(t.dataset.id);t.classList.toggle("on",on);t.firstChild.setAttribute("aria-pressed",on)}if(open&&(!id||id===open))form()}
+function tabs(){const c={};for(const m of marks.values())c[m.group]=(c[m.group]||0)+1;
+  const all=[["marked","Marked"],...GROUPS],box=$("tabs");
+  if(!box.children.length)for(const[k,n]of all){const b=el("button","",n);b.append(el("b"));b.dataset.k=k;b.onclick=()=>show(k);box.append(b)}
+  for(const b of box.children){b.setAttribute("aria-pressed",b.dataset.k===tab);b.lastChild.textContent=b.dataset.k==="marked"?marks.size:c[b.dataset.k]||""}}
+let turn=0;
+async function show(k){
+  tab=k;const me=++turn,g=$("grid"),idx=GROUPS.findIndex(x=>x[0]===k),nxt=GROUPS[idx+1];
+  $("name").textContent=k==="marked"?"Marked for redo":GROUPS[idx][1];$("lowl").hidden=k==="marked";state();
+  $("tabs").querySelector(`[data-k="${k}"]`).scrollIntoView({block:"nearest",inline:"center"});
+  if(document.querySelector("nav").getBoundingClientRect().top<=0)scrollTo(0,document.querySelector("header").offsetHeight);
+  g.replaceChildren();$("next").hidden=true;$("empty").hidden=false;$("empty").textContent="Loading pictures…";
+  let l;try{l=k==="marked"?(await Promise.all(GROUPS.map(x=>load(x[0])))).flat().filter(x=>marks.has(x.id)):await load(k)}catch{if(me===turn)$("empty").textContent="The pictures did not load. Tap the group again to retry.";return}
+  if(me!==turn)return;
+  if(k!=="marked"&&$("low").checked)l=l.filter(x=>Math.max(x.fw||x.w,x.h)<=64);
+  shown=l;$("empty").hidden=!!l.length;$("empty").textContent=k==="marked"?"Nothing marked yet.":"No coarse pictures in this group.";
+  g.append(...l.map(x=>{const t=el("div","t"),b=el("button","pick"),p=el("div","pic"),z=el("button","zoom");t.dataset.id=x.id;p.append(art(x));b.append(p,el("span","",x.title),el("small","",x.sub));b.onclick=()=>toggle(x.id);
+    z.setAttribute("aria-label","Look closer: "+x.title);z.innerHTML='<svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="M15 15l7 7"/></svg>';z.onclick=()=>look(x.id);t.append(b,z);return t}));
+  paint();if(nxt){$("next").hidden=false;$("next").textContent="Next: "+nxt[1]+" →";$("next").onclick=()=>show(nxt[0])}}
+function look(id){
+  flush();open=id;const x=items.get(id);$("dt").textContent=x.title;$("ds").textContent=[x.sub,(x.fw||x.w)+" × "+x.h+" px"].filter(Boolean).join(" · ");
+  $("dbig").replaceChildren(art(x));$("dmap").replaceChildren(art(x));$("dan").replaceChildren();
+  if(x.anim||x.n){const p=el("div","pic");p.style.cssText="width:84px;height:84px;border-radius:6px;border:0";p.append(art(x,true));$("dan").append(p,el("span","","Moving"))}
+  $("uses").textContent=x.uses.length?"Also used for: "+x.uses.join("; "):"";$("note").value=marks.get(id)?.note||"";form();
+  if(!$("dlg").open)$("dlg").showModal();$("dlg").scrollTop=0;const i=shown.indexOf(x);$("pv").disabled=i<=0;$("nx").disabled=i<0||i>=shown.length-1}
+function form(){const m=marks.get(open);$("redo").setAttribute("aria-pressed",!!m);$("redo").textContent=m?"Marked for redo (tap to unmark)":"Mark for redo";
+  [...$("why").children].forEach((b,i)=>b.setAttribute("aria-pressed",!!m&&m.why.includes(WHY[i])));if(document.activeElement!==$("note"))$("note").value=m?.note||""}
+function flush(){if(!noteT||!open)return;clearTimeout(noteT);noteT=0;const m=marks.get(open),v=$("note").value.trim();if((m?.note||"")!==v)set(open,{...(m||blank(items.get(open))),note:v})}
+WHY.forEach(w=>{const b=el("button","",w);b.onclick=()=>{flush();const m=marks.get(open)||blank(items.get(open));set(open,{...m,why:m.why.includes(w)?m.why.filter(y=>y!==w):[...m.why,w]})};$("why").append(b)});
+$("note").oninput=()=>{clearTimeout(noteT);noteT=setTimeout(flush,700)};$("note").onblur=flush;
+$("redo").onclick=()=>{flush();toggle(open)};$("close").onclick=()=>$("dlg").close();
+$("dlg").onclose=()=>{flush();const id=open;open=null;if(tab==="marked")show(tab);else[...$("grid").children].find(t=>t.dataset.id===id)?.scrollIntoView({block:"nearest"})};
+const step=d=>{const x=shown[shown.findIndex(y=>y.id===open)+d];if(x)look(x.id)};$("pv").onclick=()=>step(-1);$("nx").onclick=()=>step(1);
+$("dlg").onkeydown=e=>{if(e.target.id==="note")return;if(e.key==="ArrowLeft")step(-1);if(e.key==="ArrowRight")step(1)};
+$("low").onchange=()=>show(tab);
+$("copy").onclick=async()=>{const t="Icons to redo:\n"+[...marks].map(([id,m])=>`- ${id} (${m.title})${m.why.length?": "+m.why.join(", "):""}${m.note?" – "+m.note:""}`).join("\n");try{await navigator.clipboard.writeText(t);$("copy").textContent="Copied"}catch{$("copy").textContent="Copy failed"}setTimeout(()=>$("copy").textContent="Copy list",1800)};
+try{for(const[k,v]of JSON.parse(localStorage.getItem("icon-marks")||"[]"))marks.set(k,v)}catch{}
+tabs();show(tab);$("state").textContent="Connecting…";
+(async()=>{
+  const db=await window.claude?.use?.("db").catch(()=>null);if(!db)return state();
+  const c=db.collection("marks");let first=true;
+  c.onSnapshot(s=>{
+    if(first&&s.metadata?.fromCache)return;
+    /* Marks made before the first answer are kept and sent. */
+    const mine=first?new Map(marks):null;
+    for(const id of[...marks.keys()])if(!busy.has(id))marks.delete(id);
+    for(const d of s.docs)if(!busy.has(d.id)){const m=d.data();marks.set(d.id,{title:String(m.title||""),group:String(m.group||""),why:Array.isArray(m.why)?m.why.map(String):[],note:String(m.note||"")})}
+    if(first){first=false;col=c;for(const[id,m]of mine)if(touched.has(id)&&!marks.has(id)){marks.set(id,m);save(id)}}
+    paint();state()},()=>{failed=true;state()});
+})();
+}</script></body></html>

@@ -5,3 +5,4 @@ data/*.db-journal
 _to_delete/
 .claude/
 .env
+build/
