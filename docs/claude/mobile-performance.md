@@ -45,6 +45,15 @@ Then (Dec 2026, after the grand-strategy skin made it slow again):
   in sight at nearly the same zoom, a fade (`fadeTo`) instead of a flight when the trip is long (S > 3), `POINT_W` 560,
   gentler wheel (.0016) and glide (140 ms), shorter coast (200 ms).
 
+Then (21 Dec 2026, user: border animation drawn twice, performance low):
+- The Roman march drew its line in `#map`, so each of its 22 steps repainted the whole map (~255 ms of graphics chip on the
+  moto g54). Now on `#marchmap`; `marchingNow` replaces the `advancing` class on touch; the march runs by the clock.
+- Marches that moved nothing (provinces divided) and marches to extents only passed on the way are gone.
+- `goTo` on touch: the handle and year slide (450 ms), the map is drawn once on arrival, names in the same drawing.
+- The resting frontier's canvas is reused while view and provinces are the same (`frontKey`).
+- Measured in headless Chrome (CPU 4x, software painting): painting for the step to AD 86 went from 2.4 s to 0.2 s, for a plain
+  step from 1.5 s to 0.5 s. Not measured on the phone.
+
 Remaining suspects, unmeasured, in rough order:
 1. Relief `<image>` under `clip-path="url(#landclip)"` with the 143 KB land path: expensive to re-raster.
 2. Device pixel ratio 3: raster cost ~ pixels; idea = size the svg smaller and scale up (touches `liveView`/`drawAhead` maths).

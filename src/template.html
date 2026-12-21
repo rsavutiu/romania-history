@@ -478,7 +478,7 @@ body.phonefull .ruler{flex:1;min-width:0;height:56px;margin:0}
 @keyframes mournfade{0%{opacity:0}12%{opacity:1}65%{opacity:1}100%{opacity:0}}
 .fight .dust{fill:#cbb48a;pointer-events:none}
 
-.mapbox canvas.regmap{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;transform-origin:0 0;will-change:transform}
+.mapbox canvas.regmap{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;transform-origin:0 0;will-change:transform}.mapbox canvas.regmap[hidden]{display:none}
 .geo{pointer-events:none;text-anchor:middle;paint-order:stroke;stroke:#f3f2eab0;stroke-width:calc(2.6px*var(--k));stroke-linejoin:round}
 .geo.range{font:italic 700 calc(13px*var(--k)) Cinzel,Georgia,serif;fill:#5c4325;letter-spacing:.12em}
 .geo.plain{font:italic 600 calc(12px*var(--k)) "Source Sans 3",sans-serif;fill:#5d6b3d;letter-spacing:.1em}
@@ -734,7 +734,7 @@ h1{letter-spacing:.04em}
       </div></details>
       <div class="finder" role="search"><input type="search" id="q" placeholder="Search events, places, peoples" aria-label="Search the map" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="hits" aria-autocomplete="list"><ul id="hits" role="listbox" aria-label="Search results" hidden></ul></div></div>
       <div class="mapwrap">
-      <div class="mapbox"><svg id="basemap" class="basemap" viewBox="0 0 1000 700" preserveAspectRatio="xMidYMid meet" aria-hidden="true"></svg><canvas id="regmap" class="regmap" aria-hidden="true"></canvas><svg id="map" viewBox="0 0 1000 700" preserveAspectRatio="xMidYMid meet" role="img" tabindex="0" aria-label="Map of the Carpathian and lower Danube lands with ancient territories and events for the selected year. Arrow keys move it, plus and minus zoom, 0 returns to the event."></svg><svg id="walkmap" class="walkmap" viewBox="0 0 1000 700" preserveAspectRatio="xMidYMid meet"></svg>
+      <div class="mapbox"><svg id="basemap" class="basemap" viewBox="0 0 1000 700" preserveAspectRatio="xMidYMid meet" aria-hidden="true"></svg><canvas id="regmap" class="regmap" aria-hidden="true"></canvas><canvas id="marchmap" class="regmap" aria-hidden="true" hidden></canvas><svg id="map" viewBox="0 0 1000 700" preserveAspectRatio="xMidYMid meet" role="img" tabindex="0" aria-label="Map of the Carpathian and lower Danube lands with ancient territories and events for the selected year. Arrow keys move it, plus and minus zoom, 0 returns to the event."></svg><svg id="walkmap" class="walkmap" viewBox="0 0 1000 700" preserveAspectRatio="xMidYMid meet"></svg>
         <div class="tip" id="tip" role="status" hidden></div>
         <div class="zbtns"><button id="zin" aria-label="Zoom in" title="Zoom in">+</button><button id="zout" aria-label="Zoom out" title="Zoom out">−</button><button id="zhome" aria-label="Show the whole map" title="Show the whole map">⌖</button><button type="button" id="zfull" aria-pressed="false" aria-label="Full screen" title="Full screen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button type="button" id="snd" aria-pressed="false" aria-label="Turn sound on: music and effects" title="Turn sound on: music and effects"></button></div>
         <button type="button" class="storybtn" id="storybtn">▶ Story</button>
@@ -875,7 +875,7 @@ const later = window.requestIdleCallback ? fn => requestIdleCallback(fn, { timeo
    to the same view: their steps then redraw only that small layer instead of the whole map. */
 /* Touch screens (mostly phones): several layers are painted or built differently there; see CANVAS_AREAS. */
 const COARSE = matchMedia("(pointer: coarse)").matches;
-const svg = $("map"), walkSvg = $("walkmap"), baseSvg = $("basemap"), regCanvas = $("regmap"), maps = [baseSvg, regCanvas, svg, walkSvg], rs = $("rs"), ruler = $("ruler");
+const svg = $("map"), walkSvg = $("walkmap"), baseSvg = $("basemap"), regCanvas = $("regmap"), marchCanvas = $("marchmap"), maps = [baseSvg, regCanvas, marchCanvas, svg, walkSvg], rs = $("rs"), ruler = $("ruler");
 /* Long texts come in their own file (see textsSrc in the build): fetched at once, and until they arrive the fields hold
    empty values, so nothing that reads them fails. What was shown before they arrived is filled in then (cardText). */
 const textsLoaded = !DATA.textsSrc ? Promise.resolve() : (() => {
@@ -1096,12 +1096,41 @@ const withAlpha = (c, a) => { const h = c.trim().replace("#", ""); return `rgba(
    three strokes, cut away inside the provinces and beyond the map's southern and western cut (the masks #outside and
    #sure of the SVG version), dashed where it rests on no source, and kept to the land. */
 let frontierNow = null;
+/* While the frontier marches the provinces step aside for it. On touch screens this is only a variable: a class on the
+   map made the browser draw all of it again, and so did each step of the march when its line lay in the map itself. */
+let marchingNow = false, marchShape = "";
+const setMarching = on => { if (on === marchingNow) return; marchingNow = on; if (!CANVAS_AREAS) svg.classList.toggle("advancing", on); else { askRegions(); marchCanvas.hidden = !on; } };
+/* The march on touch screens: its line alone, on a small canvas of its own between the areas and the rest of the map.
+   What it may cover (the land, without the map's southern and western cut) is drawn once for each view. */
+const landMask = CANVAS_AREAS ? document.createElement("canvas") : null; let maskKey = "";
+function drawMarch(d) {
+  marchShape = d;
+  const q = Math.min(devicePixelRatio || 1, 1.25, Math.sqrt(1.5e6 / Math.max(1, drawn.ew * drawn.eh)));
+  const W = Math.max(1, Math.round(drawn.ew * q)), H = Math.max(1, Math.round(drawn.eh * q)), u = drawn.s * q, k = shownK || 1, g = marchCanvas.getContext("2d");
+  const place = c => c.setTransform(u, 0, 0, u, -drawn.ux * u, -drawn.uy * u), key = [W, H, u, drawn.ux, drawn.uy].join();
+  if (maskKey !== key) {
+    maskKey = key; marchCanvas.width = landMask.width = W; marchCanvas.height = landMask.height = H;
+    const m = landMask.getContext("2d"); place(m);
+    m.fill(landPath ||= new Path2D(DATA.land + DATA.ro)); m.globalCompositeOperation = "destination-out"; m.fill(beyondPath ||= new Path2D(DATA.beyond));
+  }
+  g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = "source-over"; g.clearRect(0, 0, W, H);
+  if (!d || svg.classList.contains("quiz")) return;
+  place(g); g.lineJoin = g.lineCap = "round";
+  const path = new Path2D(d);
+  g.fillStyle = "rgba(194,49,42,.2)"; g.fill(path);
+  for (const [col, w] of [["rgba(255,212,94,.75)", 15], ["#fff1c9", 8], ["#9c140d", 4.8]]) { g.strokeStyle = col; g.lineWidth = w * k; g.stroke(path); }
+  g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = "destination-in"; g.drawImage(landMask, 0, 0);
+}
 const frontCanvas = CANVAS_AREAS ? document.createElement("canvas") : null, frontCtx = frontCanvas?.getContext("2d", { willReadFrequently: true });
-let beyondPath = null, landPath = null, softPath = null, softD = null;
+let frontKey = "", beyondPath = null, landPath = null, softPath = null, softD = null;
 const regionPath = r => { if (r._pd !== r.d) { r._pd = r.d; r._p = new Path2D(r.d); } return r._p; };
 function drawFrontier(W, H, u, k) {
   const f = frontierNow;
-  if (!f || !f.list.length || svg.classList.contains("advancing") || svg.classList.contains("quiz")) return;
+  if (!f || !f.list.length || marchingNow || svg.classList.contains("quiz")) return;
+  /* Drawn again only when the view or the provinces have changed: other areas change far more often. */
+  const key = [W, H, u, drawn.ux, drawn.uy, k, f.list.map(r => r.id)].join();
+  if (key === frontKey) { regCtx.setTransform(1, 0, 0, 1, 0, 0); regCtx.drawImage(frontCanvas, 0, 0); return; }
+  frontKey = key;
   if (frontCanvas.width !== W || frontCanvas.height !== H) { frontCanvas.width = W; frontCanvas.height = H; }
   const g = frontCtx, paths = f.list.map(regionPath);
   beyondPath ||= new Path2D(DATA.beyond); landPath ||= new Path2D(DATA.land + DATA.ro);
@@ -1132,7 +1161,7 @@ function drawRegions() {
   const W = Math.max(1, Math.round(drawn.ew * q)), H = Math.max(1, Math.round(drawn.eh * q)), ctx = regCtx;
   if (regCanvas.width !== W || regCanvas.height !== H) { regCanvas.width = W; regCanvas.height = H; }
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, W, H);
-  const u = drawn.s * q, k = parseFloat(svg.style.getPropertyValue("--k")) || 1, advancing = svg.classList.contains("advancing");
+  const u = drawn.s * q, k = parseFloat(svg.style.getPropertyValue("--k")) || 1, advancing = marchingNow;
   ctx.setTransform(u, 0, 0, u, -drawn.ux * u, -drawn.uy * u);
   ctx.lineJoin = "round";
   for (const el of svg.querySelectorAll("path.reg.on")) {
@@ -1150,6 +1179,7 @@ function drawRegions() {
   }
   ctx.setLineDash([]);
   drawFrontier(W, H, u, k);
+  if (advancing) drawMarch(marchShape);
 }
 /* Any change of an area's class or shape, or of the map's own class (advancing, quiz), paints the canvas again. */
 if (CANVAS_AREAS) new MutationObserver(recs => { if (recs.some(r => r.target === svg || r.target.matches?.("path.reg"))) askRegions(); }).observe(svg, { subtree: true, attributes: true, attributeFilter: ["class", "d"] });
@@ -1831,17 +1861,25 @@ function fieldOf(list) {
    them at every step, all off the page's thread. Traced here frame by frame, each frame took tens of milliseconds on a
    phone, and nothing else on the page could move meanwhile. */
 const MARCH_FRAMES = matchMedia("(pointer: coarse)").matches ? 22 : 56;
-const marchWork = `const fields = new Map(); let last = null;
+const marchWork = `const fields = new Map(), kept = new Map();
 const fieldFor = (spec, grid) => { if (!fields.has(spec.key)) fields.set(spec.key, fieldIn(new OffscreenCanvas(grid.w, grid.h), spec.paths, grid)); return fields.get(spec.key); };
 const mixed = (a, b, k) => { const m = new Float32Array(a.length); for (let i = 0; i < a.length; i++) m[i] = a[i] + (b[i] - a[i]) * k; return m; };
 onmessage = e => {
   const q = e.data, grid = q.grid;
   if (q.key) { fieldFor(q, grid); return; }
   const to = fieldFor(q.to, grid);
-  let from = q.from.last !== undefined && last ? mixed(last[0], last[1], q.from.last) : q.from.key !== undefined ? fieldFor(q.from, grid) : null;
+  const cut = kept.get(q.from.of);
+  let from = cut ? mixed(cut[0], cut[1], q.from.last) : q.from.key !== undefined ? fieldFor(q.from, grid) : null;
   if (!from || q.none) from = to.map(v => v + 40);
   const goal = q.empty ? from.map(v => v + 40) : to;
-  last = [from, goal];
+  /* The provinces were only divided anew, the edge of the empire stays where it was: nothing to march. */
+  if (!cut && !q.none && !q.empty) {
+    let most = 0;
+    for (let i = 0; i < to.length; i++) if (Math.abs(to[i]) < 1.5 || Math.abs(from[i]) < 1.5) most = Math.max(most, Math.abs(to[i] - from[i]));
+    if (most < q.least) { postMessage({ march: q.march, same: true }); return; }
+  }
+  for (const id of kept.keys()) if (id !== q.from.of) kept.delete(id);
+  kept.set(q.march, [from, goal]);
   const ds = [];
   for (let j = 0; j <= q.n; j++) { const k = j / q.n; ds.push(contour(mixed(from, goal, k * k * (3 - 2 * k)), grid)); }
   postMessage({ march: q.march, ds });
@@ -1851,7 +1889,7 @@ try {
   if (window.Worker && typeof OffscreenCanvas !== "undefined") {
     fieldWorker = new Worker(URL.createObjectURL(new Blob([`${squared}\n${fieldIn}\n${contour}\n${marchWork}`], { type: "text/javascript" })));
     fieldWorker.onmessage = e => marched(e.data);
-    fieldWorker.onerror = () => { fieldWorker = null; ahead = null; idle(prepare); marchBusy = false; marchNext = null; if (marchList) { const l = marchList; marchList = null; restFrontier(l); } };
+    fieldWorker.onerror = () => { fieldWorker = null; ahead = null; idle(prepare); marchBusy = false; marchNext = null; if (marchList) settleRome(marchList); };
   }
 } catch { fieldWorker = null; }
 /* The line where the field is zero, as closed loops (marching squares). */
@@ -1878,11 +1916,29 @@ function contour(f, grid = GRID) {
   }
   return d;
 }
-let romeKey = null, romeField = null, romeAnim = 0, romeAreas = true, marchId = 0, marchList = null, marchK = -1;
+let romeKey = null, romeField = null, romeAnim = 0, romeAreas = true, marchId = 0, marchList = null, marchK = -1, marchOn = 0;
+/* What the map shows of the empire: the provinces last drawn (romeShown), and, while a march to others is being traced
+   or the ruler is still sliding, those same ones (romeHeld), so that a new province is not painted before the frontier
+   has marched to it. One move of the ruler makes one march at most, however many changes it passes. */
+const MARCH_LEAST = 2;
+let romeShown = "", romeHeld = null, sliding = false;
+const romeIds = key => new Set(key ? key.split(",") : []);
+const romePaths = () => svg.querySelectorAll("path.reg.roman,path.edge.roman");
+function releaseRome(list) {
+  romeShown = fieldKey(list);
+  if (!romeHeld) return;
+  romeHeld = null;
+  const ids = romeIds(romeShown);
+  romePaths().forEach(el => el.classList.toggle("on", ids.has(el.dataset.r)));
+  seenRegs = new Set([...svg.querySelectorAll("path.reg.on")].map(el => el.dataset.r));
+  watchMap();
+}
+const settleRome = list => { marchList = null; restFrontier(list); releaseRome(list); };
 function restFrontier(list) {
   frontierNow = { list, soft: list.map(r => r.soft || "").join("") }; askRegions();
-  svg.classList.remove("advancing");
+  setMarching(false);
   marchK = -1;
+  if (CANVAS_AREAS) return;
   const paths = list.map(r => `<path d="${r.d}"/>`).join("");
   $("inside").innerHTML = paths;
   /* Where the edge rests on no source, the solid line is cut away and a dashed one drawn in its place. */
@@ -1895,10 +1951,11 @@ function restFrontier(list) {
 function playMarch(ds, list) {
   const [taken, ...lines] = $("marching").children, n = ds.length - 1;
   let spent = -250, last = 0, shown = -1;
-  const show = j => { if (j === shown) return; shown = j; taken.setAttribute("d", ds[j]); lines.forEach(l => l.setAttribute("d", ds[j])); const k = j / n; marchK = k * k * (3 - 2 * k); };
-  svg.classList.add("advancing"); show(0);
+  const show = j => { if (j === shown) return; shown = j; if (CANVAS_AREAS) drawMarch(ds[j]); else { taken.setAttribute("d", ds[j]); lines.forEach(l => l.setAttribute("d", ds[j])); } const k = j / n; marchK = k * k * (3 - 2 * k); };
+  marchOn = marchId; marchShape = ds[0]; setMarching(true); show(0); releaseRome(list);
   const step = now => {
-    const dt = last ? Math.min(64, now - last) : 0; last = now;
+    /* By the clock: with steps counted short, a slow phone took far longer than 2.8 s over it. */
+    const dt = last ? Math.min(400, now - last) : 0; last = now;
     /* The march begins once the camera has arrived, and stands still while it flies again. */
     if (flying) { romeAnim = requestAnimationFrame(step); return; }
     spent += dt;
@@ -1915,7 +1972,7 @@ function sendMarch(q) { if (marchBusy) { marchNext = q; return; } marchBusy = tr
 function marched(m) {
   marchBusy = false;
   if (marchNext) { const q = marchNext; marchNext = null; sendMarch(q); }
-  else if (m.march === marchId && marchList) playMarch(m.ds, marchList);
+  else if (m.march === marchId && marchList) m.same ? settleRome(marchList) : playMarch(m.ds, marchList);
 }
 function frontier(yr) {
   const list = $("areas").checked ? romeAt(yr) : [], key = list.map(r => r.id).join();
@@ -1923,14 +1980,16 @@ function frontier(yr) {
   if (key === romeKey) return;
   const first = romeKey === null || toggled;
   romeKey = key; cancelAnimationFrame(romeAnim);
-  if (first || reduce || !$("areas").checked) { romeField = null; marchId++; marchList = null; marchNext = null; restFrontier(list); return; }
-  const shown = limes.dataset.was ? limes.dataset.was.split(",") : [];
+  /* Under a finger on the ruler the frontier just stands where the year has it. */
+  if (first || reduce || drag || !$("areas").checked) { romeField = null; marchId++; marchList = null; marchNext = null; restFrontier(list); romeHeld = null; romeShown = key; return; }
+  const shown = romeShown ? romeShown.split(",") : [];
+  if (marchK < 0) romeHeld = romeIds(romeShown);
   if (fieldWorker) {
     /* A march cut short goes on from where its line stood. */
     const wasList = DATA.regions.filter(r => shown.includes(r.id));
-    const from = marchK >= 0 ? { last: marchK } : { key: fieldKey(wasList), paths: wasList.map(r => r.d) };
+    const from = marchK >= 0 ? { of: marchOn, last: marchK } : { key: fieldKey(wasList), paths: wasList.map(r => r.d) };
     marchList = list;
-    sendMarch({ march: ++marchId, from, to: { key, paths: list.map(r => r.d) }, none: !shown.length && marchK < 0, empty: !list.length, n: MARCH_FRAMES, grid: GRID });
+    sendMarch({ march: ++marchId, from, to: { key, paths: list.map(r => r.d) }, none: !shown.length && marchK < 0, empty: !list.length, n: MARCH_FRAMES, grid: GRID, least: MARCH_LEAST });
     return;
   }
   let from = romeField;
@@ -1939,19 +1998,24 @@ function frontier(yr) {
   /* Out of nothing, or into nothing, the empire swells from its heart or draws back into it. */
   if (none) from = to.map(v => v + 40);
   const goal = list.length ? to : from.map(v => v + 40);
+  if (!none && list.length && !romeField) {
+    let most = 0;
+    for (let i = 0; i < to.length; i++) if (Math.abs(to[i]) < 1.5 || Math.abs(from[i]) < 1.5) most = Math.max(most, Math.abs(to[i] - from[i]));
+    if (most < MARCH_LEAST) return settleRome(list);
+  }
   const start0 = from, mix = new Float32Array(to.length);
   romeField = from;
-  svg.classList.add("advancing");
+  marchShape = ""; setMarching(true); releaseRome(list);
   const [taken, ...lines] = $("marching").children;
   const draw = k => {
     for (let i = 0; i < mix.length; i++) mix[i] = start0[i] + (goal[i] - start0[i]) * k;
-    const d = contour(mix); taken.setAttribute("d", d); lines.forEach(l => l.setAttribute("d", d));
+    const d = contour(mix); if (CANVAS_AREAS) drawMarch(d); else taken.setAttribute("d", d); if (!CANVAS_AREAS) lines.forEach(l => l.setAttribute("d", d));
     romeField = mix;
   };
   draw(0);
   let spent = -250, last = 0;
   const step = now => {
-    const dt = last ? Math.min(64, now - last) : 0; last = now;
+    const dt = last ? Math.min(400, now - last) : 0; last = now;
     if (flying) { romeAnim = requestAnimationFrame(step); return; }
     spent += dt;
     const k = Math.max(0, Math.min(1, spent / 2800));
@@ -1967,11 +2031,11 @@ const prepare = () => { ahead ||= [...new Map(CHANGES.map(c => romeAt(c)).filter
   if (fieldWorker) { ahead.splice(0).forEach(l => { if (!fields.has(fieldKey(l))) fieldWorker.postMessage({ key: fieldKey(l), paths: l.map(r => r.d), grid: GRID }); }); return; }
   const l = ahead.pop(); if (l) { fieldOf(l); idle(prepare); } };
 setTimeout(() => idle(prepare), 2500);
-/* Which provinces the frontier currently stands for (or is heading to), remembered for the next march. */
+/* Brings the frontier to the year. While the ruler slides to an event it waits for the arrival. */
 function showFrontier(yr) {
-  const before = romeKey;
+  if (sliding && romeKey !== null) { if (marchK < 0) romeHeld ||= romeIds(romeShown); return; }
+  if (romeHeld && fieldKey(romeAt(yr)) === romeShown && marchK < 0) { cancelAnimationFrame(romeAnim); romeKey = romeShown; marchId++; marchList = null; marchNext = null; romeHeld = null; return; }
   frontier(yr);
-  if (romeKey !== before) limes.dataset.was = romeKey;
 }
 
 /* ---- Beside the current event: war flags that wave, flames, a burning place. Pixel art from data/icons. ---- */
@@ -2238,7 +2302,7 @@ function renderMap(e, era, yr) {
   showFrontier(yr);
   showDeeds();
   const areas = $("areas").checked, eventRegion = e.view && Math.abs(Y - e.y) < 1e-6 ? e.view : "";
-  svg.querySelectorAll("[data-r]").forEach(el => el.classList.toggle("on", on.has(el.dataset.r) && (areas || el.dataset.r === eventRegion) && (!el.dataset.fig || $("figs").checked)));
+  svg.querySelectorAll("[data-r]").forEach(el => el.classList.toggle("on", (romeHeld && el.matches("path.roman") ? romeHeld : on).has(el.dataset.r) && (areas || el.dataset.r === eventRegion) && (!el.dataset.fig || $("figs").checked)));
   svg.querySelectorAll(".fig").forEach(g => g.classList.toggle("cur", Math.abs(Y - e.y) < 1e-6 && (g.dataset.fig === e.view || g.dataset.fig === e.region)));
   const shownFig = new Set();
   [...svg.querySelectorAll(".fig.on")].sort((a, b) => b.classList.contains("cur") - a.classList.contains("cur")).forEach(g => {
@@ -2284,6 +2348,8 @@ function renderMap(e, era, yr) {
     mkG.innerHTML = leads.join("") + drawn.reverse().join("");
   }
   showCaption(); askLabels(); watchMap();
+  /* On touch screens the names go on in the same drawing of the map, not in a second one a moment later. */
+  if (COARSE && !flying && !mapLive) { clearTimeout(labelTimer); placeLabels(); }
 }
 function render() {
   const era = eraOf(Y), e = EV[cur];
@@ -2582,7 +2648,7 @@ function renderSome(force) {
 }
 let dragY = null, dragFrame = 0;
 function setYear(y, now) {
-  heading = null; Y = Math.min(MAXY, Math.max(MINY, y)); cur = curFor(Y);
+  heading = null; sliding = false; Y = Math.min(MAXY, Math.max(MINY, y)); cur = curFor(Y);
   if (now) return renderSome(true);
   dragY = Y;
   if (!dragFrame) dragFrame = requestAnimationFrame(() => { dragFrame = 0; if (dragY !== null) renderSome(false); });
@@ -2594,12 +2660,15 @@ function goTo(i, instant) {
   cancelAnimationFrame(anim);
   if (zoomTo(viewFor(EV[i])) !== 0) capKey = ""; /* a new framing: place the caption for it */
   heading = i;
-  const from = pos(Y), to = pos(EV[i].y), t0 = performance.now(), dur = instant || reduce ? 0 : 650;
+  const from = pos(Y), to = pos(EV[i].y), t0 = performance.now(), dur = instant || reduce ? 0 : COARSE ? 450 : 650;
+  sliding = dur > 0; clearTimeout(renderLate);
   const step = now => {
     const k = dur ? Math.min(1, (now - t0) / dur) : 1, e = 1 - (1 - k) ** 3;
     Y = yearAt(from + (to - from) * e); cur = k < 1 ? Math.min(curFor(Y), i) : i;
     if (k >= 1) { Y = EV[i].y; cur = i; heading = null; history.replaceState(null, "", "#ev-" + EV[i].id); }
-    renderSome(k >= 1);
+    if (k >= 1) sliding = false;
+    /* On touch screens the map is drawn once, on arrival: every drawing of it takes a phone's graphics chip a quarter of a second. */
+    if (k < 1 && COARSE) { placeHandle(); $("yr").textContent = fmt(Y); } else renderSome(k >= 1);
     if (k >= 1) arrive(i, instant);
     if (k < 1) anim = requestAnimationFrame(step);
   };

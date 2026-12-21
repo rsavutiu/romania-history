@@ -770,7 +770,7 @@ function ask() {
   const i = story.questions[story.askedHere], v = EV[i];
   story.phase = "quiz"; story.q = i; document.body.classList.add("quizzing");
   /* Show the borders of the event's time, but nothing that gives the spot away. */
-  cancelAnimationFrame(anim); Y = v.y; cur = i; svg.classList.add("quiz"); zoomTo({ ...FULL }); render();
+  cancelAnimationFrame(anim); sliding = false; Y = v.y; cur = i; svg.classList.add("quiz"); zoomTo({ ...FULL }); render();
   showStory(`<div class="kicker">Find it on the map · question ${story.askedHere + 1} of ${story.questions.length}</div>
     <h3><span>${esc(v.date)}</span> ${esc(v.title)}</h3><p><b>Where did this happen?</b> Tap the map. You can zoom in first.</p>
     <div class="row"><button type="button" data-st="skip">Skip</button><button type="button" data-st="quit" aria-label="Close the story">✕</button></div>`, "asking");
