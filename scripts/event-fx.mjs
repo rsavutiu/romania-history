@@ -93,10 +93,14 @@ const LIST = [
   [-55, "Burebista’s Getae sack Olbia", f("dacia", "greek", "fire")],
   [248, "The Goths besiege Marcianopolis", f("goths", "rome")],
   [550, "Hildigis raids Moesia with Slavs, Lombards and Gepids", f("war", "rome", "fire")],
+  [-331, "Zopyrion’s army is lost", f("greek", "war")],
+  [-60, "Burebista crushes the Boii", f("dacia", "celt")],
+  [117, "The governor Quadratus Bassus dies fighting", f("sarmatia", "rome")],
+  [381, "The Carpo-Dacians cross the Danube with the Huns", f("huns", "dacia", "fire")],
   [595, "Priscus saves Singidunum with the Danube fleet", f("rome", "war")],
 ];
 /* Events whose text tells of a ruler, a commander or an army that died: they get the fading black flag. */
-const DEATHS = ["Lysimachus falls", "Philip II kills King Ateas in the Dobruja", "A Roxolani raid is destroyed", "The Dacians invade Moesia", "Decebalus against Domitian",
+const DEATHS = ["Lysimachus falls", "Zopyrion’s army is lost", "The governor Quadratus Bassus dies fighting", "Philip II kills King Ateas in the Dobruja", "A Roxolani raid is destroyed", "The Dacians invade Moesia", "Decebalus against Domitian",
   "A legion lost in Pannonia", "The fall of Dacia", "A governor killed in battle", "Marcus Aurelius dies in the middle of the war", "An emperor falls at Abritus",
   "Valerian the Younger dies on the Danube", "Aurelian chases the Goths over the Danube", "Probus is killed at Sirmium", "Julian claims the throne in Pannonia",
   "Constantine pursues Rausimod over the Danube", "The battle of Dibaltum", "The emperor Valens dies at Adrianople", "Attila dies", "The end of the western Huns",

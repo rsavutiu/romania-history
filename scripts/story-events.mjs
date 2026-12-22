@@ -36,6 +36,67 @@ const EVENTS = [
     body: "The Roman historian Florus writes that the warriors of King Cotiso used to come down and raid to the south whenever the Danube froze. The poet Horace later tells a friend to stop worrying: Cotiso’s army has fallen.",
     details: "In the Roman civil war Cotiso leaned to Mark Antony. Antony claimed that Octavian had promised his daughter Julia to Cotiso and meant to marry a daughter of the king himself; Cassius Dio doubted the tale, which may have been Antony’s propaganda. Some scholars identify Cotiso with the Coson named on gold coins found in Transylvania; others do not.",
     pic: ["11-1.jpg", "A gold Koson coin of the 1st century BC; that Koson was Cotiso is only a theory."] },
+  /* More about the Getae and Dacians (22 December 2026) */
+  { y: -331, date: "331 BC", title: "Zopyrion’s army is lost", place: "Between Olbia and the Danube (place not known)", ll: [29.2, 46.0], icon: "battle", src: wp("Zopyrion"),
+    body: "Zopyrion, a governor set up by Alexander the Great, marches about 30,000 men against the Greek city of Olbia and fails to take it. On the way back he and his army are destroyed in the winter.",
+    details: "Olbia held out by freeing its slaves, giving citizenship to foreigners and easing debts, and it had the Scythians as allies. A storm wrecked the Macedonian fleet, and Scythian raids wore the army down as it withdrew. The last blow probably fell beyond the Danube, at the hands of Getae and Triballi, whose lands Alexander had ravaged in 335 BC.\n\nThe story is put together from short notices in Curtius Rufus, Justin and Macrobius. Sources disagree on whether Zopyrion governed Thrace or Pontus.",
+    pic: ["49-1.jpg", "Alexander the Great, who had made Zopyrion governor."], match: "related" },
+  { y: -250, date: "3rd century BC", title: "King Moskon strikes silver coins", place: "Northern Dobruja, near Tulcea", ll: [28.7, 45.1], icon: "coin", src: wp("Moskon"),
+    body: "A Getic king in the north of the Dobruja puts his name on silver coins, in Greek: “of King Moskon”. Without these coins, found near Tulcea, nobody would know he had lived.",
+    details: "One side shows a young man with long hair and a tiara, the other a horseman with the king’s name. Moskon was probably the head of a local union of tribes in close touch with the Greek cities of the coast, whose ways of governing he seems to have borrowed. The length of his reign is unknown, and the year on the ruler only stands for the century.",
+    pic: ["51-1.jpg", "The site of Histria, one of the Greek cities of that coast; it does not show Moskon’s coins."] },
+  { y: -60, date: "60/59 BC", title: "Burebista crushes the Boii", place: "Middle Danube (place not known)", ll: [18.6, 47.8], icon: "battle", src: wp("Burebista"),
+    body: "Burebista turns west and defeats two Celtic peoples of the middle Danube, the Boii under their king Critasiros and the Taurisci.",
+    details: "The article read for this page gives 60/59 BC in one place, and in another says that the Boii east of the Alps were heavily beaten between 50 and 40 BC. It puts these peoples in today’s Bohemia and Slovakia; no battlefield is recorded, so the marker is symbolic.\n\nBurebista’s strength is given as up to 200,000 men. Whether that was ever a real army, or the number of all men able to fight, is disputed.",
+    pic: ["52-1.jpg", "The Dacian fortress of Costești-Cetățuie; it does not show this war."] },
+  { y: -41, date: "mid- to late 1st century BC", title: "Koson’s gold coins", place: "Orăștie Mountains", ll: [23.33, 45.65], icon: "gold", src: wp("Coson"),
+    body: "Gold coins with the name ΚΟΣΩΝ in Greek letters are the only known gold coinage made by the Dacians. Thousands came to light in 1543. Who Koson was, no ancient writer clearly says.",
+    details: "One side has an eagle standing on a sceptre with a wreath in its claw; the other has three men in togas, taken for a Roman consul and his two attendants. That scene copies a silver coin struck by Marcus Junius Brutus in 54 BC, the man who later helped to kill Caesar.\n\nMost scholars today think Koson was a local king otherwise unknown. Theodor Mommsen took him for a Dacian ally of Brutus, Vasile Pârvan for a Thracian ruler who paid raiders with his own coins, and others identify him with King Cotiso.\n\nLegend had the treasure of 1543 lying under the river Strei. Later research places it in a Dacian fortress of the Orăștie Mountains, probably Sarmizegetusa Regia. The year on the ruler is only a point within the period.",
+    pic: ["11-1.jpg", "A gold Koson coin, 1st century BC."], match: "direct" },
+  { y: -29, date: "29 BC", title: "Dacians are made to fight in Rome", place: "Rome", ll: [12.49, 41.89], off: true, icon: "ruler", src: "https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Cassius_Dio/51*.html",
+    body: "When Octavian consecrates the shrine of the deified Julius Caesar, captured Dacians and Germanic Suebi are matched against each other in crowds before the people of Rome.",
+    details: "Cassius Dio tells how the Dacians came to this. They had sent envoys to Octavian, got none of what they asked for, and went over to Mark Antony; but they were of little use to him, because they were quarrelling among themselves. Some of them were taken prisoner later.\n\nThe games lasted many days and went on even while Octavian was ill. Dio says that a rhinoceros and a hippopotamus were seen in Rome for the first time.",
+    pic: ["ev-augustus.jpg", "Augustus, then still called Octavian, who consecrated the shrine."], match: "related" },
+  { y: 69, date: "during a Roman civil war, perhaps AD 69", title: "Scorilo, the two dogs and the wolf", place: "Dacian lands (place symbolic)", ll: [23.4, 45.75], icon: "ruler", src: ["https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Frontinus/Strategemata/1*.html", wp("Scorilo")].join("\n"),
+    body: "With Rome torn by civil war, the Dacians want to attack. Their leader Scorilo sets two dogs to fight, then lets a wolf in: the dogs forget their quarrel and turn on the wolf. So would the Romans, he means, if attacked.",
+    details: "The Roman writer Frontinus tells the story in his collection of clever stratagems (1.10.4). He does not say which civil war it was. Scorilo is thought to have ruled from the 30s or 40s AD until about 69 – 70, so the wars after Nero’s death are one possibility.\n\nA Dacian pot is stamped “Decebalus per Scorilo”. Some read this as “Decebalus, son of Scorilo”, which would make him the father of the famous king; others see only the names of a workshop’s owner and its potter.",
+    pic: ["12-1.jpg", "The round andesite sanctuary at Sarmizegetusa Regia; not tied to Scorilo."] },
+  { y: 97, date: "about AD 97 (date uncertain)", title: "Dio Chrysostom comes back from the Getae", place: "By the lower Danube (place not named)", ll: [27.1, 44.05], icon: "writing", src: ["https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Dio_Chrysostom/Discourses/12*.html", wp("Dio_Chrysostom")].join("\n"),
+    body: "The Greek orator Dio of Prusa tells a crowd at Olympia that he has just come from the Danube and the land of the Getae, where he saw an army camp full of horses, weapons and men impatient for battle.",
+    details: "He went, he says, neither as a trader nor as an envoy, and unarmed: he wanted to watch strong men fight for an empire. Then an old vow turned him towards Olympia.\n\nDomitian had banished him, and he had wandered as a poor philosopher through Thrace, Scythia and the country of the Getae. He also wrote a history of the Getae, the Getica, which is lost.\n\nThe editor of the text dates the speech to 97 and yet links the camp with Trajan’s second Dacian war, which began in 105; the two do not fit together, so the date must stay open.",
+    pic: ["68-1.jpg", "Trajan, whose army the editor of the speech thinks Dio saw."], match: "related" },
+  { y: 103, date: "c. AD 100 – 106", title: "Trajan’s doctor writes the story of the Getae", place: "With Trajan’s army (place symbolic)", ll: [22.9, 45.3], icon: "writing", src: wp("Titus_Statilius_Crito"),
+    body: "Titus Statilius Crito, a Greek, is the emperor’s chief physician and an official in the Dacian campaign. He writes a history of the Getae and Dacians, the Getica. It is lost.",
+    details: "Trajan wrote his own account of the Dacian wars, the Dacica, which according to the article read for this page drew on Crito’s work; that book is lost as well. Later doctors, Galen among them, still quoted Crito’s medical writings. The year on the ruler only stands for the time of the wars.",
+    pic: ["74-1.jpg", "Trajan’s Column in Rome, which tells of the same wars in pictures."], match: "related" },
+  { y: 105, date: "AD 105", title: "Buridava, a base for the second war", place: "Stolniceni, Vâlcea", ll: [24.304, 45.034], icon: "camp", src: wp("Buridava"),
+    body: "At Buridava on the Olt, in the land of the Dacian Buridavensii, Rome gathers men from several legions and cohorts and prepares Trajan’s second campaign.",
+    details: "Stamped bricks and tiles name three legions of Lower Moesia, I Italica, V Macedonica and XI Claudia, and auxiliary troops of Bessi and Batavians. A roster of the First Veteran Cohort of Spaniards, known as Hunt’s pridianum, also records a detachment there. The large stone fort was probably built later, under Hadrian.\n\nPtolemy still knew the Buridavensii as a people of Dacia.",
+    pic: ["72-1.jpg", "A brick stamped by another legion, XIII Gemina, at Apulum."] },
+  { y: 117, date: "AD 117", title: "The governor Quadratus Bassus dies fighting", place: "West of Dacia (place not known)", ll: [21.7, 46.1], icon: "battle", src: wp("Gaius_Julius_Quadratus_Bassus"),
+    body: "In the year of Trajan’s death Gaius Julius Quadratus Bassus, governor of Dacia, is killed in a battle against the Sarmatians west of the province.",
+    details: "He knew the country: in Trajan’s first Dacian war, in 101 and 102, he had commanded a force put together from several legions, and he later fought in the war against Parthia. The site of the battle is not recorded.",
+    pic: ["66-1.jpg", "Horsemen against Sarmatians on Trajan’s Column, a fight of the first Dacian war."] },
+  { y: 125, date: "from c. AD 125", title: "Dacians guard Hadrian’s Wall", place: "Birdoswald, Britain", ll: [-2.602, 54.989], off: true, icon: "fort", src: wp("Cohors_I_Aelia_Dacorum"),
+    body: "A cohort raised by Hadrian and named after the Dacians goes to Britain. From about 126 it garrisons the fort of Birdoswald on Hadrian’s Wall, and it stays for at least 150 years.",
+    details: "The First Aelian Cohort of Dacians left many altars at the fort, nearly all of them to Jupiter. A tombstone put up by an elder brother remembers a Decibalus: the old king’s name was still given, a very long way from the Orăștie Mountains. That stone bears no date.\n\nThe men may have helped to dig the great ditch behind the Wall. About the year 400 a Roman list of offices still has the cohort in the next fort to the west.",
+    pic: ["54-1.jpg", "Hadrian, who raised the cohort."], match: "related" },
+  { y: 172, date: "2nd century AD, perhaps about 170", title: "Zia the Dacian is mourned in Rome", place: "Rome", ll: [12.49, 41.89], off: true, icon: "writing", src: wp("Costoboci"),
+    body: "A tombstone in Rome names Zia, “the Dacian”, daughter of Tiatus and wife of Pieporus, king of the Costoboci. Two grandsons, Natoporus and Drigisa, set it up for her.",
+    details: "How the family of a king from beyond the Carpathians came to live in Rome is not said. Some scholars think they were hostages, sent there in the years when the Costoboci raided the empire, about 170; that is a guess.\n\nThe stone was copied in the 16th century and is now lost. Because it calls Zia a Dacian, some wonder whether her husband’s people were Dacians themselves; most scholars count the Costoboci among the free Dacians.",
+    pic: ["76-1.jpg", "Marcus Aurelius, emperor at the time of the Costobocan raids."] },
+  { y: 181, date: "c. AD 180", title: "12,000 Dacians are let into the province", place: "Border of Roman Dacia (place not recorded)", ll: [23.4, 47.4], icon: "migration", src: wp("Free_Dacians"),
+    body: "At the beginning of Commodus’ reign Rome admits 12,000 Dacians from beyond the border into the province. Hostile tribes have driven them from their land.",
+    details: "Cassius Dio reports it. It shows that Dacians went on living outside the Roman province after Trajan’s conquest. Neither the tribes that drove them out nor the place where they were settled is named in the article read for this page.",
+    pic: ["23-1.jpg", "The headquarters building at Porolissum on the northern frontier; it does not show this event."] },
+  { y: 336, date: "AD 336", title: "Constantine takes the title Dacicus Maximus", place: "North of the lower Danube (place not known)", ll: [24.6, 44.35], icon: "ruler", src: wp("Free_Dacians"),
+    body: "An inscription of 336 calls Constantine Dacicus Maximus, “greatest victor over the Dacians”, more than sixty years after Rome gave up Dacia.",
+    details: "It is described as the last certain mention of the free Dacians in an ancient source. The title claims a success against them; it does not say where the fighting was or how large.",
+    pic: ["coin-constantine-i.jpg", "Constantine on a coin."], match: "related" },
+  { y: 381, date: "AD 381", title: "The Carpo-Dacians cross the Danube with the Huns", place: "Lower Danube (place not known)", ll: [26.2, 44.05], icon: "migration", src: wp("Free_Dacians"),
+    body: "The historian Zosimus tells of a raid over the Danube by Huns, Sciri and people he calls Carpo-Dacians. It is a late echo of the Dacian name, 110 years after Rome left Dacia. The raiders were beaten.",
+    details: "The name probably means “Dacians of the Carpathians”, though it may also join the Carpi with the Dacians. How far the notice can be trusted is another matter: one modern scholar called Zosimus the worst of the surviving Greek historians.",
+    pic: ["ev-theodosius.jpg", "Theodosius, emperor in the East at the time."], match: "related" },
   { y: 88, date: "AD 88", title: "Decebalus dresses the trees as soldiers", place: "Before Decebalus' royal seat (place symbolic)", ll: [23.31, 45.62], icon: "citadel",
     src: "https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Cassius_Dio/67*.html",
     body: "Cassius Dio tells that after the Romans beat the Dacians at Tapae, Decebalus feared they would march on his royal seat. He had the trees there cut down and armour put on the trunks, so that the Romans would take them for soldiers; Dio says they did, and drew back.",
@@ -120,9 +181,11 @@ const db = open();
 const eras = db.prepare("SELECT id, start_year FROM eras ORDER BY sort").all();
 db.exec("BEGIN");
 for (const v of EVENTS) {
-  for (const old of db.prepare("SELECT id FROM events WHERE title = ?").all(v.title)) { db.prepare("DELETE FROM images WHERE event_id = ?").run(old.id); db.prepare("DELETE FROM events WHERE id = ?").run(old.id); }
-  const id = db.prepare("INSERT INTO events (era_id, start_year, date_label, title, place, lon, lat, body, details, sources, icon, wider, off_map, sort) VALUES (?,?,?,?,?,?,?,?,?,?,?,0,?,6)")
-    .run(eraFor(eras, v.y), v.y, v.date, v.title, v.place, v.ll[0], v.ll[1], v.body, v.details || null, v.src, v.icon, v.off ? 1 : 0).lastInsertRowid;
+  /* An event that is already there keeps its number, so that links to it go on working. */
+  let keep = null;
+  for (const old of db.prepare("SELECT id FROM events WHERE title = ?").all(v.title)) { db.prepare("DELETE FROM images WHERE event_id = ?").run(old.id); db.prepare("DELETE FROM events WHERE id = ?").run(old.id); keep ??= old.id; }
+  const id = db.prepare("INSERT INTO events (id, era_id, start_year, date_label, title, place, lon, lat, body, details, sources, icon, wider, off_map, sort) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,0,?,6)")
+    .run(keep, eraFor(eras, v.y), v.y, v.date, v.title, v.place, v.ll[0], v.ll[1], v.body, v.details || null, v.src, v.icon, v.off ? 1 : 0).lastInsertRowid;
   const own = OWN[v.title];
   if (own) { db.prepare("INSERT INTO images (event_id, sort, file, caption, match, author, license, license_url, source_url) VALUES (?,0,?,?,?,?,?,?,?)").run(id, ...own); continue; }
   const [file, what] = v.pic;

@@ -27,3 +27,10 @@ chibi proportions, stirrups, text. Adults at realistic proportions.
 
 When done: `npm run build`, `npm run icon-review`, publish the review page again and delete the marks of the finished icons
 (`tools/icon-review/README.md`).
+
+## Pictures of their own still to be made
+
+The Dacian events added on 22 Dec 2026 share pictures of their kind (listed in `ART` in `scripts/event-art.mjs` under "Shared pictures
+of the kind"), because PixelLab was not at hand. Worth a picture of their own first: "Scorilo, the two dogs and the wolf" (two dogs
+turning on a wolf), "Koson’s gold coins" (a gold coin with an eagle on a sceptre), "King Moskon strikes silver coins" (a silver coin with a
+horseman), "Dacians guard Hadrian’s Wall" (a stone wall fort with a Dacian soldier), "Zia the Dacian is mourned in Rome" (a tombstone).
