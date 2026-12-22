@@ -12,9 +12,10 @@ const wide = () => matchMedia("(min-width: 700px)").matches;
    ask here before drawing. */
 const touchScreen = matchMedia("(pointer: coarse)").matches, STEP_MS = touchScreen ? 62.5 : 31.25, FLOW_MS = touchScreen ? 250 : 62.5;
 if (touchScreen) document.documentElement.classList.add("calm");
+let mapSeen = true;
 const ticks = {}, ambientFrom = performance.now() + 1500;
 /* A figure's place is written only when it has changed: every write makes the browser restyle it. */
-const put = (el, t) => { if (el._t !== t) { el._t = t; el.setAttribute("transform", t); } };
+const put = (el, t) => { if (el._t === t) return; el._t = t; if (touchScreen) el._p = t.slice(10, -1).split(" ").map(Number); else el.setAttribute("transform", t); };
 const drawNow = (loop, now) => { const slot = Math.floor(now / STEP_MS); if (mapLive || !mapSeen || now < ambientFrom || slot === ticks[loop]) return false; ticks[loop] = slot; return true; };
 /* Every pixel-art step (walking frames, flags, flames, ships) changes on one beat of 125 ms, set here by script rather
    than by CSS animations: a running CSS animation makes the browser produce a frame on every refresh of the screen, 60
@@ -22,7 +23,15 @@ const drawNow = (loop, now) => { const slot = Math.floor(now / STEP_MS); if (map
    figures' own loops likewise wake on their step (nextStep), not on every refresh. */
 const BEAT = 125;
 /* The loops get the time of the call, not the frame's time stamp, which can fall just before the step they waited for. */
-const nextStep = (fn, ms = STEP_MS) => setTimeout(() => requestAnimationFrame(() => fn(performance.now())), ms - performance.now() % ms + 1);
+const laterStep = (fn, ms = STEP_MS) => setTimeout(() => requestAnimationFrame(() => fn(performance.now())), ms - performance.now() % ms + 1);
+/* On touch screens all loops of one step run in one frame, and what they moved is then painted once (paintFigures). */
+const stepFns = new Set();
+const nextStep = !touchScreen ? laterStep : (fn, ms = STEP_MS) => {
+  if (ms !== STEP_MS) return laterStep(fn, ms);
+  /* No animation frame is asked for: it would make the browser go through the page although nothing in it changes. */
+  if (!stepFns.size) setTimeout(() => { const l = [...stepFns], now = performance.now(); stepFns.clear(); l.forEach(f => f(now)); if (!mapLive) paintFigures(now); }, ms - performance.now() % ms + 1);
+  stepFns.add(fn);
+};
 /* Strips of eight 64-pixel frames (class "strip"), each with its own offset in frames (data-o). Raid fires stand still
    on touch screens. */
 function stepStrips(n) {
@@ -40,10 +49,11 @@ function stepStrips(n) {
   }
 }
 /* A walking figure's frame (strips of DATA.march, `frames` frames `w` wide). */
-const stepSprite = (m, n) => { if (!m.img || !m.name) return; const s = DATA.march[m.name], x = -(n % s.frames) * s.w; if (m.img._x !== x) { m.img._x = x; m.img.setAttribute("x", x); } };
+const stepSprite = (m, n) => { if (touchScreen || !m.img || !m.name) return; const s = DATA.march[m.name], x = -(n % s.frames) * s.w; if (m.img._x !== x) { m.img._x = x; m.img.setAttribute("x", x); } };
 const beatOf = now => Math.floor(now / BEAT);
 (function beat() {
-  if (!reduce && !document.hidden) requestAnimationFrame(now => stepStrips(beatOf(now)));
+  if (touchScreen) { if (!reduce && !document.hidden && mapSeen && (mapLive || !stepFns.size)) paintFigures(performance.now()); }
+  else if (!reduce && !document.hidden) requestAnimationFrame(now => stepStrips(beatOf(now)));
   setTimeout(beat, BEAT - performance.now() % BEAT + 1);
 })();
 /* A line's points, sampled once: a figure walking, riding or sailing along it reads its place from this table instead
@@ -98,7 +108,7 @@ function walker(i) {
     g.setAttribute("class", "walker");
     g.innerHTML = `<g class="wk">${name ? sprite(name) : `<circle r="5" class="pip ${r.side}"/>`}</g>`;
     walkG.appendChild(g);
-    return { g, name, img: g.querySelector("image"), facing: "east" };
+    return g._man = { g, name, side: r.side, img: g.querySelector("image"), facing: "east" };
   });
   /* Each man's distance behind the leader, in screen pixels: riders need more room than men on foot. */
   let at = 0;
@@ -195,10 +205,11 @@ function mover(i) {
     const el = document.createElementNS(NS, "g");
     el.setAttribute("class", "walker mover"); el.dataset.mv = i;
     el.innerHTML = `<g class="wk">${name ? sprite(name) : `<g class="token">${mapFig(m.who)}</g>`}</g>`;
-    return { el, name, img: name ? el.querySelector("image") : null, facing: "east" };
+    return el._man = { g: el, el, name, img: name ? el.querySelector("image") : null, facing: "east" };
   });
   const tag = document.createElementNS(NS, "g");
   tag.setAttribute("class", "walker mover"); tag.dataset.mv = i;
+  tag._label = m.label;
   tag.innerHTML = `<g class="wk"><text class="mlab" y="20" text-anchor="middle">${esc(m.label)}</text></g>`;
   /* The leader goes on top. */
   men.slice().reverse().forEach(x => walkG.appendChild(x.el));
@@ -297,7 +308,7 @@ function ridersCheck(regs) {
       g.setAttribute("class", "walker");
       g.innerHTML = `<g class="wk">${sprite(name)}</g>`;
       walkG.appendChild(g);
-      return { g, name, img: g.querySelector("image"), facing: "east", phase: n / names.length };
+      return g._man = { g, name, img: g.querySelector("image"), facing: "east", phase: n / names.length };
     });
     /* They ride along a line under the region's name, a fifth of its width either way. */
     riders.set(id, { r, era: patrolEra(r), half: Math.max(10, Math.min(60, (r.box[2] - r.box[0]) * .2)), men, round: 0, last: performance.now() });
@@ -390,6 +401,8 @@ function flowStep(now) {
   const shown = mapSeen ? [...flows.values()].filter(f => f.reg.classList.contains("on")) : [];
   flows.forEach(f => { if (mapSeen && !shown.includes(f)) { f.cur = null; f.still = false; } });
   if (!shown.length) { flowing = false; return; }
+  /* On touch screens the areas lie still once in shape: the loop ends, and the next change of the map starts it again (flowCheck). */
+  if (touchScreen && shown.every(f => f.still && f.goal === shapeAt(f, Y))) { flowing = false; return; }
   nextStep(flowStep, FLOW_MS);
   flowTick = Math.floor(now / FLOW_MS);
   const t = now / 1000, k = Math.min(1.2, parseFloat(svg.style.getPropertyValue("--k")) || 1);
@@ -461,6 +474,7 @@ const SPARK = { battle: ["#ffd35a", "#ff7a2a", "#fff"], gold: ["#ffe27a", "#e0a6
 function burst(v) {
   fxG.innerHTML = "";
   if (reduce) return;
+  if (touchScreen) return canvasBurst(v);
   const g = document.createElementNS(NS, "g");
   g.style.cssText = `transform:translate(${v.xy[0]}px,${v.xy[1]}px) scale(var(--k));pointer-events:none`;
   fxG.appendChild(g);
@@ -492,7 +506,9 @@ const ships = [0, .55].map(phase => { const g = document.createElementNS(NS, "g"
    on the see-through layer, after its last group (the markers, then their names and the caption). */
 walkSvg.append(mkG, namesG, capG);
 [walkG, fxG, shipG].forEach(g => g.setAttribute("aria-hidden", "true"));
-let sailing = false, mapSeen = true;
+/* On touch screens these groups only keep the books: they are out of the page, and paintFigures draws what they hold. */
+if (touchScreen) { walkG.remove(); shipG.remove(); }
+let sailing = false;
 /* The ships rest while the map is scrolled away, while the camera flies, and while the coast is out of view. */
 /* The box, not the map: the map is moved by a transform on nearly every frame, and observing it made the browser work out
    its intersection on each of them (about a tenth of the main thread at rest on a phone). */
@@ -510,6 +526,7 @@ function sail(now) {
     const t = (now / period + s.phase) % 1, there = t < .5, d = (there ? t * 2 : 2 - t * 2) * laneLen;
     const tr = track(lane), p = tr.at(d), q = tr.at(d + (there ? 2 : -2));
     const east = q.x >= p.x ? 1 : -1;
+    if (touchScreen) { s.at = [p.x, p.y, east]; return; }
     s.g.setAttribute("transform", `translate(${p.x.toFixed(1)} ${p.y.toFixed(1)}) scale(${(east * k).toFixed(3)} ${k.toFixed(3)})`);
   });
 }
@@ -534,7 +551,7 @@ function voyage(i) {
   g.innerHTML = `<path class="sealane" d="${d}" marker-end="url(#ahead-sea)"><title>${esc(`Colonists from ${s.mother} to ${s.daughter}. ${s.note}`)}</title></path>`;
   voyageG.appendChild(g);
   const line = g.querySelector("path");
-  const ships = (reduce ? [.8] : [0, .5]).map(phase => { const el = colonyShip(); g.appendChild(el); return { el, phase: phase + i * .13 }; });
+  const ships = (reduce ? [.8] : [0, .5]).map(phase => { const el = touchScreen ? null : colonyShip(); if (el) g.appendChild(el); return { el, phase: phase + i * .13 }; });
   voyaging.set(i, { g, line, len: line.getTotalLength(), ships });
   if (!voyageOn) { voyageOn = true; requestAnimationFrame(row); }
 }
@@ -563,6 +580,7 @@ function row(now) {
     const t = reduce ? s.phase : (now / 16000 + s.phase) % 1, d = t * v.len;
     const tr = track(v.line), p = tr.at(d), q = tr.at(d + 6), r = tr.at(d - 6);
     const flip = q.x - r.x > 0 ? -1 : 1;
+    if (touchScreen) { s.at = [p.x, p.y, flip, reduce ? 1 : Math.max(0, Math.min(1, t / .04, (1 - t) / .06))]; return; }
     s.el.setAttribute("transform", `translate(${p.x.toFixed(1)} ${p.y.toFixed(1)}) scale(${(flip * k).toFixed(3)} ${k.toFixed(3)})`);
     s.el.style.opacity = reduce ? 1 : Math.min(1, t / .04, (1 - t) / .06).toFixed(2);
   }));
@@ -585,8 +603,8 @@ function skirmish(v) {
   if (!a.length || !b.length) return;
   const g = document.createElementNS(NS, "g");
   g.setAttribute("class", "fight"); g.setAttribute("aria-hidden", "true");
-  fxG.appendChild(g);
-  const dust = [0, 1, 2, 3].map(n => {
+  if (!touchScreen) fxG.appendChild(g);
+  const dust = touchScreen ? [] : [0, 1, 2, 3].map(n => {
     const c = document.createElementNS(NS, "circle"); c.setAttribute("class", "dust"); c.setAttribute("r", 6); c.style.opacity = 0; g.appendChild(c);
     c.animate([{ opacity: 0, transform: "scale(.4)" }, { opacity: .55, offset: .3 }, { opacity: 0, transform: "scale(2.2)" }], { duration: 1400, delay: n * 350, iterations: 4, easing: "ease-out" });
     return c;
@@ -594,15 +612,15 @@ function skirmish(v) {
   const men = [...a.map((name, i) => ({ name, side: -1, i })), ...b.map((name, i) => ({ name, side: 1, i }))].map(m => {
     const el = document.createElementNS(NS, "g"); el.setAttribute("class", "walker");
     el.innerHTML = `<g class="wk">${sprite(m.name)}</g>`; g.appendChild(el);
-    const img = el.querySelector("image"); img.setAttribute("href", DATA.march[m.name][m.side < 0 ? "east" : "west"]);
-    return { ...m, g: el, img };
+    const img = el.querySelector("image"), facing = m.side < 0 ? "east" : "west"; img.setAttribute("href", DATA.march[m.name][facing]);
+    return el._man = { ...m, side: m.side, g: el, img, facing };
   });
   fight = { g, men, dust, v, t0: performance.now() };
   [1300, 2600].forEach(ms => setTimeout(() => { if (fight?.v === v) Sound.play("clash", 0); }, ms));
   const tick = now => {
     if (!fight || fight.g !== g) return;
     const t = (now - fight.t0) / 1000;
-    if (t > 6) { g.style.transition = "opacity .8s"; g.style.opacity = 0; setTimeout(() => { if (fight?.g === g) endFight(); }, 900); return; }
+    if (t > 6) { g.style.transition = "opacity .8s"; g.style.opacity = 0; fight.over = now; if (touchScreen) for (let n = 1; n < 13; n++) setTimeout(paintFigures, n * 62); setTimeout(() => { if (fight?.g === g) endFight(); }, 900); return; }
     nextStep(tick);
     if (!drawNow("fight", now)) return;
     const k0 = parseFloat(svg.style.getPropertyValue("--k")) || 1, k = grown(k0), [x, y] = v.xy, foot = y + 30 * k0;
@@ -824,3 +842,159 @@ document.addEventListener("click", ev => { if (ev.target.closest("#prev,#next,#p
 ruler.addEventListener("pointerdown", quitStory, true);
 ruler.addEventListener("keydown", quitStory, true);
 addEventListener("keydown", ev => { if (ev.key === "Escape") { quitStory(); hideEraCard(); } });
+
+/* ---- Touch screens: everything that moves by itself (walkers, riders, ships, flags, flames, the current event's moving
+   picture, the effects) is painted on two canvases, #figmap under the event markers and #topmap over them, instead of
+   lying in the SVG layers. There, each of the 16 steps a second made the browser go through the whole map's drawing list
+   again (style, paint, layers, commit), which kept a phone's processor about half busy with the map just standing there.
+   The canvases are painted in a worker: the page only works out who stands where and sends a list, and has no frame of
+   its own to draw. (Painted by the page itself, a canvas cost as much again in the commit.) ---- */
+/* Runs in the worker, or in the page where a browser cannot do that: plain code without a reference to the page. */
+function figurePainter(done) {
+  const pics = new Map(), layers = [];
+  const P = d => new Path2D(d);
+  const SHIP = { wake: P("M-9 3Q-14 2-18 4M-9 4.5Q-13 6-17 6.5"), hull: P("M-8 1H8L5.5 4.5H-6Z"), sail: P("M-5.5-10Q0-7 5.5-10V-1.5Q0 0-5.5-1.5Z"), mast: P("M0 1V-11") };
+  /* A picture, or nothing until it has been fetched; the list is then painted once more. */
+  function pic(src, layer) {
+    if (!pics.has(src)) {
+      pics.set(src, null);
+      fetch(src).then(r => r.blob()).then(b => createImageBitmap(b)).then(p => { pics.set(src, p); layers.forEach(l => l.last && paint(l)); }).catch(() => pics.delete(src));
+    }
+    return pics.get(src);
+  }
+  const DRAW = {
+    pic(c, src, sx, sy, sw, sh, x, y, w, h, alpha, flip) {
+      const p = pic(src); if (!p) return;
+      c.globalAlpha = alpha;
+      if (flip) { c.save(); c.translate(x * 2 + w, 0); c.scale(-1, 1); }
+      c.drawImage(p, sx, sy, sw || p.width, sh || p.height, x, y, w, h);
+      if (flip) c.restore();
+    },
+    label(c, bmp, x, y, w, h) { const p = pics.get(bmp); if (p) { c.globalAlpha = 1; c.imageSmoothingEnabled = true; c.drawImage(p, x, y, w, h); c.imageSmoothingEnabled = false; } },
+    dot(c, x, y, r, fill, line, w, alpha) { c.globalAlpha = alpha; c.beginPath(); c.arc(x, y, r, 0, 7); if (fill) { c.fillStyle = fill; c.fill(); } if (line) { c.strokeStyle = line; c.lineWidth = w; c.stroke(); } },
+    ship(c, x, y, east, k) {
+      c.globalAlpha = 1; c.save(); c.translate(x, y); c.scale(east * k, k); c.lineCap = "round";
+      const stroke = (col, w, path) => { c.strokeStyle = col; c.lineWidth = w; c.stroke(path); };
+      stroke("rgba(255,255,255,.55)", .9, SHIP.wake); c.fillStyle = "#5a3a1e"; c.fill(SHIP.hull); stroke("#2a1808", .6, SHIP.hull);
+      stroke("#2a1808", .8, SHIP.mast); c.fillStyle = "#f1e7cf"; c.fill(SHIP.sail); stroke("#6b5a3a", .5, SHIP.sail);
+      c.restore();
+    } };
+  function paint(l) {
+    const { W, H, u, ux, uy, list } = l.last, cv = l.cv, c = l.c ||= cv.getContext("2d");
+    if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; } else { c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, W, H); }
+    c.setTransform(u, 0, 0, u, -ux * u, -uy * u); c.imageSmoothingEnabled = false;
+    for (const [what, ...a] of list) DRAW[what](c, ...a);
+  }
+  return m => {
+    if (m.layers) return m.layers.forEach((cv, i) => layers[i] = { cv });
+    if (m.bmp) return void pics.set(m.name, m.bmp);
+    m.paint.forEach((p, i) => { if (p) { layers[i].last = p; paint(layers[i]); } });
+    done({ view: m.view });
+  };
+}
+let sparksOn = null;
+/* The burst at a reached event, for the canvas: rings, sparks and, over a battle, smoke, each by its own clock. */
+function canvasBurst(v) {
+  const colours = SPARK[v.icon], bits = [];
+  for (let i = 0; i < 3; i++) bits.push({ kind: "ring", t0: i * 230, dur: 1300 });
+  if (colours) for (let i = 0; i < 12; i++) {
+    const a = i / 12 * 2 * Math.PI + Math.random() * .3, d = 40 + Math.random() * 55;
+    bits.push({ kind: "spark", t0: 80, dur: 900 + Math.random() * 500, dx: Math.cos(a) * d, dy: Math.sin(a) * d, fall: v.icon === "migration" ? 4 : 26, r: 1.6 + Math.random() * 2.2, c: colours[i % colours.length] });
+  }
+  if (v.icon === "battle") for (let i = 0; i < 4; i++) bits.push({ kind: "smoke", t0: i * 260, dur: 2600 + Math.random() * 900, x: (Math.random() - .5) * 18, up: 38 + Math.random() * 24, r: 4 + Math.random() * 3 });
+  const mine = sparksOn = { xy: v.xy, t0: performance.now(), bits, end: Math.max(...bits.map(b => b.t0 + b.dur)) };
+  /* About 30 pictures a second while it lasts. */
+  const go = () => { if (sparksOn !== mine) return; const now = performance.now(); if (now - mine.t0 > mine.end) sparksOn = null; if (!mapLive) paintFigures(now); if (sparksOn) setTimeout(go, 33); };
+  go();
+}
+function burstList(out, k, now) {
+  if (!sparksOn) return;
+  const [x, y] = sparksOn.xy;
+  for (const b of sparksOn.bits) {
+    const t = (now - sparksOn.t0 - b.t0) / b.dur;
+    if (t < 0 || t > 1) continue;
+    const e = 1 - (1 - t) ** 2;
+    if (b.kind === "ring") out.push(["dot", x, y, 16 * (1 + 4 * e) * k, "", "#ffcf3f", 2.5 * (1 + 4 * e) * k, .95 * (1 - e)]);
+    else if (b.kind === "spark") out.push(["dot", x + b.dx * e * k, y + (b.dy * e + b.fall * Math.max(0, e - .55) / .45) * k, b.r * k, b.c, "", 0, e < .55 ? 1 : (1 - e) / .45]);
+    else out.push(["dot", x + (b.x + (b.x * .8 + 6) * e) * k, y + (-4 - b.up * e) * k, b.r * (.5 + 1.9 * e) * k, "#5b5550", "", 0, .55 * (e < .2 ? e / .2 : (1 - e) / .8)]);
+  }
+}
+/* What the nested <svg> pictures of #deeds and of the current marker hold: read once, when they change. */
+let deedsRead = null, deedPics = [], deedsSince = 0, markRead = null, markPic = null, topUsed = false;
+const full = src => new URL(src, document.baseURI).href;
+const picOf = el => { const f = el.closest("svg"), n = a => +f.getAttribute(a); return { src: full(el.getAttribute("href")), x: n("x"), y: n("y"), w: n("width"), h: n("height"), strip: el.classList.contains("strip"), o: +el.dataset.o || 0, fades: !!el.closest(".mourn") }; };
+const picItem = (p, beat, x, y, k, alpha = 1, flip = false) => ["pic", p.src, p.strip ? (beat + p.o) % 8 * 64 : 0, 0, p.strip ? 64 : 0, p.strip ? 64 : 0, x + (flip ? -p.x - p.w : p.x) * k, y + p.y * k, p.w * k, p.h * k, alpha, flip];
+function manItem(out, m, k, beat, box, alpha = 1) {
+  const at = m.g._p;
+  if (!at || m.out || at[0] < box[0] || at[0] > box[2] || at[1] < box[1] || at[1] > box[3]) return;
+  if (!m.name) { out.push(["dot", at[0], at[1], 5 * k, m.side === "dacia" ? "#8a6100" : "#b3261e", "#fff", 2 * k, alpha]); return; }
+  const d = DATA.march[m.name], z = scale(m.name) * k, w = d.w * z, h = d.size * z;
+  /* A column that pauses stands on the step it stopped at. */
+  if (!m.still) m.frame = beat % d.frames;
+  out.push(["pic", full(d[m.facing]), (m.frame || 0) * d.w, 0, d.w, d.size, at[0] - w / 2, at[1] + 6 * k - h, w, h, alpha, false]);
+}
+if (touchScreen) {
+  figCanvas.hidden = topCanvas.hidden = false;
+  /* The canvases show the view they were last painted for (painted); until the worker has painted a new one they are
+     moved and scaled to fit the view of the map. */
+  let painted = null, live = [0, 0, 1], send = null;
+  placeFigures = (tx, ty, m) => {
+    live = [tx, ty, m];
+    if (!painted) return;
+    const c = m * drawn.s / painted.s, x = drawn.left + tx + m * (painted.ux - drawn.ux) * drawn.s, y = drawn.top + ty + m * (painted.uy - drawn.uy) * drawn.s;
+    const tf = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) scale(${c.toFixed(4)})`;
+    for (const cv of [figCanvas, topCanvas]) if (cv._tf !== tf) cv.style.transform = cv._tf = tf;
+  };
+  const shownNow = ({ view }) => {
+    if (painted && painted.key === view.key) return;
+    painted = view;
+    for (const cv of [figCanvas, topCanvas]) Object.assign(cv.style, { left: 0, top: 0, right: "auto", bottom: "auto", width: view.ew + "px", height: view.eh + "px" });
+    placeFigures(...live);
+  };
+  const here = () => { const f = figurePainter(shownNow); f({ layers: [figCanvas, topCanvas] }); send = m => f(m); };
+  try {
+    if (location.protocol === "file:" || !window.Worker || !figCanvas.transferControlToOffscreen) throw 0;
+    const w = new Worker(URL.createObjectURL(new Blob([`onmessage = (f => e => f(e.data))((${figurePainter})(m => postMessage(m)));`], { type: "text/javascript" })));
+    w.onmessage = e => shownNow(e.data);
+    const cvs = [figCanvas.transferControlToOffscreen(), topCanvas.transferControlToOffscreen()];
+    w.postMessage({ layers: cvs }, cvs);
+    send = (m, t) => w.postMessage(m, t);
+  } catch { if (!send) here(); }
+  /* A people's name is drawn once by the page, which has the font, and handed over as a picture. */
+  const labels = new Map();
+  function labelOf(text) {
+    if (labels.has(text)) return labels.get(text);
+    const cv = document.createElement("canvas"), c = cv.getContext("2d"), z = 3, font = '600 13px "Source Sans 3",sans-serif';
+    c.font = font; const w = Math.ceil(c.measureText(text).width) + 8, h = 22, l = { name: "label:" + text, w, h };
+    cv.width = w * z; cv.height = h * z; c.scale(z, z); c.font = font; c.textAlign = "center"; c.lineJoin = "round"; c.lineWidth = 3.5; c.strokeStyle = "#7a0a3d"; c.fillStyle = "#fff"; c.strokeText(text, w / 2, 16); c.fillText(text, w / 2, 16);
+    labels.set(text, l);
+    createImageBitmap(cv).then(bmp => send({ bmp, name: l.name }, [bmp]));
+    return l;
+  }
+  paintFigures = (now = performance.now()) => {
+    if (!boxW || !drawn.ew) return;
+    const quiz = svg.classList.contains("quiz"), beat = reduce ? 0 : beatOf(now), k0 = shownK || 1, k = grown(k0), out = [];
+    /* While the map is being moved the figures stay in the view they were painted for: only their steps go on. */
+    const v = mapLive && painted && !flying ? painted : { key: [drawn.ux, drawn.uy, drawn.s, drawn.ew, drawn.eh].join(), ux: drawn.ux, uy: drawn.uy, s: drawn.s, ew: drawn.ew, eh: drawn.eh };
+    const edge = 60 * k, box = [v.ux - edge, v.uy - edge, v.ux + v.ew / v.s + edge, v.uy + v.eh / v.s + edge];
+    if (!quiz) {
+      if (deedsRead !== deeds.firstChild) { deedsRead = deeds.firstChild; deedsSince = now; deedPics = [...deeds.querySelectorAll("image")].map(picOf); }
+      for (const p of deedPics) { const a = p.fades && !reduce ? Math.max(0, Math.min(1, (7000 - (now - deedsSince)) / 2500)) : 1; if (a) out.push(picItem(p, beat, ...EV[cur].xy, k0, a)); }
+      for (const g of walkG.children) {
+        if (g._man) manItem(out, g._man, k, beat, box);
+        else if (g._label && g._p) { const l = labelOf(g._label); out.push(["label", l.name, g._p[0] - l.w / 2 * k, g._p[1] + 4 * k, l.w * k, l.h * k]); }
+      }
+      if (sailing) for (const s of ships) if (s.at) out.push(["ship", ...s.at, k0]);
+      const strip = DATA.icons["ship-anim"], hull = strip || DATA.icons.ship;
+      voyaging.forEach(o => o.ships.forEach((s, n) => { if (s.at?.[3]) out.push(picItem({ src: full(hull), strip: !!strip, o: n * 4, x: -22, y: -34, w: 44, h: 44 }, beat, s.at[0], s.at[1], k0, s.at[3], s.at[2] < 0)); }));
+      if (fight) fight.men.forEach(m => manItem(out, m, k, beat, box, fight.over ? Math.max(0, 1 - (now - fight.over) / 800) : 1));
+    }
+    burstList(out, k0, now);
+    /* The current event's moving picture, over its marker's disc. Its canvas is touched only while there is one. */
+    if (markRead !== mkG.firstChild) { markRead = mkG.firstChild; const el = mkG.querySelector(".mk.act image.strip"); markPic = el && picOf(el); }
+    const show = markPic && !quiz;
+    const layer = (most, list) => { const q = Math.min(devicePixelRatio || 1, 2, Math.sqrt(most / Math.max(1, v.ew * v.eh))); return { W: Math.max(1, Math.round(v.ew * q)), H: Math.max(1, Math.round(v.eh * q)), u: v.s * q, ux: v.ux, uy: v.uy, list }; };
+    send({ view: v, paint: [layer(2.2e6, out), show || topUsed ? layer(1.2e6, show ? [picItem(markPic, beat, 0, 0, 1)] : []) : null] });
+    topUsed = !!show;
+  };
+}

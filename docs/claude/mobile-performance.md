@@ -54,6 +54,15 @@ Then (21 Dec 2026, user: border animation drawn twice, performance low):
 - Measured in headless Chrome (CPU 4x, software painting): painting for the step to AD 86 went from 2.4 s to 0.2 s, for a plain
   step from 1.5 s to 0.5 s. Not measured on the phone.
 
+Then (22 Dec 2026):
+- Moving figures left the SVG layers on touch: painted by a worker on two OffscreenCanvases. Each of their 16 steps a second had
+  cost style, paint, layerize and commit for the whole page. Painting the canvas on the main thread did NOT help (the cost
+  moved into the commit); only the worker without `requestAnimationFrame` did. Headless Chrome, CPU 4x, main thread busy:
+  at rest 1870 -> 290 ms per 4 s, zoomed in 1620 -> 200, a plain step about 2000 -> 1250 per 3 s, a pinch 4000 -> 3270 per 2.5 s.
+- `flowStep` ends once the areas lie still; `placeLabels` reads before it writes; the areas' canvas is at most 1.5 px per CSS px.
+- Still heavy: loading (one task of about 2.2 s at 4x), the redraw after a pinch (300-500 ms at 4x: style, layout, canvas).
+- Not measured on a real phone.
+
 Remaining suspects, unmeasured, in rough order:
 1. Relief `<image>` under `clip-path="url(#landclip)"` with the 143 KB land path: expensive to re-raster.
 2. Device pixel ratio 3: raster cost ~ pixels; idea = size the svg smaller and scale up (touches `liveView`/`drawAhead` maths).

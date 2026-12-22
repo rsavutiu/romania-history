@@ -266,6 +266,8 @@ body.phonefull .eracard.passing .head img{width:26px;height:36px;border-radius:4
 body.phonefull .eracard.passing h3{font-size:16px}
 body.phonefull .eracard.passing .head span{font-size:11.5px}
 body.phonefull .eracard.passing p{display:none}
+body.phonefull .movebar{left:calc(120px + env(safe-area-inset-left));right:calc(170px + env(safe-area-inset-right));top:8px;max-width:none;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;justify-content:flex-start;transform:none}body.phonefull .movebar button{flex:none}
+@media(orientation:portrait){body.phonefull .movebar{left:8px;right:8px;top:60px}}
 body.phonefull .notices{left:auto;right:calc(8px + env(safe-area-inset-right));top:auto;bottom:8px;transform:none;width:min(270px,45%)}
 body.phonefull .notice{padding:4px 8px;font-size:12.5px}body.phonefull .notice img{width:28px;height:28px}
 .far :is(.road,.roadbed).minor,.far .fig.on{display:none!important}
@@ -429,6 +431,7 @@ body.phonefull .ruler{flex:1;min-width:0;height:56px;margin:0}
 .mk.art .dot{r:calc(14px*var(--k)*var(--mk,1.5));fill:#fbf6e6}
 .mk.act.art .dot{r:calc(24px*var(--k)*var(--mk,1.5));fill:#fff}
 .mk.art.fut .mkart{filter:grayscale(1);opacity:.7}
+.calm #deeds,.calm #mk image.strip{display:none}
 #deeds{pointer-events:none}#deeds image{image-rendering:pixelated}.quiz #deeds{display:none}
 .bt image,.raid image{image-rendering:pixelated}
 @media(prefers-reduced-motion:no-preference){
@@ -734,7 +737,7 @@ h1{letter-spacing:.04em}
       </div></details>
       <div class="finder" role="search"><input type="search" id="q" placeholder="Search events, places, peoples" aria-label="Search the map" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="hits" aria-autocomplete="list"><ul id="hits" role="listbox" aria-label="Search results" hidden></ul></div></div>
       <div class="mapwrap">
-      <div class="mapbox"><svg id="basemap" class="basemap" viewBox="0 0 1000 700" preserveAspectRatio="xMidYMid meet" aria-hidden="true"></svg><canvas id="regmap" class="regmap" aria-hidden="true"></canvas><canvas id="marchmap" class="regmap" aria-hidden="true" hidden></canvas><svg id="map" viewBox="0 0 1000 700" preserveAspectRatio="xMidYMid meet" role="img" tabindex="0" aria-label="Map of the Carpathian and lower Danube lands with ancient territories and events for the selected year. Arrow keys move it, plus and minus zoom, 0 returns to the event."></svg><svg id="walkmap" class="walkmap" viewBox="0 0 1000 700" preserveAspectRatio="xMidYMid meet"></svg>
+      <div class="mapbox"><svg id="basemap" class="basemap" viewBox="0 0 1000 700" preserveAspectRatio="xMidYMid meet" aria-hidden="true"></svg><canvas id="regmap" class="regmap" aria-hidden="true"></canvas><canvas id="marchmap" class="regmap" aria-hidden="true" hidden></canvas><svg id="map" viewBox="0 0 1000 700" preserveAspectRatio="xMidYMid meet" role="img" tabindex="0" aria-label="Map of the Carpathian and lower Danube lands with ancient territories and events for the selected year. Arrow keys move it, plus and minus zoom, 0 returns to the event."></svg><canvas id="figmap" class="regmap" aria-hidden="true" hidden></canvas><svg id="walkmap" class="walkmap" viewBox="0 0 1000 700" preserveAspectRatio="xMidYMid meet"></svg><canvas id="topmap" class="regmap" aria-hidden="true" hidden></canvas>
         <div class="tip" id="tip" role="status" hidden></div>
         <div class="zbtns"><button id="zin" aria-label="Zoom in" title="Zoom in">+</button><button id="zout" aria-label="Zoom out" title="Zoom out">−</button><button id="zhome" aria-label="Show the whole map" title="Show the whole map">⌖</button><button type="button" id="zfull" aria-pressed="false" aria-label="Full screen" title="Full screen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button type="button" id="snd" aria-pressed="false" aria-label="Turn sound on: music and effects" title="Turn sound on: music and effects"></button></div>
         <button type="button" class="storybtn" id="storybtn">▶ Story</button>
@@ -875,7 +878,9 @@ const later = window.requestIdleCallback ? fn => requestIdleCallback(fn, { timeo
    to the same view: their steps then redraw only that small layer instead of the whole map. */
 /* Touch screens (mostly phones): several layers are painted or built differently there; see CANVAS_AREAS. */
 const COARSE = matchMedia("(pointer: coarse)").matches;
-const svg = $("map"), walkSvg = $("walkmap"), baseSvg = $("basemap"), regCanvas = $("regmap"), marchCanvas = $("marchmap"), maps = [baseSvg, regCanvas, marchCanvas, svg, walkSvg], rs = $("rs"), ruler = $("ruler");
+/* On touch screens everything that moves is painted on canvases (show.js sets this). */
+let paintFigures = () => {}, placeFigures = () => {};
+const svg = $("map"), walkSvg = $("walkmap"), baseSvg = $("basemap"), regCanvas = $("regmap"), marchCanvas = $("marchmap"), figCanvas = $("figmap"), topCanvas = $("topmap"), maps = [baseSvg, regCanvas, marchCanvas, svg, walkSvg], allLayers = [...maps, figCanvas, topCanvas], rs = $("rs"), ruler = $("ruler");
 /* Long texts come in their own file (see textsSrc in the build): fetched at once, and until they arrive the fields hold
    empty values, so nothing that reads them fails. What was shown before they arrived is filled in then (cardText). */
 const textsLoaded = !DATA.textsSrc ? Promise.resolve() : (() => {
@@ -1156,8 +1161,8 @@ const askRegions = () => { if (CANVAS_AREAS && !regFrame) regFrame = requestAnim
 function drawRegions() {
   cancelAnimationFrame(regFrame); regFrame = 0;
   if (!CANVAS_AREAS) return;
-  /* At most about 6 million pixels, sharp up to twice the CSS pixels. */
-  const q = Math.min(devicePixelRatio || 1, 2, Math.sqrt(6e6 / Math.max(1, drawn.ew * drawn.eh)));
+  /* At most about 3 million pixels, one and a half to a CSS pixel: washes and broad lines need no more, and the time to paint them goes with the area. */
+  const q = Math.min(devicePixelRatio || 1, 1.5, Math.sqrt(3e6 / Math.max(1, drawn.ew * drawn.eh)));
   const W = Math.max(1, Math.round(drawn.ew * q)), H = Math.max(1, Math.round(drawn.eh * q)), ctx = regCtx;
   if (regCanvas.width !== W || regCanvas.height !== H) { regCanvas.width = W; regCanvas.height = H; }
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, W, H);
@@ -1221,7 +1226,7 @@ const applyView = (exact = true, moving = false) => {
   if (!flying) sharpRelief();
   maps.forEach(m => m.setAttribute("viewBox", `${drawn.ux} ${drawn.uy} ${drawn.ew / s} ${drawn.eh / s}`)); /* Mid-gesture the line widths and symbol sizes (--k) wait for the rest: changing them restyled all 6,000 shapes
      inside the finger's move event (60-80 ms on a phone). */
-  if (!moving) { zoomClasses(); fitMap(exact); } drawRegions(); if (!flying && !moving) askLabels(); hideTip();
+  if (!moving) { zoomClasses(); fitMap(exact); } drawRegions(); placeFigures(0, 0, 1); paintFigures(); if (!flying && !moving) askLabels(); hideTip();
 };
 /* While a finger, the wheel or a slide moves the map, the picture already drawn is only shifted and scaled by the
    graphics card (a CSS transform), which costs next to nothing; the map is drawn again for the new view when the
@@ -1237,7 +1242,7 @@ function liveView(up = 1.8, down = 1 / 1.8, gap = matchMedia("(pointer: coarse)"
   const L = drawn.left + tx, T = drawn.top + ty, open = Math.max(L / W, (W - L - m * drawn.ew) / W, T / H, (H - T - m * drawn.eh) / H);
   /* Drawn again mid-gesture: the names wait for the map to come to rest (settle). */
   if (m > up || m < down || open > gap) { if (ask) return false; return applyView(true, true); }
-  const tf = `translate(${tx.toFixed(1)}px,${ty.toFixed(1)}px) scale(${m.toFixed(4)})`; maps.forEach(el => el.style.transform = tf);
+  const tf = `translate(${tx.toFixed(1)}px,${ty.toFixed(1)}px) scale(${m.toFixed(4)})`; maps.forEach(el => el.style.transform = tf); placeFigures(tx, ty, m);
   if (!mapLive) { mapLive = true; hideTip(); }
   return true;
 }
@@ -1255,7 +1260,7 @@ function drawAhead(views) {
   x0 = Math.max(x0, cur[2] - maxW); x1 = Math.min(x1, x0 + maxW); y0 = Math.max(y0, cur[3] - maxH); y1 = Math.min(y1, y0 + maxH);
   drawn = { ux: x0, uy: y0, s, left: (x0 - cur[0]) * s, top: (y0 - cur[1]) * s, ew: (x1 - x0) * s, eh: (y1 - y0) * s };
   maps.forEach(m => { Object.assign(m.style, { transform: "", left: drawn.left.toFixed(1) + "px", top: drawn.top.toFixed(1) + "px", width: drawn.ew.toFixed(1) + "px", height: drawn.eh.toFixed(1) + "px", right: "auto", bottom: "auto" }); m.setAttribute("viewBox", `${x0} ${y0} ${x1 - x0} ${y1 - y0}`); });
-  zoomClasses(); fitMap(); baseTiles(); drawRegions(); hideTip(); mapLive = true;
+  zoomClasses(); fitMap(); baseTiles(); drawRegions(); placeFigures(0, 0, 1); paintFigures(); hideTip(); mapLive = true;
 }
 const frame = (cx, cy, w) => { w = Math.min(1000, w); return { w, x: Math.min(1000 - w, Math.max(0, cx - w / 2)), y: Math.min(700 - w * .7, Math.max(0, cy - w * .35)) }; };
 /* A place outside the home map (Rome, Gaul, Asia Minor) is shown by pulling back until it and the home lands are in
@@ -1322,15 +1327,15 @@ function zoomTo(to) {
 let fadeTimer = 0;
 function fadeTo(to) {
   flying = true; flightMs = 520;
-  maps.forEach(e => { e.style.transition = "opacity .22s ease-in"; e.style.opacity = "0"; });
+  allLayers.forEach(e => { e.style.transition = "opacity .22s ease-in"; e.style.opacity = "0"; });
   fadeTimer = setTimeout(() => {
     fadeTimer = 0; view = { ...to }; flying = false; applyView(); if (mapLate) render();
-    maps.forEach(e => { e.style.transition = "opacity .3s ease-out"; e.style.opacity = ""; });
+    allLayers.forEach(e => { e.style.transition = "opacity .3s ease-out"; e.style.opacity = ""; });
   }, 230);
   return flightMs;
 }
 /* A fade cut short by another flight or by the reader's hand shows the map again at once. */
-function cancelFade() { if (!fadeTimer) return; clearTimeout(fadeTimer); fadeTimer = 0; flying = false; maps.forEach(e => { e.style.transition = ""; e.style.opacity = ""; }); }
+function cancelFade() { if (!fadeTimer) return; clearTimeout(fadeTimer); fadeTimer = 0; flying = false; allLayers.forEach(e => { e.style.transition = ""; e.style.opacity = ""; }); }
 /* The map moves to each event; from there the reader can zoom and pan. Any manual move cancels the flight. */
 const MIN_W = 50, MAX_W = 2400, clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 let redraw = 0;
@@ -1520,10 +1525,9 @@ function textWidth(s, font) {
 document.fonts.ready.then(() => askLabels());
 const FORT_NAMES = 400;
 function placeLabels() {
-  const els = [...svg.querySelectorAll("[data-p]")], rect = mapbox.getBoundingClientRect();
+  const els = [...svg.querySelectorAll("[data-p]")];
+  if (!boxW) return;
   const had = new Set(els.filter(el => el.classList.contains("lab")));
-  els.forEach(el => el.classList.remove("lab"));
-  if (!rect.width) return;
   const k = baseK() * view.w / 1000, boxes = [];
   const hit = b => boxes.some(o => b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1]);
   /* Markers (at their drawn size), town names and raid labels are already taken. */
@@ -1533,6 +1537,8 @@ function placeLabels() {
   svg.querySelectorAll(".rlab.on").forEach(t => { const b = t.getBBox(); boxes.push([b.x, b.y, b.x + b.width, b.y + b.height]); });
   DATA.battles.forEach((b, i) => { if (svg.querySelector(`[data-b="${i}"]`).classList.contains("on")) boxes.push([b.xy[0] - 9 * k, b.xy[1] - 9 * k, b.xy[0] + 9 * k, b.xy[1] + 9 * k]); });
   const mark = mkG.querySelector(".mk.act .dot")?.getBBox();
+  /* Only now, after the reading: in between, it made the browser lay the map out one more time. */
+  els.forEach(el => el.classList.remove("lab"));
   /* Walls and routes: write the name along the line where there is room. A wall that has no such room still gets
      its name, level beside the line: clear of everything if possible, and in any case clear of other wall names. */
   const sr = seenRect(), seen = q => q[0] >= sr.x && q[2] <= sr.x + sr.w && q[1] >= sr.y && q[3] <= sr.y + sr.h;
