@@ -250,6 +250,13 @@ body.fullmap #lanes{display:none}
    event's writing is a small card in the corner instead of a window over its place, the era card is a short notice, and
    zoomed out (.far, set by fitMap) the smaller roads and the people's drawings wait until the reader comes closer. */
 body.phonefull .reigns{display:none}
+/* Who ruled in Rome, on a phone: a hairline of reigns between the ruler's tabs and its dots (reignStrip), and in full screen the
+   name in small letters under the year. */
+.yrbox{display:contents}.ryr{display:none}
+.rgn rect{fill:#a8473f;opacity:.55}.rgn rect.alt{fill:#d27a62}.rgn rect.on{fill:#ffe2a0;opacity:1}.rgn{pointer-events:none}
+body.phonefull .yrbox{display:flex;flex-direction:column;justify-content:center;order:-2;margin:0 auto 0 0;min-height:44px}
+body.phonefull .yrbox .yr{margin:0}
+body.phonefull .ryr:not([hidden]){display:block;max-width:130px;min-height:0;min-width:0;margin:0;padding:3px 0 2px;border:0!important;background:none;box-shadow:none;color:var(--mute);font:400 11.5px/1.15 "Source Sans 3",sans-serif;text-align:inherit;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
 body.phonefull .mapbox .zbtns{flex-direction:row;top:calc(8px + env(safe-area-inset-top));right:calc(8px + env(safe-area-inset-right));gap:8px}
 body.phonefull .mapbox .zbtns button{width:44px;height:44px}
 body.phonefull #zin,body.phonefull #zout{display:none}
@@ -281,7 +288,9 @@ body.phonefull .ctl{flex:none;flex-wrap:nowrap;gap:6px}
 body.phonefull .ctl button{min-width:44px;min-height:44px;padding:0 8px;font-size:22px}
 body.phonefull .ctl button.play{min-width:64px;font-size:13px}
 body.phonefull #bprev,body.phonefull #bnext,body.phonefull .ctl::before{display:none}
-body.phonefull .yr{order:0;margin:0 0 0 4px;min-width:5.4em;font-size:17px;text-align:center}
+body.phonefull .yrbox{order:0;margin:0 0 0 4px;width:92px;text-align:center}
+body.phonefull .yrbox .yr{font-size:17px}
+body.phonefull .ryr:not([hidden]){max-width:92px}
 body.phonefull .ruler{flex:1;min-width:0;height:56px;margin:0}
 }
 /* A phone's camera cut-out: the page runs under it (viewport-fit=cover), its writing does not. */
@@ -800,7 +809,7 @@ h1{letter-spacing:.04em}
       <button id="next" aria-label="Next event">→</button>
       <button type="button" id="bprev" aria-label="Earlier border change" title="Earlier border change">‹ Borders</button>
       <button type="button" id="bnext" aria-label="Later border change" title="Later border change">Borders ›</button>
-      <div class="yr" id="yr"></div>
+      <div class="yrbox" id="yrbox"><div class="yr" id="yr"></div><button type="button" class="ryr" id="ryr" hidden></button></div>
     </div>
     <div class="reigns" id="reigns" hidden>
       <div class="rrow"><span class="rlbl">Rules in Rome</span><div id="rnow" aria-label="Emperors in this year"></div></div>
@@ -1728,6 +1737,18 @@ function eraTicks(e) {
   }
   return out;
 }
+/* The reigns as a hairline under the ruler's tabs, on phones: two rows at most, emperors only (claimants and heirs are in the
+   list opened from the name). `y` is the top of the first row. */
+function reignStrip(y) {
+  const list = DATA.rulers.filter(r => r.role === "emperor"), ends = [-1e9, -1e9], yr = Math.floor(Y + 1e-6);
+  return `<g class="rgn" aria-hidden="true">` + list.map((r, i) => {
+    const t0 = pos(r.from), t1 = pos(Math.max(r.to, r.from + .8));
+    if (t1 <= R0 || t0 >= R1) return "";
+    const x = X(Math.max(t0, R0)), w = Math.max(2, X(Math.min(t1, R1)) - x - .6), row = ends[0] <= x + .7 ? 0 : 1;
+    ends[row] = x + w;
+    return `<rect class="${i % 2 ? "alt" : ""}${r.from <= yr && yr <= r.to ? " on" : ""}" data-from="${r.from}" data-to="${r.to}" x="${x.toFixed(1)}" y="${y + row * 2.5}" width="${w.toFixed(1)}" height="2"/>`;
+  }).join("") + "</g>";
+}
 function drawEraRuler() {
   const e = eraOf(Y), i = ERAS.indexOf(e), prev = ERAS[i - 1], next = ERAS[i + 1];
   rpad = 14; R0 = pos(e.start); R1 = pos(eraEnd(e));
@@ -1736,6 +1757,7 @@ function drawEraRuler() {
   let h = `<rect class="rb on" x="${w + 4}" y="0" width="${RW - 2 * w - 8}" height="19" rx="4"/>${name(RW / 2, e.label, "middle", " on")}`;
   if (prev) h += `<g class="rgo" data-era="${prev.id}" role="button" aria-label="${esc(prev.label)}"><rect class="rb" x="0" y="0" width="${w}" height="19" rx="4"/>${name(w / 2, "‹ " + short(prev), "middle", "")}</g>`;
   if (next) h += `<g class="rgo" data-era="${next.id}" role="button" aria-label="${esc(next.label)}"><rect class="rb" x="${RW - w}" y="0" width="${w}" height="19" rx="4"/>${name(RW - w / 2, short(next) + " ›", "middle", "")}</g>`;
+  h += reignStrip(22.5);
   h += `<line class="tk" x1="${X(R0)}" x2="${X(R1)}" y1="33" y2="33"/>`;
   for (const t of eraTicks(e)) h += `<line class="tk" x1="${t.x}" x2="${t.x}" y1="33" y2="40"/><text class="tkl" x="${t.x}" y="53" style="font-size:12px">${t.lab}</text>`;
   h += `<g id="eds">${EV.map((v, n) => `<circle class="ed${v.wider ? " wide" : ""}" data-i="${n}" cx="${X(pos(v.y))}" cy="33" r="3.6"${v.era === e.id ? "" : ' style="display:none"'}/>`).join("")}</g>`;
@@ -1754,6 +1776,7 @@ function drawRuler() {
     const lab = w > e.label.length * 8 + 10 ? e.label : SHORT[e.id] ? SHORT[e.id].find(s => w > s.length * 7.4 + 6) || "" : w > 60 ? e.label.split(/[ &]/)[0] : "";
     h += `<rect class="rb${on}" x="${x0 + 1}" y="0" width="${Math.max(0, w - 2)}" height="20" rx="4"/><text class="rbl${on}" x="${x0 + w / 2}" y="14.5">${esc(lab)}</text>`;
   });
+  if (innerWidth <= 600) h += reignStrip(21.5);
   h += `<line class="tk" x1="${X(0)}" x2="${X(1)}" y1="44" y2="44"/>`;
   const bx = X(pos(-6000));
   h += `<path class="brk" d="M${bx - 4},38 l4,-5 l4,5 M${bx - 4},50 l4,5 l4,-5"/>`;
@@ -2105,7 +2128,7 @@ function closeReader(back) {
 function openReader(i) {
   const v = EV[i];
   stop(); closePanel(); hideEraCard();
-  reading = i;
+  reading = i; delete reader.dataset.reigns;
   reader.setAttribute("aria-label", v.title);
   reader.innerHTML = `<div class="top"><small>${esc(v.date)} · ${esc(nowhere(v) ? "elsewhere in the empire, no single place" : v.place)}</small><button type="button">Show less ✕</button></div>
     <h3>${esc(v.title)}</h3>${v.wider ? "<p><i>This did not happen here: it is from elsewhere in the empire.</i></p>" : ""}<p class="lead">${esc(v.body)}</p>${v.pics.map(figure).join("")}${paras(v.details)}
@@ -2228,13 +2251,32 @@ function drawLanes() {
   el.innerHTML = bars.join("");
 }
 /* Moving forward through time, a reign that ends or begins since the year last shown gets a notice (rulerNotice). */
-let noticeYear = null;
+let noticeYear = null, stripYear = null;
+const reignsAt = yr => RULERS.filter(r => r.from <= yr && yr <= r.to);
+/* The rulers of the year in the reader over the map: full screen has no room for the panel beside it. */
+function openReigns() {
+  const all = reignsAt(Math.floor(Y + 1e-6));
+  if (!all.length) return;
+  openReader(heading ?? cur);
+  reader.dataset.reigns = 1; reader.setAttribute("aria-label", "Rules in Rome");
+  reader.innerHTML = `<div class="top"><small>Rules in Rome · ${esc(fmt(Y))}</small><button type="button">Close ✕</button></div>` + all.map(r => `<h3 style="margin-top:10px">${esc(r.n)}${r.unsure ? " (?)" : ""}</h3><p><small>${esc(rulerTitle(r))}</small></p>${r.coin ? figure(r.coin) : ""}${r.note ? paras(r.note) : ""}<p><b>The end:</b> ${esc(r.ending)}</p><p class="src">Read more: ${r.links.map(u => link(u, sourceName(u))).join(" ")}</p>`).join("");
+  reader.querySelector("button").focus({ preventScroll: true });
+}
+$("yrbox").addEventListener("click", () => { if (phoneFull()) openReigns(); });
 function showRulers(yr) {
   /* Not during a long slide of the ruler (jumpSpan, set by goTo): the notices would pile up for every reign passed. */
   if (noticeYear !== null && yr > noticeYear && yr - noticeYear <= 40 && (heading === null || jumpSpan <= 60)) rulerNotice(RULERS.filter(r => r.to >= noticeYear && r.to < yr), RULERS.filter(r => r.from > noticeYear && r.from <= yr));
   noticeYear = yr;
   const box = $("reigns"), none = yr < RULERS[0].from;
   if (box.hidden !== none) { box.hidden = none; askFit(); }
+  if (yr !== stripYear) {
+    stripYear = yr;
+    rs.querySelectorAll(".rgn rect").forEach(b => b.classList.toggle("on", +b.dataset.from <= yr && yr <= +b.dataset.to));
+    /* From the division of 395 the lands on the lower Danube are the East's: its emperor is named first. */
+    const all = reignsAt(yr), first = all.find(r => r.role === "emperor" && r.half !== "west") || all[0], b = $("ryr");
+    b.hidden = !first;
+    if (first) { b.textContent = first.n + (all.length > 1 ? " +" + (all.length - 1) : ""); b.setAttribute("aria-label", "Rules in Rome: " + all.map(r => r.n).join(", ")); }
+  }
   if (none) { rulerYear = null; return; }
   if (laneW !== RW) { drawLanes(); rulerYear = null; }
   if (yr === rulerYear) return;
@@ -2276,7 +2318,7 @@ function cardText(e) {
 }
 /* What was shown before the texts arrived is filled in again: the card, the reader, an open panel. */
 let reopen = null;
-textsLoaded.then(() => { cardText(EV[cur]); if (reading >= 0) openReader(reading); if (panelFor !== null && reopen) reopen(); }).catch(() => {});
+textsLoaded.then(() => { cardText(EV[cur]); if (reading >= 0) reader.dataset.reigns ? openReigns() : openReader(reading); if (panelFor !== null && reopen) reopen(); }).catch(() => {});
 /* Render the map + panels for the current Y / cur. */
 let lastEra = null, mapLate = false, mapDrawn = false;
 const kindsOn = () => new Set([...document.querySelectorAll("[data-kinds]")].filter(c => c.checked).flatMap(c => c.dataset.kinds.split(" ")));
@@ -2736,7 +2778,7 @@ mkG.addEventListener("click", ev => {
   const g = ev.target.closest(".mk"); if (!g) return;
   const i = +g.dataset.i; stop();
   if (i !== (heading ?? cur) || svg.classList.contains("quiz")) return goTo(i);
-  reading === i ? closeReader() : openReader(i);
+  reading === i && !reader.dataset.reigns ? closeReader() : openReader(i);
 });
 $("chron").addEventListener("click", ev => {
   const b = ev.target.closest(".ev"); if (!b) return;
