@@ -2725,7 +2725,13 @@ ruler.addEventListener("keydown", ev => {
 $("prev").onclick = () => { stop(); goTo(step(Math.abs(Y - EV[cur].y) < 1e-6 ? cur - 1 : cur, -1)); };
 $("next").onclick = () => { stop(); goTo(step(Math.abs(Y - EV[cur].y) < 1e-6 ? cur + 1 : curFor(Y) + 1, 1)); };
 $("play").onclick = play;
-mkG.addEventListener("click", ev => { const g = ev.target.closest(".mk"); if (g) { stop(); goTo(+g.dataset.i); } });
+/* The current event's marker opens its full text, as "Show more" does, and closes it again; any other goes to its event first. */
+mkG.addEventListener("click", ev => {
+  const g = ev.target.closest(".mk"); if (!g) return;
+  const i = +g.dataset.i; stop();
+  if (i !== (heading ?? cur) || svg.classList.contains("quiz")) return goTo(i);
+  reading === i ? closeReader() : openReader(i);
+});
 $("chron").addEventListener("click", ev => {
   const b = ev.target.closest(".ev"); if (!b) return;
   stop(); goTo(+b.dataset.i);
