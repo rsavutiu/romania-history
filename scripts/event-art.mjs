@@ -50,7 +50,7 @@ const ART = {
   pyre: ["Marcus Aurelius dies in the middle of the war"],
   dagger: ["Caesar is murdered, and the war on Burebista never comes"],
   poison: ["Longinus chooses poison"],
-  chains: ["Hostages go back to the Dacians"],
+  chains: ["Hostages go back to the Dacians", "What became of the captives"],
   pottery: ["Cucuteni–Ariușd–Trypillia", "Ariușd: Cucuteni beyond the Carpathians", "Trypillia mega-sites"],
   incised: ["The Boian culture", "The Coțofeni culture", "The Monteoru culture", "Wietenberg pottery", "The early Iron Age: Basarabi", "The Sântana de Mureș–Chernyakhov culture", "The Ipotești–Cândești villages"],
   tell: ["The tell of Poduri", "Gumelnița tell villages"],
