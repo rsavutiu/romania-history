@@ -120,8 +120,8 @@ const EVENTS = [
     body: "A new Avar invasion opens with the capture of Singidunum after stiff resistance. Peace is bought in 584 for 100,000 solidi.",
     details: "The cited page gives 583 in one place and 584 in another.",
     pic: ["97-1.jpg", "An Avar belt mount in the Metropolitan Museum."] },
-  { y: 597, date: "autumn 597 – March 598", title: "The Avars besiege Priscus at Tomis", place: "Tomis", ll: [28.66, 44.18], icon: "battle", src: wp("Maurice%27s_Balkan_campaigns"),
-    body: "In autumn 597 the Avars shut up the Roman general Priscus and his army in Tomis. They lift the siege on 30 March 598.",
+  { y: 597, date: "autumn 597 – 30 March 598", title: "The Avars besiege Priscus at Tomis", place: "Tomis (Constanța)", ll: [28.66, 44.18], icon: "battle", src: wp("Maurice%27s_Balkan_campaigns"),
+    body: "In autumn 597 the Avars shut up the Roman general Priscus and his army in Tomis, on the Black Sea. On 30 March 598 they lift the siege, as Comentiolus marches up along the Danube to Zikidiba, near today’s Medgidia, about 30 km away.",
     pic: ["25-1.jpg", "A Roman building at Tomis, the besieged city."] },
 ];
 

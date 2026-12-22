@@ -87,7 +87,7 @@ const LIST = [
   [377, "The battle of Dibaltum", f("goths", "rome")],
   [468, "The battle of Bolia", f("goths", "war")],
   [559, "Belisarius stops the Kutrigurs at Melantias", f("rome", "huns")],
-  [598, "The Avars besiege a Roman army in Tomis", f("war", "rome")],
+  [597, "The Avars besiege Priscus at Tomis", f("war", "rome")],
   [599, "Priscus defeats the Avars by the Tisza", f("rome", "war")],
   [-277, "Antigonus traps the Gauls at Lysimachia", f("greek", "celt")],
   [-55, "Burebista’s Getae sack Olbia", f("dacia", "greek", "fire")],

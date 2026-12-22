@@ -2769,7 +2769,7 @@ const roRuler = new ResizeObserver(() => drawRuler()); roRuler.observe(ruler);
 const fromHash = () => {
   const s = /^#site-([a-z0-9-]+)$/.exec(location.hash), p = s ? DATA.places.findIndex(x => x.slug === s[1]) : -1;
   if (p >= 0) return goSite(p, false);
-  const m = /^#ev-(\d+)$/.exec(location.hash); const i = m ? EV.findIndex(v => v.id === +m[1]) : -1; goTo(i < 0 ? 0 : i, true);
+  const m = /^#ev-(\d+)$/.exec(location.hash); const id = m && (DATA.merged[m[1]] ?? +m[1]), i = m ? EV.findIndex(v => v.id === id) : -1; goTo(i < 0 ? 0 : i, true);
 };
 addEventListener("hashchange", fromHash);
 /*SOUND*/

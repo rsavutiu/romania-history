@@ -49,9 +49,6 @@ const EVENTS = [
     body: "Zabergan’s Kutrigurs, who had crossed the frozen Danube in March, reach within about 32 km of Constantinople. The old general Belisarius, called back by Justinian with a small force, ambushes 2,000 of their horsemen in a narrow place; they lose 400 men and fall back.",
     details: "Belisarius used tricks to make his army seem larger. Justinian recalled him before he could pursue; the Kutrigurs went back over the Danube, Justinian ransomed the captives, and he urged the rival Utigurs to attack them. Melantias lay on the road west of the city, near today’s Hoşköy.",
     pic: ["coin-justinian-i.jpg", "Justinian, who called Belisarius back to command, on a coin."], match: "related" },
-  { y: 598, date: "winter 597 – 30 March 598", title: "The Avars besiege a Roman army in Tomis", place: "Tomis (Constanța)", ll: [28.65, 44.17], src: wp("Maurice%27s_Balkan_campaigns"),
-    body: "The Avars shut the army of the general Priscus up in Tomis on the Black Sea. On 30 March 598 they lift the siege, as Comentiolus marches up along the Danube to Zikidiba, near today’s Medgidia, about 30 km away.",
-    pic: ["coin-maurice.jpg", "Maurice, emperor at the time, on a coin."], match: "related" },
   { y: 599, date: "AD 599", title: "Priscus defeats the Avars by the Tisza", place: "east of the Tisza", ll: [20.3, 45.6], src: wp("Maurice%27s_Balkan_campaigns"),
     body: "Priscus and Comentiolus cross the Danube by Viminacium. After the battle there Priscus lays waste wide lands east of the Tisza, and two more battles on its banks end in Avar defeats. Until Viminacium the Avars had been thought invincible.",
     details: "The page read gives no places for the battles on the Tisza; the marker is symbolic. In 601 the general Peter again advanced to the Tisza and kept the Avars from the Danube cataracts.",
@@ -72,7 +69,7 @@ const BATTLES = [
   [377, 378, "summer 377", "Battle of Dibaltum", 27.29, 42.39, "area", "Goths, Huns and Alans surprise a Roman army camping outside Dibaltum; the commander Barzimeres is killed.", "Battle_of_Dibaltum"],
   [468, 469, "AD 468", "Battle of Bolia", 18.05, 47.68, "area", "The Ostrogoths defeat Suevi, Sciri, Sarmatians, Gepids and others by the river Bolia, whose identification is uncertain.", "Battle_of_Bolia"],
   [559, 560, "AD 559", "Battle of Melantias", 28.74, 41.06, "area", "Belisarius ambushes Zabergan’s Kutrigur horsemen near Constantinople.", "Battle_of_Melantias"],
-  [598, 599, "winter 597 – 598", "Siege of Tomis", 28.65, 44.17, "site", "The Avars besiege the army of Priscus in Tomis and lift the siege on 30 March 598.", "Maurice%27s_Balkan_campaigns"],
+  [597, 599, "winter 597 – 598", "Siege of Tomis", 28.65, 44.17, "site", "The Avars besiege the army of Priscus in Tomis and lift the siege on 30 March 598.", "Maurice%27s_Balkan_campaigns"],
   [599, 600, "AD 599", "Battles on the Tisza", 20.3, 45.6, "unknown", "After Viminacium, Priscus wins two more battles against the Avars on the banks of the Tisza. The marker is symbolic.", "Maurice%27s_Balkan_campaigns"],
 ];
 

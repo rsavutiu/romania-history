@@ -65,9 +65,9 @@ const ART = {
   "bt-ambush": ["Belisarius stops the Kutrigurs at Melantias", "Antigonus traps the Gauls at Lysimachia"],
   "bt-ram": ["Burebista’s Getae sack Olbia"],
   "bt-shieldwall": ["Priscus saves Singidunum with the Danube fleet"],
-  "bt-rampart": ["The Avars besiege a Roman army in Tomis", "The Goths besiege Marcianopolis"],
+  "bt-rampart": ["The Avars besiege Priscus at Tomis", "The Goths besiege Marcianopolis"],
   "bt-wading": ["Priscus defeats the Avars by the Tisza"],
-  boundary: ["Dacia is divided", "A third Dacian province", "The empire is left in two halves: East and West"],
+  boundary: ["A third Dacian province", "The empire is left in two halves: East and West"],
 };
 
 /* [year, title, place as readers see it, lon, lat]. A region is marked at a point inside it. */

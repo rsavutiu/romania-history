@@ -136,7 +136,15 @@ const kmPerUnit = 4 * 111.32 * Math.cos(46 * Math.PI / 180) / Math.hypot(...proj
 // Recordings (data/audio, made by scripts/prepare-audio.mjs; CC BY-SA 3.0, see the LICENSE.txt there).
 const audioDir = path.join(root, "data", "audio");
 const audio = Object.fromEntries((fs.existsSync(audioDir) ? fs.readdirSync(audioDir) : []).filter(f => f.endsWith(".mp3")).map(f => [f.slice(0, -4), asset(path.join("audio", f))]));
+// Events once told twice (data/merged-events.json): links to the removed copy lead to the one that was kept.
+const merged = JSON.parse(fs.readFileSync(path.join(root, "data", "merged-events.json"), "utf8")).map(m => {
+  const to = events.find(v => v.title === m.into);
+  if (!to) throw new Error(`merged-events: no event "${m.into}"`);
+  if (events.some(v => v.title === m.title)) console.warn(`warning: the removed copy "${m.title}" is back; it was merged into "${m.into}"`);
+  return { ...m, to: to.id };
+});
 const data = {
+  merged: Object.fromEntries(merged.map(m => [m.id, m.to])),
   W, H, audio, icons, march, kmPerUnit, dacianArt, standard, emblems,
   // Shaded relief made by scripts/prepare-relief.mjs, and the names of mountains, plains, rivers and passes.
   relief: (() => {
@@ -249,6 +257,10 @@ ${v.sources.length ? `<h2>Read more</h2><ul class="src">${v.sources.map(u => `<l
 <footer>Text CC BY-SA 4.0, written for <a href="../">Romania, before Romania</a> from the sources linked above; pictures as credited. The event's pixel picture was made with PixelLab.</footer></main></body></html>`);
     urls.push(url);
   });
+  for (const m of merged) {
+    const to = path.basename(data.events.find(v => v.id === m.to).page);
+    fs.writeFileSync(path.join(dir, slugOf(m.title) + ".html"), `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>${h(m.into)}</title><meta name="robots" content="noindex"><link rel="canonical" href="${h(siteUrl + "e/" + to)}"><meta http-equiv="refresh" content="0;url=${h(to)}"></head><body><a href="${h(to)}">${h(m.into)}</a></body></html>`);
+  }
   /* A page for every place with a description (dist/p/<slug>.html), linking into the map at #site-<slug>. */
   const pdir = path.join(DIST, "p"); fs.rmSync(pdir, { recursive: true, force: true }); fs.mkdirSync(pdir, { recursive: true });
   const yr = y => y < 0 ? `${(-y).toLocaleString("en")} BC` : `AD ${y}`, KINDS = { capital: "Capital of the empire", fort: "Roman fort", fortress: "Roman legionary fortress", city: "Roman city or town", citadel: "Dacian fortified site", dava: "Dacian or Getic settlement", greek: "Greek city", neolithic: "Stone or Copper Age settlement", ancient: "Early town", find: "Famous find or excavated site", coins: "Coin hoard or mint" };
